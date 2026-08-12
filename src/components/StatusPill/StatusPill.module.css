@@ -1,0 +1,26 @@
+.pill {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+
+.free {
+  background: #3aa76d;
+}
+
+.sale {
+  background: #f08f2f;
+}
+
+.imageWrap {
+  position: relative;
+}
