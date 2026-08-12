@@ -1,0 +1,56 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  text-align: left;
+  transform-origin: center bottom;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.4s ease;
+}
+
+.imageWrap {
+  display: block;
+  height: 218px;
+  overflow: hidden;
+  position: relative;
+  border: 5px solid oklch(0.99 0.014 80);
+  border-radius: 3px 3px 1px 1px;
+  background: oklch(0.87 0.033 73);
+  box-shadow:
+    8px 14px 17px oklch(0.28 0.035 54 / .2),
+    2px 4px 5px oklch(0.28 0.035 54 / .16);
+}
+
+.imageWrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, oklch(0.25 0.02 50 / .23));
+  pointer-events: none;
+}
+
+.image {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.info {
+  display: grid;
+  gap: 4px;
+  padding: 13px 3px 3px;
+}
+
+.title {
+  overflow: hidden;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.author {
+  color: oklch(0.5 0.032 61);
+  font-size: 11px;
+}
