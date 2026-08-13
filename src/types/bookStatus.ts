@@ -1,1 +1,0 @@
-export type BookStatus =  "sale" | "free";

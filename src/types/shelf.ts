@@ -1,1 +1,1 @@
-export type Shelf = { id: string; name: string };
+export type Shelf = { id: string; name: string , ownerId: string};
