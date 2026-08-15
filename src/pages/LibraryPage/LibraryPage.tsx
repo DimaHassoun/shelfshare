@@ -1,17 +1,20 @@
+/**Created By Dima H App BookShelf*/
+import type { UserIdBrand } from "../../types/brand.ts";
+import ComponentLibraryPage from "../../pages/LibraryPage/ComponentLibraryPage.tsx";
+import { useState } from "react";
+import TampletPage from "../../pages/TampletPage/TampletPage.tsx";
 
-import type { Shelf } from "../../types/shelf";
-import type { Book } from "../../types/book";
-import styles from "./LibraryPage.module.css";
-
-type Props = {shelfs: Shelf[]; books: Book[];};
-export default function LibraryPage(_props: Props ) {
-
-  return (
-    <div>
-         <section className={styles.header}>
-
-         </section>
-
-    </div>
-  )
+type Props = {
+    UserId: UserIdBrand;
 }
+export default function LibraryPage({ UserId }: Props) {
+    //**Use State */
+    const [isCollapsed, setIsCollapsed] = useState(false);
+    return (
+        <>
+        <TampletPage isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed}  ><ComponentLibraryPage UserId={UserId} /></TampletPage>
+        </>
+    );
+}
+
+

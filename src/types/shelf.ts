@@ -1,1 +1,6 @@
-export type Shelf = { id: string; name: string , ownerId: string};
+import type { ShelfIdBrand, UserIdBrand } from "./brand";
+export type Shelf = {
+    id: ShelfIdBrand;
+    name: string,
+    ownerId: UserIdBrand,
+};

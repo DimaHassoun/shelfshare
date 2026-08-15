@@ -1,8 +1,8 @@
-
+import type { BookIdBrand, UserIdBrand } from "./brand";
 
 type BookBase = {
-  id: string;
-  ownerId: string;
+  id: BookIdBrand;
+  ownerId: UserIdBrand;
   title: string;
   author: string;
   genre: string;

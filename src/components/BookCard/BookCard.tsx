@@ -1,20 +1,20 @@
+/* *Created By Dima H App BookShelf */
 import { useState } from 'react';
 import type { Book } from "../../types/book";
 import BookDetail from "../BookDetail/BookDetail";
 import StatusPill from "../StatusPill/StatusPill";
-import type { bookShelf } from "../../types/bookShelf.ts";
+
 import styles from "./BookCard.module.css"
+import type {ShelfIdBrand,UserIdBrand} from "../../types/brand.ts"
 
 /* This is Book card class where book info are displayed in card */
 type Props = {
   book: Book;
-  shelfId: string;
-  Me: string;
-  theRelationship: bookShelf[];
-  setBookShelfs: (shelfs: bookShelf[]) => void;
+  shelfId: ShelfIdBrand;
+  UserId: UserIdBrand;
 };
 
-export default function BookCard({ book, shelfId, Me, theRelationship, setBookShelfs }: Props) {
+export default function BookCard({ book, shelfId, UserId }: Props) {
   const [showDetail, setShowDetail] = useState(false);
   // simple random tilt between -10 and 10 degrees for a visual effect
   const tilt = Math.floor(Math.random() * 21) - 10;
@@ -49,11 +49,9 @@ export default function BookCard({ book, shelfId, Me, theRelationship, setBookSh
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <BookDetail
               shelfId={shelfId}
-              me={Me}
+              userId={UserId}
               book={book}
-              theRelationship={theRelationship}
               onClose={closeDetail}
-              setBookShelfs={setBookShelfs}
             />
           </div>
         </div>

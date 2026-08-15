@@ -1,40 +1,41 @@
+/**Created By Dima H App BookShelf*/
 import { useState } from 'react';
 import type { Book } from "../../types/book";
+import type { user } from "../../types/users.ts";
 import StatusPill from "../StatusPill/StatusPill";
-import { mockUsers } from "../../data/mockUsers";
 import styles from "./BookDetail.module.css";
-import type { bookShelf } from "../../types/bookShelf.ts";
+import type { UserIdBrand, ShelfIdBrand } from "../../types/brand.ts";
+import { useDispatch, useSelector } from 'react-redux';
+import { removeBookFromShelf } from "../../Store/sliceBookShelf.ts"
 
 type Props = {
-  shelfId: string;
+  shelfId: ShelfIdBrand;
   book: Book;
-  me: string;
+  userId: UserIdBrand;
   onClose: () => void;
-  theRelationship: bookShelf[];
-  setBookShelfs: (shelfs: bookShelf[]) => void;
 };
 
-export default function BookDetail({ shelfId, book, me, onClose, theRelationship, setBookShelfs }: Props) {
+export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
+  const entriesUsers = useSelector((state: any) => state.users.mockUsers);
+  const BookOwnerName = entriesUsers.find((user: user) => book.ownerId === user.id)?.username;
+  const dispatch = useDispatch();
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
 
   function onDelete() {
     setIsDeleting(true);
     setTimeout(() => {
-      const updatedShelves = theRelationship.filter(
-        (bs) => !(bs.bookId === book.id && bs.shelfId === shelfId)
-      );
-      setBookShelfs(updatedShelves);
-      setIsDeleted(true);
-      setTimeout(() => onClose(), 1500);
+      setIsDeleted(true);       // render the confirmation while the book is still "there"
+      setTimeout(() => {
+        dispatch(removeBookFromShelf({ bookId: book.id, shelfId }));
+        onClose();               // unmount happens here, after the user has seen it
+      }, 1000);
     }, 500);
   }
 
-  const BookOwnerName = mockUsers.find((user) => book.ownerId === user.id)?.username;
-
   if (isDeleted) {
     return (
-      <div className={styles.overlay}>
+      <div >
         <article className={styles.deletedContainer}>
           <h2 className={styles.deletedTitle}>✓ Book Deleted</h2>
           <p>This book has been removed from your shelf.</p>
@@ -42,7 +43,6 @@ export default function BookDetail({ shelfId, book, me, onClose, theRelationship
       </div>
     );
   }
-
   return (
     <div className={styles.overlay} onMouseDown={onClose}>
       <article className={styles.panel} onMouseDown={(e) => e.stopPropagation()}>
@@ -84,7 +84,7 @@ export default function BookDetail({ shelfId, book, me, onClose, theRelationship
           </div>
 
           <div className={styles.actions}>
-            {me !== book.ownerId ? (
+            {userId !== book.ownerId ? (
               <button className={styles.contactButton}>{`Contact ${BookOwnerName}`}</button>
             ) : (
               <>

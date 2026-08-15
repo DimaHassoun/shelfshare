@@ -1,3 +1,14 @@
+.panel {
+  width: min(860px, 100%);
+  display: grid;
+  grid-template-columns: 0.78fr 1.22fr;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px 24px 4px 24px;
+  background: oklch(0.98 0.014 80);
+  box-shadow: 0 28px 70px oklch(0.2 0.03 52 / .35);
+}
+
 .overlay {
   position: fixed;
   z-index: 40;
@@ -8,17 +19,6 @@
   overflow-y: auto;
   background: oklch(0.19 0.026 52 / .48);
   backdrop-filter: blur(5px);
-}
-
-.panel {
-  width: min(860px, 100%);
-  display: grid;
-  grid-template-columns: 0.78fr 1.22fr;
-  position: relative;
-  overflow: hidden;
-  border-radius: 4px 24px 4px 24px;
-  background: oklch(0.98 0.014 80);
-  box-shadow: 0 28px 70px oklch(0.2 0.03 52 / .35);
 }
 
 .closeButton {

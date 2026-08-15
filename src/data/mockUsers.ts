@@ -1,16 +1,19 @@
+/**Created By Dima H App BookShelf*/
+import type { UserIdBrand } from '../types/brand';
 import type { user } from '../types/users';
 
 export const mockUsers: user[] = [
   {
-    id: '1',
+    id: '1' as UserIdBrand,
     Fname: 'John',
     Lname: 'Doe',
     username: 'johndoe',
     mail: 'john.doe@example.com',
     passward: 'Secure@123', // Password1 format
+    image: "https://images3.penguinrandomhouse.com/author/2157592"
   },
   {
-    id: '2',
+    id: '2' as UserIdBrand,
     Fname: 'Sarah',
     Lname: 'Smith',
     username: 'sarahsmith',
@@ -18,7 +21,7 @@ export const mockUsers: user[] = [
     passward: 'MyPass@456',
   },
   {
-    id: '3',
+    id: '3' as UserIdBrand,
     Fname: 'Michael',
     Lname: 'Johnson',
     username: 'mjohnson',
@@ -26,7 +29,7 @@ export const mockUsers: user[] = [
     passward: 'Strong#Pass789',
   },
   {
-    id: '4',
+    id: '4' as UserIdBrand,
     Fname: 'Emily',
     Lname: 'Brown',
     username: 'emilybrown',
@@ -34,7 +37,7 @@ export const mockUsers: user[] = [
     passward: 'Complex@Pass01',
   },
   {
-    id: '5',
+    id: '5' as UserIdBrand,
     Fname: 'David',
     Lname: 'Wilson',
     username: 'dwilson',
@@ -42,7 +45,7 @@ export const mockUsers: user[] = [
     passward: 'SecurePass$2024',
   },
   {
-    id: '6',
+    id: '6' as UserIdBrand,
     Fname: 'Jessica',
     Lname: 'Martinez',
     username: 'jmartinez',
@@ -50,7 +53,7 @@ export const mockUsers: user[] = [
     passward: 'NewPass!99',
   },
   {
-    id: '7',
+    id: '7' as UserIdBrand,
     Fname: 'Robert',
     Lname: 'Garcia',
     username: 'rgarcia',
@@ -58,7 +61,7 @@ export const mockUsers: user[] = [
     passward: 'Valid@Password88',
   },
   {
-    id: '8',
+    id: '8' as UserIdBrand,
     Fname: 'Amanda',
     Lname: 'Taylor',
     username: 'ataylor',

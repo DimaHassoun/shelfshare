@@ -1,0 +1,167 @@
+/* *Created By Dima H App BookShelf */
+
+.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 0 20px;
+    box-sizing: border-box;
+    background: oklch(0.97 0.016 82 / 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid oklch(0.83 0.032 72 / 0.7);
+    color: oklch(0.235 0.025 64);
+}
+
+/* Left: toggle + brand */
+
+.left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.toggleButton {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: oklch(0.125 0.03 40);
+    color: oklch(0.9 0.018 74);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.toggleButton:hover {
+    background-color: oklch(0.21724 0.05858 30.727);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.logoBox {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px 12px 12px 4px;
+    background: oklch(0.93 0.043 77);
+    color: oklch(0.38 0.065 53);
+    transform: rotate(-3deg);
+    box-shadow: 0 6px 13px oklch(0.31 0.04 56 / 0.12);
+}
+
+.brandName {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: oklch(0.235 0.025 64);
+}
+
+/* Center: nav links */
+
+.links {
+    display: flex;
+    align-items: center;
+    gap: 120px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.linkButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: oklch(0.43 0.028 61);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.linkButton:hover,
+.linkButton.active {
+    color: oklch(0.29 0.04 57);
+    background: oklch(0.87 0.054 77 / 0.43);
+}
+
+/* Right: actions */
+
+.right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.addButton:hover {
+    background: oklch(0.33 0.064 53);
+    transform: translateY(-2px);
+}
+
+.accountButton {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 5px 4px 4px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: oklch(0.36 0.035 57);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+
+.accountButton:hover {
+    height: 35px;
+    background: oklch(0.88 0.04 76 / 0.6);
+}
+
+.accountButton img {
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.logoutButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: oklch(0.48 0.032 60);
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.logoutButton:hover {
+    color: oklch(0.4 0.055 55);
+    background: oklch(0.89 0.035 74 / 0.75);
+}

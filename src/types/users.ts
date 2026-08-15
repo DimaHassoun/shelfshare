@@ -1,11 +1,13 @@
+import type { UserIdBrand } from "./brand";
 // Password must meet: minimum 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
 export type user = {
-  id: string;
+  id: UserIdBrand ;
   Fname: string;
   Lname: string;
   username: string;
   mail: string;
   passward: string; // Validate with validatePassword()
+  image?: string;
 };
 
 // Password validation function
