@@ -3,6 +3,7 @@ import shelfsbooksSliceReducer from "./sliceBookShelf"
 import booksSlicereducer from "./sliceBook"
 import shelfsSliceReducer from "./sliceShelf"
 import usersSliceReducer from "./sliceUsers"
+import sidebarSliceReducer from "./sliceSideBar"
 
 export const store = configureStore({
     reducer:{
@@ -10,5 +11,6 @@ export const store = configureStore({
         books: booksSlicereducer,
         shelfs: shelfsSliceReducer,
         users:  usersSliceReducer,
+        sidebar: sidebarSliceReducer,
     },
 });

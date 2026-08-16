@@ -1,21 +1,24 @@
 /* *Created By Dima H App BookShelf */
 
+import { useSelector } from "react-redux";
 import Navbar from "../../components/Navbar/Navbar.tsx";
 import styles from "./TampletPage.module.css";
 
-type Props = { 
-  isCollapsed: boolean;
-  setIsCollapsed: (collapsed: boolean) => void;
+type Props = {
   children: React.ReactNode;
 };
-export default function LibraryPage({ isCollapsed, setIsCollapsed ,children}: Props) {
+
+export default function TampletPage({ children }: Props) {
+  const isCollapsed = useSelector((state: any) => state.sidebar.isCollapsed);
+
   console.log(`Is the sidebar collapsed (F/T):${isCollapsed}`);
 
   return (
     <div>
-      <section >
-        <div >
-          <Navbar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} /></div>
+      <section>
+        <div>
+          <Navbar />
+        </div>
         <div className={`${styles.gridContainer} ${isCollapsed ? styles.collapsed : ""}`}>
           <aside className={`${styles.box} ${styles.sidebar}`}>
             <div className={styles.brand}>
