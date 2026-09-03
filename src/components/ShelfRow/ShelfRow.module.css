@@ -37,7 +37,7 @@
   gap: clamp(12px, 2.1vw, 27px);
   padding: 14px 6% 1%;
   background: linear-gradient(180deg, transparent 82%, oklch(0.53 0.07 55 / .06));
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
   height: 270px;
 }

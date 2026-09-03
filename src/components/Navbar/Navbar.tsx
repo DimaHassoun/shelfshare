@@ -3,7 +3,8 @@ import styles from './Navbar.module.css';
 import { Compass, BookOpen, ChevronDown, LogOut } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import type { user } from "../../types/users.ts";
 
 type NavbarProps = {
   activeView?: NavView;
@@ -12,7 +13,9 @@ type NavView = "discover" | "library";
 
 export default function Navbar({ activeView }: NavbarProps) {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const isCollapsed = useSelector((state: any) => state.sidebar.isCollapsed);
+  const currentUser = useSelector((state: any) => state.users.mockUsers.find((entry: user) => entry.id === "1"));
 
   return (
     <nav className={styles.nav}>
@@ -63,9 +66,11 @@ export default function Navbar({ activeView }: NavbarProps) {
         <button
           type="button"
           className={styles.accountButton}
+          onClick={() => navigate("/profile")}
+          aria-label="Open profile"
         >
-          <img src="https://images3.penguinrandomhouse.com/author/2157592" alt="userName" />
-          <span>userName</span>
+          <img src={currentUser?.image} alt={currentUser?.Fname ?? "Profile"} />
+          <span>{currentUser?.username ?? "Profile"}</span>
           <ChevronDown size={15} />
         </button>
 

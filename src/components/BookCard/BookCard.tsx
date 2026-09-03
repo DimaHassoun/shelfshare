@@ -6,15 +6,16 @@ import StatusPill from "../StatusPill/StatusPill";
 
 import styles from "./BookCard.module.css"
 import type {ShelfIdBrand,UserIdBrand} from "../../types/brand.ts"
+import { returnUserIdOfShelf } from '../../Store/sliceShelf.ts';
+import { useSelector } from 'react-redux';
 
 /* This is Book card class where book info are displayed in card */
 type Props = {
   book: Book;
   shelfId: ShelfIdBrand;
-  UserId: UserIdBrand;
 };
 
-export default function BookCard({ book, shelfId, UserId }: Props) {
+export default function BookCard({ book, shelfId }: Props) {
   const [showDetail, setShowDetail] = useState(false);
   // simple random tilt between -10 and 10 degrees for a visual effect
   const tilt = Math.floor(Math.random() * 21) - 10;
@@ -49,7 +50,7 @@ export default function BookCard({ book, shelfId, UserId }: Props) {
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <BookDetail
               shelfId={shelfId}
-              userId={UserId}
+              userId= {useSelector((state: any) => returnUserIdOfShelf(state, shelfId)) as UserIdBrand}
               book={book}
               onClose={closeDetail}
             />

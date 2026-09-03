@@ -1,12 +1,17 @@
 /* *Created By Dima H App BookShelf */
-import { useSelector } from "react-redux";
+//import { useSelector } from "react-redux";
 import styles from "./ComponentDiscover.module.css"
+import { useSelector } from "react-redux";
+import type { Book } from "../../types/book.ts";
+import type { user } from "../../types/users.ts";
+import UserLibCard from "../../components/UserLibCard/UserLibCard.tsx";
 import {
-  ArrowRight,
-  Compass,
+ /*  ArrowRight,
+  Compass, */
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+
 /* import { useMemo, useState } from "react";
 import type { Book } from "../../types/book";
 import type { user } from "../../types/users";
@@ -31,6 +36,8 @@ const filteredBooks = useMemo(
 ); */
 
 export default function ComponentDiscover() {
+  const entriesUsers = useSelector((state: any) => state.users.mockUsers) as user[];
+  const entriesBooks = useSelector((state: any) => state.books.mockBooks) as Book[];
   return (
     <div className={styles.discoverPage}>
 
@@ -100,14 +107,12 @@ export default function ComponentDiscover() {
       </section>
 
       <section className={styles.recentSection}>
-        <div className={styles.sectionTitle}>
+        <div >
           <div>
             <p className={styles.eyebrow}>Just placed on a shelf</p>
             <h2>Fresh from real libraries</h2>
           </div>
-          <button type="button">
-            See all <ArrowRight size={16} />
-          </button>
+          {/* <SeeAllButton /> */}
         </div>
         <div className={styles.featureRail}>
 
@@ -115,14 +120,14 @@ export default function ComponentDiscover() {
       </section>
 
       <section className={styles.libraryCardsSection}>
-        <div className={styles.sectionTitle}>
+        <div >
           <div>
             <p className={styles.eyebrow}>Good neighbors, good shelves</p>
             <h2>Libraries to wander through</h2>
           </div>
         </div>
         <div className={styles.libraryCardGrid}>
-
+          {entriesUsers.map((owner) => <UserLibCard key={owner.id} owner={owner} books={entriesBooks.filter((book) => book.ownerId === owner.id)} />)}
         </div>
       </section>
     </div>

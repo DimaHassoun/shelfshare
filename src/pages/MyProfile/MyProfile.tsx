@@ -1,0 +1,149 @@
+import { useSelector, useDispatch } from "react-redux";
+import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import type { user } from "../../types/users.ts";
+import type { UserIdBrand } from "../../types/brand.ts";
+import styles from "./MyProfile.module.css";
+import { updateUserImage,updateUser, getUserInfoById } from "../../Store/sliceUsers.ts";
+import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
+import { useEffect, useState } from "react";
+import MessageComponent from "../../components/MessageComponent/MessageComponent.tsx";
+
+type Props = {
+    profileUserId: UserIdBrand;
+};
+
+export default function MyProfile({ profileUserId: userId }: Props) {
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
+
+
+    const profile = useSelector((state: any) => getUserInfoById(state.users, userId)) as user;
+    const fullName = profile ? `${profile.Fname} ${profile.Lname}` : "Your profile";
+    const bio = profile?.bio ?? "No bio available.";
+    const [contactEmail, setContactEmail] = useState(profile?.ContactEmail ?? "");
+    const [preferredHandoff, setPreferredHandoff] = useState(profile?.PreferredHandOff ?? "Meet nearby");
+    const [isOpenLibrary, setIsOpenLibrary] = useState(profile?.isOpenLibrary ?? false);
+    const [sharesAddressProfile, setSharesAddressProfile] = useState(profile?.sharesAddress ?? false);
+    const [sharesWhatsAppProfile, setSharesWhatsAppProfile] = useState(profile?.sharesWhatsApp ?? false);
+    const [Address, setAddress] = useState(profile?.Address ?? "");
+    const [whatsAppNumber, setWhatsAppNumber] = useState(profile?.whatsAppNumber ?? "");
+    const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
+    const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        if (!message) return;
+        const timeout = window.setTimeout(() => setMessage(""), 3000);
+        return () => window.clearTimeout(timeout);
+    }, [message]);
+
+    function notifyUpdate(updatedItem: string) {
+        setMessage(`${updatedItem} updated successfully.`);
+    }
+
+    function savePrivacySettings() {
+        dispatch(updateUser({
+            userId,
+            changes: {
+                isOpenLibrary,
+                sharesAddress: sharesAddressProfile,
+                sharesWhatsApp: sharesWhatsAppProfile,
+                Address,
+                whatsAppNumber,
+                ContactEmail: contactEmail,
+                PreferredHandOff: preferredHandoff,
+            },
+        }));
+        notifyUpdate("Privacy settings");
+    }
+
+
+
+    return (
+        <main className={styles.profilePage}>
+            <button type="button" className={styles.backButton} onClick={() => navigate("/")}>
+                <ArrowLeft size={16} /> Back to my library
+            </button>
+
+            <section className={styles.profileLayout}>
+                <aside className={styles.profileCard}>
+                    <img src={profile?.image} alt={fullName} />
+                    <p className={styles.eyebrow}>Your ShelfShare profile</p>
+                    <h1>{fullName}</h1>
+                    <span className={styles.handle}>@{profile?.username ?? "reader"}</span>
+                    <p>{bio}</p>
+                    <button type="button" className={styles.quietButton} onClick={() => setIsImageEditorOpen(true)}>
+                        <Pencil size={15} /> Edit profile
+                    </button>
+                </aside>
+
+                <section className={styles.privacyCard}>
+                    <div className={styles.privacyTitle}>
+                        <div>
+                            <p className={styles.eyebrow}><ShieldCheck size={14} /> Library privacy</p>
+                            <h2>Make your space feel right.</h2>
+                            <p>Control what people see before they decide to visit or reach out.</p>
+                        </div>
+                        <ShieldCheck className={styles.privacyShield} size={24} />
+                    </div>
+
+                    <PrivacyRow
+                        title="I have an open library"
+                        description="Let people know they can collect books in person."
+                        value={isOpenLibrary}
+                        onChange={setIsOpenLibrary}
+                    />
+                    <PrivacyRow title="Share my exact address" description="Your exact address stays private. Visitors see your contact option instead." value={sharesAddressProfile} onChange={setSharesAddressProfile} />
+                    <PrivacyRow title="Share my WhatsApp number" description="Your WhatsApp number stays private. Visitors see your contact option instead." value={sharesWhatsAppProfile} onChange={setSharesWhatsAppProfile} />
+
+                    <div className={`${styles.addressPreview} ${sharesAddressProfile ? styles.public : styles.private}`}>
+                        <MapPin size={18} />
+                        <div>
+                            <strong>{sharesAddressProfile ? "Your address is shared" : "Your address is private"}</strong>
+                            <p>{sharesAddressProfile ? "Visitors can see your pickup address." : "People can still contact you about a book."}</p>
+                            {sharesAddressProfile === true && Address !== "No address available." && (
+                                <label className={styles.fieldLabel}>Address:<input value={Address} onChange={(event) => setAddress(event.target.value)} /></label>
+                            )}
+                        </div>
+                        <span>{sharesAddressProfile ? "Shared" : "Private"}</span>
+                    </div>
+
+                    <div className={`${styles.addressPreview} ${sharesWhatsAppProfile ? styles.public : styles.private}`}>
+                        <div>
+                            <strong>{sharesWhatsAppProfile ? "Your WhatsApp number is shared" : "Your WhatsApp number is private"}</strong>
+                            <p>{sharesWhatsAppProfile ? "Visitors can see your WhatsApp number." : "People can still contact you about a book."}</p>
+                            {sharesWhatsAppProfile === true && whatsAppNumber !== "No WhatsApp number available." && (
+                                <label className={styles.fieldLabel}>WhatsApp Number:<input value={whatsAppNumber} onChange={(event) => setWhatsAppNumber(event.target.value)} /></label>
+                            )}
+                        </div>
+                        <span>{sharesWhatsAppProfile ? "Shared" : "Private"}</span>
+                    </div>
+
+                    <div className={styles.contactRow}>
+                        <label className={styles.fieldLabel}>Contact email<input value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} /></label>
+                        <label className={styles.fieldLabel}>Preferred hand-off<select value={preferredHandoff} onChange={(event) => setPreferredHandoff(event.target.value)}><option>Meet nearby</option><option>Pickup from my library</option><option>Message me first</option></select></label>
+                    </div>
+                    <button type="button" className={styles.primaryButton} onClick={savePrivacySettings}><Check size={17} /> Save privacy settings</button>
+                </section>
+            </section>
+            {isImageEditorOpen && <UpdateUploadImage onSave={(image) => { dispatch(updateUserImage({ userId, image })); setIsImageEditorOpen(false); notifyUpdate("Profile image"); }} onCancel={() => setIsImageEditorOpen(false)} />}
+            {message && <MessageComponent message={message} onClose={() => setMessage("")} />}
+        </main>
+    );
+}
+
+type PrivacyRowProps = {
+    title: string;
+    description: string;
+    value: boolean;
+    onChange: (value: boolean) => void;
+};
+
+function PrivacyRow({ title, description, value, onChange }: PrivacyRowProps) {
+    return (
+        <div className={styles.privacyRow}>
+            <div><strong>{title}</strong><p>{description}</p></div>
+            <button type="button" role="switch" aria-checked={value} className={`${styles.switch} ${value ? styles.on : ""}`} onClick={() => onChange(!value)}><span /></button>
+        </div>
+    );
+}

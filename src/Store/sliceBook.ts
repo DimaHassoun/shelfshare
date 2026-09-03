@@ -1,6 +1,8 @@
 /* *Created By Dima H App BookShelf */
 import { mockBooks } from "../data/mockBooks.ts"
 import { createSlice } from "@reduxjs/toolkit"
+import type { UserIdBrand } from "../types/brand.ts";
+import type { Book } from "../types/book.ts";
 const initialState = { mockBooks };
 
 const booksSlice = createSlice({
@@ -23,4 +25,5 @@ const booksSlice = createSlice({
 });
 export const {addBook,removeBook}= booksSlice.actions;
 export default booksSlice.reducer;
+
 

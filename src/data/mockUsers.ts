@@ -10,7 +10,15 @@ export const mockUsers: user[] = [
     username: 'johndoe',
     mail: 'john.doe@example.com',
     passward: 'Secure@123', // Password1 format
-    image: "https://images3.penguinrandomhouse.com/author/2157592"
+    image: "https://images3.penguinrandomhouse.com/author/2157592",
+    bio: "Hi, I'm John Doe, an avid reader and book collector. I love sharing my favorite reads with fellow book enthusiasts.",
+    ContactEmail: "john.doe@example.com",
+    PreferredHandOff: "Meet in person",
+    isOpenLibrary: true,
+    sharesAddress: true,
+    Address: "123 Book St, Booktown, BK 12345",
+    sharesWhatsApp: true,
+    whatsAppNumber: "+1234567890",
   },
   {
     id: '2' as UserIdBrand,
@@ -19,6 +27,15 @@ export const mockUsers: user[] = [
     username: 'sarahsmith',
     mail: 'sarah.smith@example.com',
     passward: 'MyPass@456',
+    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=85",
+    bio: "Hello! I'm Sarah, a passionate reader and book lover. I enjoy discovering new titles and sharing recommendations with others.",
+    ContactEmail: "sarah.smith@example.com",
+    PreferredHandOff: "Meet in person",
+    isOpenLibrary: true,
+    sharesAddress: true,
+    Address: "789 Novel Rd, Storyville, ST 98765",
+    sharesWhatsApp: false,
+    whatsAppNumber: "",
   },
   {
     id: '3' as UserIdBrand,
@@ -27,6 +44,15 @@ export const mockUsers: user[] = [
     username: 'mjohnson',
     mail: 'michael.johnson@example.com',
     passward: 'Strong#Pass789',
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=85",
+    bio: "Hi, I'm Michael Johnson, a dedicated reader with a passion for fiction. I'm always looking for my next great read!",
+    ContactEmail: "michael.johnson@example.com",
+    PreferredHandOff: "Meet in person",
+    isOpenLibrary: true,
+    sharesAddress: true,
+    Address: "456 Reader Ave, Bookville, BV 67890",
+    sharesWhatsApp: true,
+    whatsAppNumber: "+1234567891",
   },
   {
     id: '4' as UserIdBrand,
@@ -35,6 +61,7 @@ export const mockUsers: user[] = [
     username: 'emilybrown',
     mail: 'emily.brown@example.com',
     passward: 'Complex@Pass01',
+    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=85",
   },
   {
     id: '5' as UserIdBrand,
@@ -43,6 +70,7 @@ export const mockUsers: user[] = [
     username: 'dwilson',
     mail: 'david.wilson@example.com',
     passward: 'SecurePass$2024',
+    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=85",
   },
   {
     id: '6' as UserIdBrand,
@@ -51,6 +79,7 @@ export const mockUsers: user[] = [
     username: 'jmartinez',
     mail: 'jessica.martinez@example.com',
     passward: 'NewPass!99',
+    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=85",
   },
   {
     id: '7' as UserIdBrand,
@@ -59,6 +88,7 @@ export const mockUsers: user[] = [
     username: 'rgarcia',
     mail: 'robert.garcia@example.com',
     passward: 'Valid@Password88',
+    image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=85",
   },
   {
     id: '8' as UserIdBrand,
@@ -67,5 +97,6 @@ export const mockUsers: user[] = [
     username: 'ataylor',
     mail: 'amanda.taylor@example.com',
     passward: 'TestPass@2024',
+    image: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=400&q=85",
   },
 ];

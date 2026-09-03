@@ -1,0 +1,19 @@
+.seeMore {
+  align-items: center;
+  align-self: center;
+  display: inline-flex;
+  flex: 0 0 120px;
+  gap: 7px;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: oklch(0.38 0.05 47);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.seeMore:hover {
+  color: oklch(0.25 0.06 42);
+}

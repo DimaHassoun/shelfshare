@@ -8,6 +8,14 @@ export type user = {
   mail: string;
   passward: string; // Validate with validatePassword()
   image?: string;
+  ContactEmail?: string;
+  PreferredHandOff?: string;
+  isOpenLibrary?: boolean;
+  sharesAddress?: boolean;
+  Address?: string;
+  sharesWhatsApp?: boolean;
+  whatsAppNumber?: string;
+  bio?: string;
 };
 
 // Password validation function

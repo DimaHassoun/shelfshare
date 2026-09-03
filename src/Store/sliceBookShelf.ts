@@ -27,10 +27,15 @@ const shelfsbooksSlice = createSlice({
         (i) => !(i.bookId === action.payload.bookId && i.shelfId === action.payload.shelfId)
       );
     },
+    returnAllBooksFromShelf: (state, action) => {
+      state.mockBookShelf = state.mockBookShelf.filter(
+        (i) => i.shelfId !== action.payload.shelfId
+      );
+    }
   },
 });
 
-export const { addBookToShelf, removeBookFromShelf } = shelfsbooksSlice.actions;
+export const { addBookToShelf, removeBookFromShelf, returnAllBooksFromShelf } = shelfsbooksSlice.actions;
 export default shelfsbooksSlice.reducer;
 
 /* export const makeSelectBookCount = (shelfId: ShelfIdBrand) =>

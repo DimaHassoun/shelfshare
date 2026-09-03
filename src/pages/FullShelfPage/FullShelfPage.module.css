@@ -1,0 +1,119 @@
+.libraryPage {
+	min-height: 100%;
+	padding: 34px 4.5% 56px;
+	background:
+		radial-gradient(80% 30% at 50% 0%, oklch(0.92 0.025 74 / .7) 0%, transparent 70%),
+		oklch(0.955 0.02 78);
+}
+
+.header {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 24px;
+	padding-bottom: 22px;
+	border-bottom: 1px solid oklch(0.86 0.03 73);
+}
+
+.eyebrow {
+	color: oklch(0.55 0.1 58);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .2em;
+	text-transform: uppercase;
+}
+
+.header h1 {
+	margin-top: 6px;
+	color: oklch(0.18 0.028 53);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: clamp(32px, 4vw, 48px);
+	font-style: italic;
+}
+
+.subtext {
+	margin-top: 8px;
+	color: oklch(0.48 0.04 56);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 13px;
+	font-style: italic;
+}
+
+.volumeCount {
+	display: grid;
+	justify-items: end;
+	color: oklch(0.5 0.04 56);
+	font-family: "Playfair Display", Georgia, serif;
+	font-style: italic;
+}
+
+.volumeCount strong {
+	color: oklch(0.62 0.13 58);
+	font-size: 32px;
+	line-height: 1;
+}
+
+.volumeCount span {
+	margin-top: 4px;
+	font-size: 11px;
+}
+
+.shelves {
+	padding-top: 4px;
+}
+
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 18px;
+	margin-top: 34px;
+	color: oklch(0.42 0.04 54);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 13px;
+	font-style: italic;
+}
+
+.pagination button {
+	display: inline-grid;
+	width: 34px;
+	height: 34px;
+	place-items: center;
+	border: 1px solid oklch(0.8 0.028 70);
+	border-radius: 6px;
+	background: oklch(0.985 0.01 78);
+	color: oklch(0.32 0.05 53);
+	cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled) {
+	background: oklch(0.88 0.026 73);
+}
+
+.pagination button:disabled {
+	cursor: not-allowed;
+	opacity: .35;
+}
+
+.emptyState {
+	padding: 70px 20px;
+	color: oklch(0.5 0.034 62);
+	font-family: "Playfair Display", Georgia, serif;
+	font-style: italic;
+	text-align: center;
+}
+
+@media (max-width: 640px) {
+	.libraryPage {
+		padding: 24px 4% 42px;
+	}
+
+	.header {
+		align-items: start;
+	}
+
+	.volumeCount {
+		flex: 0 0 auto;
+	}
+}

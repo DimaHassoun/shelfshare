@@ -237,3 +237,49 @@
     font-size: 13px;
     line-height: 1.5;
 }
+
+.otherLibraryHero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 38px;
+    align-items: center;
+    padding: 4px 5% 42px;
+}
+
+.otherPerson {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.otherPerson > img {
+    width: 118px;
+    height: 118px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 10px 24px oklch(0.3 0.04 55 / .12);
+}
+
+.otherPerson .eyebrow { margin: 0; }
+.otherPerson .subtext { max-width: 560px; }
+.otherLibraryMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 18px; margin-top: 20px; color: oklch(0.48 0.043 64); font-size: 11px; font-weight: 700; }
+.otherLibraryMeta span { display: inline-flex; align-items: center; gap: 6px; }
+.otherLibraryMeta span:first-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.otherLibraryMeta span:first-child svg { flex: 0 0 auto; color: oklch(0.56 0.08 68); }
+.publicAddress { padding: 5px 9px; border: 1px solid oklch(0.78 0.07 145 / .65); border-radius: 99px; background: oklch(0.91 0.045 145 / .42); color: oklch(0.43 0.08 145); font-size: 10px; letter-spacing: .01em; }
+.publicAddress svg { flex: 0 0 auto; }
+
+.openLibraryNote { padding: 22px; border: 1px solid oklch(0.82 0.05 75); border-radius: 7px 16px 7px 16px; background: oklch(0.91 0.044 76 / .58); color: oklch(0.4 0.04 56); }
+.openLibraryNote > svg { color: oklch(0.56 0.1 58); }.openLibraryNote strong { display: block; margin-top: 14px; font-family: "Playfair Display", Georgia, serif; font-size: 19px; }.openLibraryNote p { margin-top: 8px; color: oklch(0.48 0.034 62); font-size: 12px; line-height: 1.5; }.openLibraryNote button { display: inline-flex; align-items: center; gap: 5px; margin-top: 17px; padding: 0; border: 0; background: transparent; color: oklch(0.38 0.055 58); font-size: 11px; font-weight: 800; cursor: pointer; }
+
+@media (max-width: 760px) {
+    .otherLibraryHero { grid-template-columns: 1fr; gap: 24px; }
+    .otherPerson { align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+    .otherPerson { flex-direction: column; }
+    .otherLibraryMeta { align-items: flex-start; flex-direction: column; gap: 9px; }
+    .otherLibraryMeta span:first-child { white-space: normal; }
+}
