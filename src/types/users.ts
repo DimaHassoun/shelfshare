@@ -8,7 +8,7 @@ export type user = {
   mail: string;
   passward: string; // Validate with validatePassword()
   image?: string;
-  ContactEmail?: string;
+  sharesEmail?: boolean;
   PreferredHandOff?: string;
   isOpenLibrary?: boolean;
   sharesAddress?: boolean;

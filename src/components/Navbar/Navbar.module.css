@@ -116,6 +116,8 @@
     gap: 10px;
 }
 
+.detailsButton { padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: oklch(0.43 0.028 61); cursor: pointer; font-size: 12px; font-weight: 700; }.detailsButton:hover { background: oklch(0.88 0.04 76 / .6); color: oklch(0.29 0.04 57); }
+
 .addButton:hover {
     background: oklch(0.33 0.064 53);
     transform: translateY(-2px);
@@ -165,3 +167,4 @@
     color: oklch(0.4 0.055 55);
     background: oklch(0.89 0.035 74 / 0.75);
 }
+

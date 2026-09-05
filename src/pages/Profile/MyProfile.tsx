@@ -1,13 +1,15 @@
 import { useSelector, useDispatch } from "react-redux";
-import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck, Trash2, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { user } from "../../types/users.ts";
 import type { UserIdBrand } from "../../types/brand.ts";
-import styles from "./MyProfile.module.css";
-import { updateUserImage,updateUser, getUserInfoById } from "../../Store/sliceUsers.ts";
+import styles from "./Profile.module.css";
+import { updateUserImage, updateUser, getUserInfoById } from "../../Store/sliceUsers.ts";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
 import { useEffect, useState } from "react";
 import MessageComponent from "../../components/MessageComponent/MessageComponent.tsx";
+
+const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
 
 type Props = {
     profileUserId: UserIdBrand;
@@ -21,7 +23,10 @@ export default function MyProfile({ profileUserId: userId }: Props) {
     const profile = useSelector((state: any) => getUserInfoById(state.users, userId)) as user;
     const fullName = profile ? `${profile.Fname} ${profile.Lname}` : "Your profile";
     const bio = profile?.bio ?? "No bio available.";
-    const [contactEmail, setContactEmail] = useState(profile?.ContactEmail ?? "");
+    const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
+    const [draftBio, setDraftBio] = useState(profile?.bio ?? "");
+    const [draftImage, setDraftImage] = useState(profile?.image || DEFAULT_PROFILE_IMAGE);
+    const [sharesEmailProfile, setSharesEmailProfile] = useState(profile?.sharesEmail ?? false);
     const [preferredHandoff, setPreferredHandoff] = useState(profile?.PreferredHandOff ?? "Meet nearby");
     const [isOpenLibrary, setIsOpenLibrary] = useState(profile?.isOpenLibrary ?? false);
     const [sharesAddressProfile, setSharesAddressProfile] = useState(profile?.sharesAddress ?? false);
@@ -46,11 +51,11 @@ export default function MyProfile({ profileUserId: userId }: Props) {
             userId,
             changes: {
                 isOpenLibrary,
+                sharesEmail: sharesEmailProfile,
                 sharesAddress: sharesAddressProfile,
                 sharesWhatsApp: sharesWhatsAppProfile,
                 Address,
                 whatsAppNumber,
-                ContactEmail: contactEmail,
                 PreferredHandOff: preferredHandoff,
             },
         }));
@@ -67,12 +72,12 @@ export default function MyProfile({ profileUserId: userId }: Props) {
 
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>
-                    <img src={profile?.image} alt={fullName} />
+                    <img src={profile?.image || DEFAULT_PROFILE_IMAGE} alt={fullName} />
                     <p className={styles.eyebrow}>Your ShelfShare profile</p>
                     <h1>{fullName}</h1>
                     <span className={styles.handle}>@{profile?.username ?? "reader"}</span>
                     <p>{bio}</p>
-                    <button type="button" className={styles.quietButton} onClick={() => setIsImageEditorOpen(true)}>
+                    <button type="button" className={styles.quietButton} onClick={() => { setDraftBio(profile?.bio ?? ""); setDraftImage(profile?.image || DEFAULT_PROFILE_IMAGE); setIsProfileEditorOpen(true); }}>
                         <Pencil size={15} /> Edit profile
                     </button>
                 </aside>
@@ -93,6 +98,7 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                         value={isOpenLibrary}
                         onChange={setIsOpenLibrary}
                     />
+                    <PrivacyRow title="Share my email address" description="Let other readers contact you using your ShelfShare email." value={sharesEmailProfile} onChange={setSharesEmailProfile} />
                     <PrivacyRow title="Share my exact address" description="Your exact address stays private. Visitors see your contact option instead." value={sharesAddressProfile} onChange={setSharesAddressProfile} />
                     <PrivacyRow title="Share my WhatsApp number" description="Your WhatsApp number stays private. Visitors see your contact option instead." value={sharesWhatsAppProfile} onChange={setSharesWhatsAppProfile} />
 
@@ -119,13 +125,42 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                         <span>{sharesWhatsAppProfile ? "Shared" : "Private"}</span>
                     </div>
 
+                    <div className={`${styles.addressPreview} ${sharesEmailProfile ? styles.public : styles.private}`}>
+                        <div>
+                            <strong>{sharesEmailProfile ? "Your email address is shared" : "Your email address is private"}</strong>
+                            <p>{sharesEmailProfile ? "Visitors can see your email address." : "People can still contact you about a book."}</p>
+                            {sharesEmailProfile === true && profile?.mail && (
+                                <label className={styles.fieldLabel}>Email:<input defaultValue={profile.mail} /></label>
+                            )} 
+                        </div>
+                        <span>{sharesEmailProfile ? "Shared" : "Private"}</span>
+                    </div>
+                           
+
                     <div className={styles.contactRow}>
-                        <label className={styles.fieldLabel}>Contact email<input value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} /></label>
-                        <label className={styles.fieldLabel}>Preferred hand-off<select value={preferredHandoff} onChange={(event) => setPreferredHandoff(event.target.value)}><option>Meet nearby</option><option>Pickup from my library</option><option>Message me first</option></select></label>
+                        <label className={styles.fieldLabel}>Preferred hand-off<select value={preferredHandoff} onChange={(event) => setPreferredHandoff(event.target.value)}><option>No Preference</option><option>Meet nearby</option><option>Pickup from my library</option><option>Message me first</option></select></label>
                     </div>
                     <button type="button" className={styles.primaryButton} onClick={savePrivacySettings}><Check size={17} /> Save privacy settings</button>
                 </section>
             </section>
+            {isProfileEditorOpen && <div className={styles.editBackdrop} role="presentation">
+                <section className={styles.editDialog} role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+                    <div className={styles.editHeading}>
+                        <div><p className={styles.eyebrow}>Your profile</p><h2 id="edit-profile-title">Edit profile</h2></div>
+                        <button type="button" className={styles.closeButton} onClick={() => setIsProfileEditorOpen(false)} aria-label="Close"><X size={18} /></button>
+                    </div>
+                    <img className={styles.editImagePreview} src={draftImage} alt="Profile preview" />
+                    <label className={styles.fieldLabel}>Bio<textarea value={draftBio} onChange={(event) => setDraftBio(event.target.value)} placeholder="Tell readers a little about you" rows={5} /></label>
+                    <div className={styles.editActions}>
+                        <button type="button" className={styles.quietButton} onClick={() => { setIsProfileEditorOpen(false); setIsImageEditorOpen(true); }}><Pencil size={15} /> Change photo</button>
+                        <button type="button" className={styles.deleteButton} onClick={() => setDraftImage(DEFAULT_PROFILE_IMAGE)}><Trash2 size={15} /> Delete photo</button>
+                    </div>
+                    <div className={styles.dialogActions}>
+                        <button type="button" className={styles.cancelButton} onClick={() => setIsProfileEditorOpen(false)}>Cancel</button>
+                        <button type="button" className={styles.primaryButton} onClick={() => { dispatch(updateUser({ userId, changes: { bio: draftBio, image: draftImage } })); setIsProfileEditorOpen(false); notifyUpdate("Profile"); }}><Check size={16} /> Save changes</button>
+                    </div>
+                </section>
+            </div>}
             {isImageEditorOpen && <UpdateUploadImage onSave={(image) => { dispatch(updateUserImage({ userId, image })); setIsImageEditorOpen(false); notifyUpdate("Profile image"); }} onCancel={() => setIsImageEditorOpen(false)} />}
             {message && <MessageComponent message={message} onClose={() => setMessage("")} />}
         </main>

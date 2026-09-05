@@ -6,8 +6,8 @@ import styles from "./ShelfRow.module.css";
 import type { UserIdBrand } from "../../types/brand.ts";
 import SeeAllButton from "../SeeAllButton/SeeAllButten.tsx";
 import { useEffect, useRef, useState } from "react";
+import { getUserInfoById } from "../../Store/sliceUsers.ts";
 import { useSelector } from "react-redux";
-import { selectBookCount } from "../../Store/sliceBookShelf.ts";
 
 type Props = {
   books: Book[];
@@ -17,10 +17,14 @@ type Props = {
 };
 
 export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Props) {
-  const count = useSelector((state: any) => selectBookCount(state, bookshelf.id));
   const gridRef = useRef<HTMLDivElement>(null);
   const [visibleBookCount, setVisibleBookCount] = useState(books.length);
   const hasMoreBooks = visibleBookCount < books.length;
+  const username = useSelector((state: any) =>
+    getUserInfoById(state.users, bookshelf.ownerId as UserIdBrand)?.username,
+  );
+
+ 
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -29,7 +33,7 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
     const updateVisibleBookCount = () => {
       const styles = getComputedStyle(grid);
       const gap = parseFloat(styles.columnGap) || 0;
-      const cardWidth = 200;
+      const cardWidth = 170;
       const actionWidth = 120;
       const availableWidth = grid.clientWidth - grid.clientLeft;
       const bookCount = Math.max(
@@ -53,9 +57,8 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
     <section className={styles.section}>
       <div className={styles.heading}>
         <div>
-          <span className={styles.kicker}>count: {count}</span>
           <h2 className={styles.title}>{bookshelf.name}</h2>
-          <h2 className={styles.title}>{UserId === bookshelf.ownerId ? "Me" : bookshelf.ownerId}</h2>
+          {!FullVisible&& (<h2 className={styles.titleuser}>{UserId === bookshelf.ownerId ? "Me" : username}</h2>)} 
         </div>
       </div>
       <div className={styles.grid} ref={gridRef}>

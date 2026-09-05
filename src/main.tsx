@@ -5,12 +5,15 @@ import App from './App.tsx'
 import { Provider } from 'react-redux'
 import { store } from "./Store/store.ts"
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import LibraryPage from './pages/LibraryPage/LibraryPage.tsx'
 import type { UserIdBrand } from './types/brand.ts'
+import ComponentLibraryPage from './pages/LibraryPage/ComponentLibraryPage.tsx'
 import ComponentDiscover from './pages/DiscoverPage/ComponentDiscover.tsx'
 import TampletPage from './pages/TampletPage/TampletPage.tsx'
 import FullShelfPage from './pages/FullShelfPage/FullShelfPage.tsx'
-import MyProfile from './pages/MyProfile/MyProfile.tsx'
+import MyProfile from './pages/Profile/MyProfile.tsx'
+import LoginSignUp from './pages/LoginSignupPage/LoginSignup.tsx'
+import MyDetailsPage from './pages/UpdateMyDetailsPage/MyDetailsPage.tsx'
+import OtherProfile from './pages/Profile/OthersProfile.tsx'
 
 const me = "1" as UserIdBrand;
 const Router = createBrowserRouter([
@@ -18,11 +21,14 @@ const Router = createBrowserRouter([
     path: "/",
     element: <App />,
     children: [
-      { index: true, element: <LibraryPage UserId={me} /> },
+      { path: "login-signup", element: <LoginSignUp /> },
+      { index: true, element: <TampletPage> <ComponentLibraryPage UserId={me} /></TampletPage>  },
       { path: "library/shelf/:shelfId", element: <TampletPage><FullShelfPage  /></TampletPage> },
-      { path: "library/:username", element: <LibraryPage /> },
+      { path: "library/:username", element: <TampletPage><ComponentLibraryPage /></TampletPage> },
       { path: "discover", element: <TampletPage><ComponentDiscover /></TampletPage> },
       { path: "profile", element: <TampletPage><MyProfile profileUserId={me} /></TampletPage> },
+      { path: "profile/details", element: <TampletPage><MyDetailsPage /> </TampletPage> },
+      { path: "profile/:username", element: <TampletPage><OtherProfile /></TampletPage> },
     ],
   },
 ]);

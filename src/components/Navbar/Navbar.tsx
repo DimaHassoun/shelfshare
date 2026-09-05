@@ -1,21 +1,21 @@
 /* *Created By Dima H App BookShelf */
 import styles from './Navbar.module.css';
-import { Compass, BookOpen, ChevronDown, LogOut } from "lucide-react";
+import { Compass, BookOpen, ChevronDown } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
 import { NavLink, useNavigate } from 'react-router-dom';
-import type { user } from "../../types/users.ts";
+import { getUserInfoById } from "../../Store/sliceUsers.ts";
+import type { UserIdBrand } from "../../types/brand.ts";
 
-type NavbarProps = {
-  activeView?: NavView;
-};
-type NavView = "discover" | "library";
+const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
 
-export default function Navbar({ activeView }: NavbarProps) {
+export default function Navbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const isCollapsed = useSelector((state: any) => state.sidebar.isCollapsed);
-  const currentUser = useSelector((state: any) => state.users.mockUsers.find((entry: user) => entry.id === "1"));
+  const currentUser = useSelector((state: any) =>
+    getUserInfoById(state.users, "1" as UserIdBrand),
+  );
 
   return (
     <nav className={styles.nav}>
@@ -69,19 +69,11 @@ export default function Navbar({ activeView }: NavbarProps) {
           onClick={() => navigate("/profile")}
           aria-label="Open profile"
         >
-          <img src={currentUser?.image} alt={currentUser?.Fname ?? "Profile"} />
+          <img src={currentUser?.image || DEFAULT_PROFILE_IMAGE} alt={currentUser?.Fname ?? "Profile"} />
           <span>{currentUser?.username ?? "Profile"}</span>
           <ChevronDown size={15} />
         </button>
 
-        <button
-          type="button"
-          className={styles.logoutButton}
-          title="Log out"
-          aria-label="Log out"
-        >
-          <LogOut size={17} />
-        </button>
       </div>
     </nav>
   )

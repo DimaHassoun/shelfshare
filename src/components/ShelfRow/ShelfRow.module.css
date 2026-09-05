@@ -1,6 +1,6 @@
 /**Created By Dima H App BookShelf*/
 .section {
-  margin-top: 47px;
+  margin-top: 20px;
 }
 
 .section:first-child {
@@ -11,7 +11,7 @@
   display: flex;
   justify-content: space-between;
   align-items: end;
-  padding: 0 3.5% 13px;
+  padding: 0 3.5% 4px;
 }
 
 .kicker {
@@ -24,9 +24,15 @@
 }
 
 .title {
-  margin-top: 3px;
+  margin-top: 20px;
   font-family: "Playfair Display", Georgia, serif;
   font-size: 28px;
+  letter-spacing: -.04em;
+}
+
+.titleuser {
+  margin-top: 0px;
+  font-size: 18px;
   letter-spacing: -.04em;
 }
 
@@ -39,7 +45,6 @@
   background: linear-gradient(180deg, transparent 82%, oklch(0.53 0.07 55 / .06));
   overflow-x: hidden;
   overflow-y: hidden;
-  height: 270px;
 }
 
 .slot {
@@ -58,14 +63,12 @@
   height: 22px;
   position: relative;
   border-radius: 2px 2px 5px 5px;
-  background: linear-gradient(
-    180deg,
-    #855437 0%,
-    #68402c 22%,
-    #a77654 38%,
-    #5b3628 59%,
-    #45281f 100%
-  );
+  background: linear-gradient(180deg,
+      #855437 0%,
+      #68402c 22%,
+      #a77654 38%,
+      #5b3628 59%,
+      #45281f 100%);
   box-shadow:
     0 11px 10px rgb(52 30 22 / .24),
     inset 0 2px 1px rgb(255 214 158 / .35),
@@ -77,12 +80,10 @@
   position: absolute;
   inset: 3px 0;
   opacity: .36;
-  background: repeating-linear-gradient(
-    82deg,
-    transparent 0 22px,
-    rgb(48 23 15 / .55) 23px 24px,
-    transparent 25px 47px
-  );
+  background: repeating-linear-gradient(82deg,
+      transparent 0 22px,
+      rgb(48 23 15 / .55) 23px 24px,
+      transparent 25px 47px);
   mix-blend-mode: multiply;
 }
 

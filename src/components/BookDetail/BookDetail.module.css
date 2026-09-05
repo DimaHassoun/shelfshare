@@ -182,30 +182,53 @@
   transform: translateY(-2px);
 }
 
-.deleteButton {
-  margin-top: 12px;
-  width: 100%;
-  padding: 10px 14px;
+.delete {
   border: 1px solid oklch(0.75 0.08 34);
-  border-radius: 8px;
   background: transparent;
   color: oklch(0.49 0.12 28);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
   transition: background 0.15s;
 }
 
-.deleteButton:hover:not(:disabled) {
-  background: oklch(0.9 0.075 35);
+
+.delete:hover:not(:disabled) {
+  background: oklch(0.9 0.075 35); 
 }
 
-.deleteButton:disabled {
+.delete:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.deletedContainer {
+.edit {
+  border: 1px solid oklch(0.58 0.1 145);
+  background: oklch(0.56 0.12 145);
+  color: white;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.Button {
+  margin-top: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+
+}
+
+
+.edit:hover:not(:disabled) { 
+  background: oklch(0.48 0.11 145);
+  transform: translateY(-1px);
+}
+
+.edit:disabled { 
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.deletedOrEditedContainer {
   width: min(500px, 100%);
   padding: 55px 24px;
   border-radius: 4px 24px 4px 24px;
@@ -214,8 +237,21 @@
   text-align: center;
 }
 
-.deletedTitle {
-  color: #dc3545;
+.title {
   margin-bottom: 10px;
   font-family: "Playfair Display", Georgia, serif;
+}
+
+.deletedTitle {
+  color: #dc3545;
+}
+.editedTitle {
+  color: #28a745;
+}
+
+.editPanel {
+  width: min(560px, 100%);
+  border-radius: 4px 24px 4px 24px;
+  background: oklch(0.98 0.014 80);
+  box-shadow: 0 28px 70px oklch(0.2 0.03 52 / .35);
 }

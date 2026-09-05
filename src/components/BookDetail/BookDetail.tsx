@@ -1,12 +1,15 @@
 /**Created By Dima H App BookShelf*/
 import { useState } from 'react';
 import type { Book } from "../../types/book";
-import type { user } from "../../types/users.ts";
 import StatusPill from "../StatusPill/StatusPill";
 import styles from "./BookDetail.module.css";
 import type { UserIdBrand, ShelfIdBrand } from "../../types/brand.ts";
 import { useDispatch, useSelector } from 'react-redux';
 import { removeBookFromShelf } from "../../Store/sliceBookShelf.ts"
+import { removeBook, updateBook } from "../../Store/sliceBook.ts";
+import { getUserInfoById } from "../../Store/sliceUsers.ts";
+import AddOrEditBook from "../AddOrEditBook/AddOrEditBook.tsx";
+import ConfirmationMessage from "../ConfirmationMessage/ConfirmationMessage.tsx";
 
 type Props = {
   shelfId: ShelfIdBrand;
@@ -15,34 +18,58 @@ type Props = {
   onClose: () => void;
 };
 
+const DEFAULT_BOOK_IMAGE = "/default-book.svg";
 export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
-  const entriesUsers = useSelector((state: any) => state.users.mockUsers);
-  const BookOwnerName = entriesUsers.find((user: user) => book.ownerId === user.id)?.username;
+  const bookOwner = useSelector((state: any) =>
+    getUserInfoById(state.users, book.ownerId),
+  );
+  const BookOwnerName = bookOwner?.username;
   const dispatch = useDispatch();
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isDeleted, setIsDeleted] = useState(false);
+  const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isEdited, setIsEdited] = useState(false);
+
+
 
   function onDelete() {
-    setIsDeleting(true);
-    setTimeout(() => {
-      setIsDeleted(true);       // render the confirmation while the book is still "there"
-      setTimeout(() => {
-        dispatch(removeBookFromShelf({ bookId: book.id, shelfId }));
-        onClose();               // unmount happens here, after the user has seen it
-      }, 1000);
-    }, 500);
+    setIsDeleteConfirmationOpen(true);
   }
 
-  if (isDeleted) {
+  function confirmDelete() {
+    dispatch(removeBookFromShelf({ bookId: book.id, shelfId }));
+    if (shelfId === ("all-books" as ShelfIdBrand)) {
+      dispatch(removeBook(book.id));
+    }
+    setIsDeleteConfirmationOpen(false);
+    onClose();
+  }
+
+  function onEdit(updatedBook: Book) {
+    dispatch(updateBook(updatedBook));
+    setIsEdited(true);
+  }
+
+  if (isEdited) {
     return (
       <div >
-        <article className={styles.deletedContainer}>
-          <h2 className={styles.deletedTitle}>✓ Book Deleted</h2>
-          <p>This book has been removed from your shelf.</p>
+        <article className={styles.deletedOrEditedContainer}>
+          <h2 className={`${styles.title} ${styles.editedTitle}`}>✓ Book Updated</h2>
+          <p>This book has been updated on your shelf.</p>
         </article>
       </div>
     );
   }
+
+  if (isEditing) {
+    return (
+      <div className={styles.overlay}>
+        <article className={styles.editPanel}>
+          <AddOrEditBook ownerId={userId} book={book} onSave={onEdit} onCancel={() => setIsEditing(false)} />
+        </article>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.overlay} onMouseDown={onClose}>
       <article className={styles.panel} onMouseDown={(e) => e.stopPropagation()}>
@@ -51,7 +78,7 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
         </button>
 
         <div className={styles.photoWrap}>
-          <img className={styles.photo} src={book.photo} alt={`Photo of ${book.title}`} />
+          <img className={styles.photo} src={book.photo || DEFAULT_BOOK_IMAGE} alt={`Photo of ${book.title}`} />
           {book.status === "sale" ? (
             <StatusPill status="sale" price={book.price} />
           ) : (
@@ -60,7 +87,7 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
         </div>
 
         <div className={styles.copy}>
-          <p className={styles.eyebrow}>{book.genre}</p>
+          <p className={styles.eyebrow}>{book.genre.join(", ")}</p>
           <h2 className={styles.title}>{book.title}</h2>
           <h3 className={styles.author}>by {book.author}</h3>
 
@@ -90,17 +117,31 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
               <>
                 <span className={styles.ownerTag}>Your book</span>
                 <button
-                  className={styles.deleteButton}
+                  className={`${styles.Button} ${styles.delete}`}
                   onClick={onDelete}
-                  disabled={isDeleting}
+                  disabled={isDeleteConfirmationOpen}
                 >
-                  {isDeleting ? "Deleting..." : "Delete Book"}
+                  Delete Book
+                </button>
+                <button
+                  className={`${styles.Button} ${styles.edit}`}
+                  onClick={() => setIsEditing(true)}
+                  disabled={isEditing}
+                >
+                  {isEditing ? "Editing..." : "Edit Book"}
                 </button>
               </>
             )}
           </div>
         </div>
       </article>
+      {isDeleteConfirmationOpen && <ConfirmationMessage
+        message={`Delete "${book.title}"?`}
+        confirmationMessage={(shelfId === ("all-books" as ShelfIdBrand)) ? ("This book will be removed permanently.") : ("This book will be removed from your shelf permanently.")}
+        confirmLabel="Delete book"
+        onConfirm={confirmDelete}
+        onCancel={() => setIsDeleteConfirmationOpen(false)}
+      />}
     </div>
   );
 }

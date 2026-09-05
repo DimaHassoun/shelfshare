@@ -2,7 +2,8 @@
 .card {
   display: flex;
   flex-direction: column;
-  width: 200px;
+  position: relative;
+  width: 170px;
   text-align: left;
   transform-origin: center bottom;
   transform: rotate(var(--tilt, 0deg));
@@ -11,6 +12,7 @@
 }
 
 .card:hover {
+  z-index: 100;
   transform: rotate(var(--tilt, 0deg)) scale(1.05);
 }
 
@@ -61,7 +63,7 @@
 
 .imageWrap {
   display: block;
-  height: 180px;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   position: relative;
   border: 5px solid oklch(0.99 0.014 80);
@@ -98,10 +100,51 @@
   font-size: 16px;
   line-height: 1.05;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .author {
   color: oklch(0.5 0.032 61);
   font-size: 11px;
+}
+
+.moreButton {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 82%);
+  color: oklch(0.32 0.03 54);
+  cursor: pointer;
+}
+
+.moreButton::after {
+  content: "Move Book to another shelf";
+  position: absolute;
+
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px;
+
+  background: black;
+  color: white;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.moreButton:hover::after {
+  opacity: 1;
 }

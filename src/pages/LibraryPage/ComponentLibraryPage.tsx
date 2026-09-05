@@ -1,49 +1,58 @@
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
 import type { Book } from "../../types/book.ts";
-import type { user } from "../../types/users.ts";
 import type { UserIdBrand } from "../../types/brand.ts";
-import type { Shelf } from "../../types/shelf.ts";
 import styles from "./ComponentLibraryPage.module.css"
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
-import { useNavigate } from 'react-router-dom';
-import {  getUserInfoById } from "../../Store/sliceUsers.ts";
+import { useNavigate, useParams } from 'react-router-dom';
+import { getUserInfoById, selectUserByUsername } from "../../Store/sliceUsers.ts";
 import { ArrowRight, Check, MapPin, Store } from "lucide-react";
-
+import {  selectAllBooksByUserId, selectBookCountByUserID } from "../../Store/sliceBook.ts";
+import { selectShelvesWithBooksByUserId } from "../../Store/sliceBookShelf.ts";
+import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
+import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
+import { addShelf, selectShelvesByUserId } from "../../Store/sliceShelf.ts";
+import useBookHook from "../../hooks/useBookHook.ts"
 type Props = {
     UserId?: UserIdBrand;
     username?: string;
 }
-type ShelfAndItsBooks = {
-    shelf: Shelf;
-    Books: Book[];
-};
-
-export default function ComponentLibraryPage({ UserId: requestedUserId, username }: Props) {
+export default function ComponentLibraryPage({ UserId: requestedUserId, username: providedUsername }: Props) {
     const CurrentLogedInUser = '1' as UserIdBrand;
-    const profile = useSelector((state: any) => getUserInfoById(state.users, CurrentLogedInUser)) as user;
-    const bio = profile?.bio ?? "No bio available.";
+    const dispatch = useDispatch();
+    const [isAddBookOpen, setIsAddBookOpen] = useState(false);
+    const [isAddingShelf, setIsAddingShelf] = useState(false);
+    const [newShelfName, setNewShelfName] = useState("");
+    const { username: routeUsername } = useParams();
+    const username = providedUsername ?? routeUsername;
     const navigate = useNavigate();
 
-    const entriesUsers = useSelector((state: any) => state.users.mockUsers);
-    const entriesShelves = useSelector((state: any) => state.shelfs.mockShelves);
-    const entriesLinkBookSelf = useSelector((state: any) => state.linkBookSelf.mockBookShelf);
-    const entriesBooks = useSelector((state: any) => state.books.mockBooks);
-    const requestedUser = username ? entriesUsers.find((entry: user) => entry.username === username) : undefined;
+    const requestedUser = useSelector((state: any) => selectUserByUsername(state.users, username));
     const UserId = requestedUser?.id ?? requestedUserId ?? CurrentLogedInUser;
-    const currentUser = entriesUsers.find((entry: user) => entry.id === UserId);
+    const currentUser = useSelector((state: any) => getUserInfoById(state.users, UserId));
+    const bio = currentUser?.bio ?? "No bio available.";
     const UserName = currentUser?.Fname ?? "Reader";
+    const ThisUserShelf = useSelector((state: any) => selectShelvesWithBooksByUserId(state, UserId));
+    const ownShelves = useSelector((state: any) => selectShelvesByUserId(state, CurrentLogedInUser));
+    const ownBooks = useSelector((state: any) => selectAllBooksByUserId(state, CurrentLogedInUser));
+    const userBookCount = useSelector((state: any) => selectBookCountByUserID(state, UserId));
 
-    const shelvesAndBooks: ShelfAndItsBooks[] = entriesShelves.map((shelf: Shelf) => ({
-        shelf,
-        Books: entriesBooks.filter((book: Book) =>
-            entriesLinkBookSelf.some(
-                (bs: { shelfId: string; bookId: string }) =>
-                    bs.shelfId === shelf.id && bs.bookId === book.id
-            )
-        ),
-    }));
+   //use costum hook to add book
+    const { saveNewBook } = useBookHook({ currentOwnerId: CurrentLogedInUser });
 
-    const ThisUserShelf = shelvesAndBooks.filter((i) => i.shelf.ownerId === UserId);
+    function callSaveNewBookHook(book: Book, shelfId?: import("../../types/brand.ts").ShelfIdBrand) {
+        if (!shelfId) return;
+        saveNewBook(book,shelfId);
+        setIsAddBookOpen(false);
+    }
+
+    function saveNewShelf(name: string) {
+        const trimmedName = name.trim();
+        if (!trimmedName) return;
+        dispatch(addShelf({ id: `shelf-${Date.now()}` as import("../../types/brand.ts").ShelfIdBrand, name: trimmedName, ownerId: CurrentLogedInUser }));
+        setNewShelfName("");
+        setIsAddingShelf(false);
+    }
 
     return (
         <div className={styles.libraryPage}>
@@ -68,7 +77,7 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
                         <Store size={19} />
                         <strong>{currentUser.isOpenLibrary ? "This is an open library" : "This library is currently closed"}</strong>
                         <p>{currentUser.isOpenLibrary ? "Visitors are welcome to collect free books in person." : "Contact the owner before arranging a visit."}</p>
-                        {currentUser.isOpenLibrary && currentUser.sharesAddress && currentUser.Address && <button type="button">See address <ArrowRight size={15} /></button>}
+                        {currentUser.isOpenLibrary && currentUser.sharesAddress && currentUser.Address && <button type="button" onClick={() => navigate("/profile/" + currentUser.username)}>See address <ArrowRight size={15} /></button>}
                     </aside>
                 </section>
             ) : <section className={styles.libraryHeader}>
@@ -87,11 +96,11 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
                         </p>
 
                         <div className={styles.headActions}>
-                            <button className={styles.primaryButton} >
+                            <button className={styles.primaryButton} onClick={() => setIsAddBookOpen(true)}>
                                 Add a book
                             </button>
                             <span>
-                                {entriesBooks.find((i: Book) => i.ownerId === UserId).length} Number of books posted
+                                {userBookCount} Number of books posted
                             </span>
                         </div>
                     </>
@@ -114,33 +123,32 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
                 </div>
 
                 {/**Add Search */}
-            <section className={styles.shelfManagement}>
-                <form onSubmit={(event) => event.preventDefault()}>{/* // change it later to a function that will create a new shelf and add it to the state */}
-                    <label>
-                        Make a new shelf
-                        <input type="Text"
-                            placeholder="Give it a name"
-                        />
-                    </label>
-                    <button type="submit">
-                        + Create shelf
-                    </button>
-                </form>
+                <section className={styles.shelfManagement}>
+                    <form onSubmit={(event) => { event.preventDefault(); setIsAddingShelf(true); }}>
+                        <label>
+                            Make a new shelf
+                            <input
+                                type="text"
+                                value={newShelfName}
+                                onChange={(event) => setNewShelfName(event.target.value)}
+                                placeholder="Give it a name"
+                            />
+                        </label>
+                        <button type="submit">
+                            + Create shelf
+                        </button>
+                    </form>
+                </section>
             </section>
-            </section>
-            
-
-            
             }
-            
 
 
             <div className={styles.personalShelves}>
                 {ThisUserShelf.map((bs) => (
-                    <ShelfRow key={bs.shelf.id} books={bs.Books} bookshelf={bs.shelf} UserId={UserId} FullVisible={false} />
+                    <ShelfRow key={bs.shelf.id} books={bs.Books} bookshelf={bs.shelf} UserId={CurrentLogedInUser} FullVisible={false} />
                 ))}
 
-                {ThisUserShelf.length === 0 && (
+                {!(ThisUserShelf.length) && ThisUserShelf.length === 0 && (
                     <div className={styles.libraryEmpty}>
 
                         <h2>Build your first shelf</h2>
@@ -151,6 +159,18 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
                     </div>
                 )}
             </div>
+            
+            {isAddBookOpen && <div className={styles.bookModalBackdrop} role="presentation">
+                <section className={styles.bookModal} role="dialog" aria-modal="true">
+                    <AddOrEditBook ownerId={CurrentLogedInUser} shelves={ownShelves} ownedBooks={ownBooks} onSave={callSaveNewBookHook} onCancel={() => setIsAddBookOpen(false)} />
+                </section>
+            </div>}
+            
+            {isAddingShelf && <div className={styles.bookModalBackdrop} role="presentation">
+                <section className={styles.bookModal} role="dialog" aria-modal="true">
+                    <AddOrEditShelf initialName={newShelfName} onSave={saveNewShelf} onCancel={() => setIsAddingShelf(false)} />
+                </section>
+            </div>}
         </div>
     )
 }

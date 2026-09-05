@@ -5,11 +5,11 @@ type BookBase = {
   ownerId: UserIdBrand;
   title: string;
   author: string;
-  genre: string;
+  genre: string[];
   description: string;
   condition: string;
   createdAt: string;
-  photo: string;
+  photo?: string;
 };
 
 export type Book =

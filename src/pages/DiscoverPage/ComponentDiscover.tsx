@@ -2,9 +2,9 @@
 //import { useSelector } from "react-redux";
 import styles from "./ComponentDiscover.module.css"
 import { useSelector } from "react-redux";
-import type { Book } from "../../types/book.ts";
-import type { user } from "../../types/users.ts";
+import { useState } from "react";
 import UserLibCard from "../../components/UserLibCard/UserLibCard.tsx";
+import { selectDiscoverLibraries } from "../../Store/sliceUsers.ts";
 import {
  /*  ArrowRight,
   Compass, */
@@ -36,8 +36,8 @@ const filteredBooks = useMemo(
 ); */
 
 export default function ComponentDiscover() {
-  const entriesUsers = useSelector((state: any) => state.users.mockUsers) as user[];
-  const entriesBooks = useSelector((state: any) => state.books.mockBooks) as Book[];
+  const [bookSearch, setBookSearch] = useState("");
+  const visibleLibraries = useSelector((state: any) => selectDiscoverLibraries(state, bookSearch));
   return (
     <div className={styles.discoverPage}>
 
@@ -78,7 +78,12 @@ export default function ComponentDiscover() {
         <div className={styles.filterGrid}>
           <div className={styles.filterControl}>
             <span>Any author</span>
-            <input type="text" placeholder="City or neighborhood" />
+            <input type="text" placeholder="Author Name" />
+          </div>
+
+          <div className={styles.filterControl}>
+            <span>Any Book</span>
+            <input type="search" value={bookSearch} onChange={(event) => setBookSearch(event.target.value)} placeholder="Book Title" aria-label="Search by book title" />
           </div>
 
           <label className={styles.filterControl}>
@@ -127,7 +132,8 @@ export default function ComponentDiscover() {
           </div>
         </div>
         <div className={styles.libraryCardGrid}>
-          {entriesUsers.map((owner) => <UserLibCard key={owner.id} owner={owner} books={entriesBooks.filter((book) => book.ownerId === owner.id)} />)}
+          {visibleLibraries.map(({ owner, books }) => <UserLibCard key={owner.id} owner={owner} books={books} />)}
+          {!visibleLibraries.length && <div className={styles.noResults}><p>No libraries have a book with that title.</p></div>}
         </div>
       </section>
     </div>

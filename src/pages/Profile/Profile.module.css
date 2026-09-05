@@ -63,6 +63,14 @@
 .profileCard > p:not(.eyebrow) { margin-top: 17px; color: oklch(0.42 0.033 62); line-height: 1.6; }
 .quietButton { margin-top: 20px; padding: 8px 0; background: transparent; color: oklch(0.4 0.055 58); font-size: 12px; }
 
+.editBackdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: oklch(0.2 0.025 55 / .42); }
+.editDialog { width: min(100%, 480px); padding: 26px; border: 1px solid oklch(0.84 0.04 75); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .2); }
+.editHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }.editHeading .eyebrow { margin-top: 0; }.editHeading h2 { margin-top: 7px; font-family: "Playfair Display", Georgia, serif; font-size: 27px; }
+.closeButton { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: oklch(0.4 0.04 56); cursor: pointer; }
+.editImagePreview { display: block; width: 76px; height: 76px; margin: 24px auto 0; border: 3px solid oklch(0.84 0.04 75); border-radius: 50%; object-fit: cover; }
+.editDialog .fieldLabel { margin-top: 24px; }.fieldLabel textarea { width: 100%; padding: 12px; border: 1px solid oklch(0.83 0.034 74); border-radius: 6px; background: oklch(0.995 0.008 80); color: inherit; font: inherit; resize: vertical; }.fieldLabel textarea:focus { outline: 2px solid oklch(0.68 0.092 83 / .3); border-color: oklch(0.61 0.053 66); }
+.editActions, .dialogActions { display: flex; align-items: center; justify-content: space-between; gap: 14px; }.editActions { margin-top: 20px; }.deleteButton, .cancelButton { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; border: 0; background: transparent; color: oklch(0.49 0.12 28); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }.dialogActions { justify-content: flex-end; margin-top: 27px; }.dialogActions .primaryButton { margin-top: 0; }
+
 .privacyTitle { display: flex; justify-content: space-between; gap: 20px; }
 .privacyTitle .eyebrow { margin-top: 0; }
 .privacyTitle h2 { margin-top: 8px; font-family: "Playfair Display", Georgia, serif; font-size: 27px; }

@@ -11,6 +11,8 @@ type Props = {
   onViewLibrary?: () => void;
 };
 
+const DEFAULT_BOOK_IMAGE = "/default-book.svg";
+
 export default function UserLibCard({ owner, books, location = "Location not shared", onViewLibrary }: Props) {
     const navigate = useNavigate();
     
@@ -25,7 +27,7 @@ export default function UserLibCard({ owner, books, location = "Location not sha
       <p>{owner.bio ?? "A reader with a shelf ready to share."}</p>
       <div className={styles.locationLine}><MapPin size={14} /> {location}</div>
       <div className={styles.miniPhotoRow}>
-        {books.slice(0, 3).map((book) => <img key={book.id} src={book.photo} alt={`Photo of ${book.title}`} />)}
+        {books.slice(0, 3).map((book) => <img key={book.id} src={book.photo || DEFAULT_BOOK_IMAGE} alt={`Photo of ${book.title}`} />)}
       </div>
       <div className={styles.discoveryCardBottom}>
         <div><span className={styles.availabilityDot} /> {freeBooks} free {freeBooks === 1 ? "book" : "books"}</div>

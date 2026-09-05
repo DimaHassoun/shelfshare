@@ -1,0 +1,256 @@
+.form {
+	display: grid;
+	gap: 14px;
+	padding: 30px;
+	color: oklch(0.25 0.025 55);
+	font-family: "Playfair Display", Georgia, serif;
+	max-height: min(760px, 90vh);
+	overflow-y: auto;
+}
+
+.heading {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	margin-bottom: 5px;
+}
+
+.heading h2 {
+	margin-top: 5px;
+	font-size: 28px;
+}
+
+.eyebrow {
+	color: oklch(0.49 0.055 65);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+}
+
+.form label {
+	display: grid;
+	gap: 6px;
+	color: oklch(0.42 0.04 58);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.form input,
+.form select,
+.form textarea {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 10px 11px;
+	border: 1px solid oklch(0.84 0.024 72);
+	border-radius: 7px;
+	outline: 0;
+	background: oklch(0.985 0.01 78);
+	color: oklch(0.2 0.025 55);
+	font: inherit;
+	font-size: 12px;
+}
+
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+	border-color: oklch(0.58 0.1 145);
+}
+
+.twoFields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.statusChooser { display: grid; gap: 8px; color: oklch(0.42 0.04 58); font-size: 11px; font-weight: 700; }
+.statusButtons { display: flex; gap: 7px; }
+.statusButtons button { padding: 9px 11px; border: 1px solid oklch(0.78 0.03 70); border-radius: 7px; background: transparent; color: oklch(0.42 0.04 58); font: inherit; font-size: 11px; cursor: pointer; }
+.statusButtons button.selected { border-color: oklch(0.58 0.1 145); background: oklch(0.56 0.12 145); color: white; }
+.priceField { margin-top: 2px; }
+
+.imageSection {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding-top: 4px;
+}
+
+.imagePreview {
+	width: 72px;
+	height: 90px;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+.changeImageButton {
+	padding: 9px 12px;
+	border: 1px solid oklch(0.78 0.03 70);
+	border-radius: 7px;
+	background: transparent;
+	color: oklch(0.42 0.04 58);
+	font: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.imageSection > div {
+	display: grid;
+	gap: 7px;
+}
+
+.existingBookList {
+	display: grid;
+	gap: 8px;
+}
+
+.existingBookOption {
+	display: grid;
+	gap: 3px;
+	padding: 11px;
+	border: 1px solid oklch(0.78 0.03 70);
+	border-radius: 7px;
+	background: transparent;
+	text-align: left;
+	cursor: pointer;
+}
+
+.existingBookOption small { color: oklch(0.5 0.032 61); }
+
+.closeButton,
+.cancelButton,
+.saveButton {
+	border-radius: 7px;
+	cursor: pointer;
+	font: inherit;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.closeButton {
+	width: 30px;
+	height: 30px;
+	border: 0;
+	background: transparent;
+	color: oklch(0.42 0.04 58);
+}
+
+.actions {
+	display: flex;
+	justify-content: end;
+	gap: 8px;
+	margin-top: 5px;
+}
+
+.cancelButton,
+.saveButton {
+	padding: 10px 15px;
+}
+
+.cancelButton {
+	border: 1px solid oklch(0.78 0.03 70);
+	background: transparent;
+	color: oklch(0.42 0.04 58);
+}
+
+.saveButton {
+	border: 1px solid oklch(0.58 0.1 145);
+	background: oklch(0.56 0.12 145);
+	color: white;
+}
+
+.saveButton:hover {
+	background: oklch(0.48 0.11 145);
+}
+
+.genreSelect {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.genreSelectTrigger {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 11px;
+    border: 1px solid oklch(0.84 0.024 72);
+    border-radius: 7px;
+    outline: 0;
+    background: oklch(0.985 0.01 78);
+    color: oklch(0.2 0.025 55);
+    font: inherit;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+}
+
+.genreSelectTrigger:focus {
+    border-color: oklch(0.58 0.1 145);
+}
+
+.genreSelectTrigger span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.genrePlaceholder {
+    color: oklch(0.6 0.02 65);
+    font-weight: 400;
+}
+
+.genreCaret {
+    color: oklch(0.5 0.032 61);
+    font-size: 10px;
+    flex: 0 0 auto;
+}
+
+.genreOptions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid oklch(0.84 0.024 72);
+    border-radius: 7px;
+    background: oklch(0.985 0.01 78);
+    box-shadow: 0 8px 20px oklch(0.25 0.025 55 / 0.15);
+}
+
+.form .genreOption {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 400;
+    color: oklch(0.25 0.025 55);
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+}
+
+.genreOption:hover {
+    background: oklch(0.94 0.02 78);
+}
+
+.genreOption input[type="checkbox"] {
+    width: auto;
+    accent-color: oklch(0.56 0.12 145);
+}
+
+@media (max-width: 520px) {
+	.twoFields { grid-template-columns: 1fr; }
+	.statusButtons { flex-direction: column; }
+}

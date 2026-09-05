@@ -1,0 +1,158 @@
+import { useState, type FormEvent } from "react";
+import { ArrowRight, BookOpen, ShieldCheck, Sparkles } from "lucide-react";
+import { getPasswordError } from "../../types/users";
+import styles from "./LoginSignup.module.css";
+import {  useNavigate } from 'react-router-dom';
+
+type AuthMode = "login" | "signup";
+
+function LoginSignUp() {
+	const navigate = useNavigate();
+
+	const [mode, setMode] = useState<AuthMode>("signup");
+	const [showPassword, setShowPassword] = useState(false);
+	const [passwordError, setPasswordError] = useState<string | null>(null);
+
+	const isSignup = mode === "signup";
+
+	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+
+		const formData = new FormData(event.currentTarget);
+		const password = String(formData.get("password") ?? "");
+		const error = isSignup ? getPasswordError(password) : null;
+
+		setPasswordError(error);
+		if (!error) {
+			event.currentTarget.reset();
+			navigate("/");
+		}
+	};
+
+	const changeMode = (nextMode: AuthMode) => {
+		setMode(nextMode);
+		setPasswordError(null);
+	};
+
+	return (
+		<main className={styles.page}>
+			<section className={styles.authCopy}>
+				<div className={styles.authBrand}>
+					<span className={styles.brandMark} aria-hidden="true">
+						<BookOpen size={22} strokeWidth={1.8} />
+					</span>
+					<span>ShelfShare</span>
+				</div>
+
+				<div className={styles.authIntro}>
+					<p className={styles.eyebrow}><Sparkles size={14} /> A local book community</p>
+					<h1>Pass a story<br /><em>forward.</em></h1>
+					<p className={styles.authLede}>A softer place to discover real books from real people - the ones ready for a new shelf.</p>
+				</div>
+
+				<p className={styles.authFoot}>Every shelf has a second chapter.</p>
+			</section>
+
+			<form className={styles.authCard} onSubmit={handleSubmit}>
+				<div className={styles.authTabs} aria-label="Authentication option">
+					<button className={!isSignup ? styles.activeTab : ""} type="button" onClick={() => changeMode("login")}>
+						Log in
+					</button>
+					<button className={isSignup ? styles.activeTab : ""} type="button" onClick={() => changeMode("signup")}>
+						Sign up
+					</button>
+				</div>
+
+				<div className={styles.fields}>
+					{isSignup && (
+						<>
+							<div className={styles.fieldGrid}>
+								<label className={styles.fieldLabel}>
+									First name
+									<input name="firstName" required placeholder="First name" />
+								</label>
+								<label className={styles.fieldLabel}>
+									Last name
+									<input name="lastName" required placeholder="Last name" />
+								</label>
+							</div>
+							<label className={styles.fieldLabel}>
+								Username
+								<input name="username" required placeholder="Choose a library name" />
+							</label>
+						</>
+					)}
+					<label className={styles.fieldLabel}>
+						Email
+						<input name="email" required placeholder="you@example.com" type="email" />
+					</label>
+					<label className={styles.fieldLabel}>
+						Password
+						<span className={styles.passwordField}>
+							<input name="password" required placeholder="********" type={showPassword ? "text" : "password"} />
+							<button type="button" onClick={() => setShowPassword((visible) => !visible)}>
+								{showPassword ? "Hide" : "Show"}
+							</button>
+						</span>
+						{passwordError && <span className={styles.errorMessage}>{passwordError}</span>}
+					</label>
+					{isSignup && (
+						<>
+							<label className={styles.fieldLabel}>
+								<span className={styles.fieldTitle}>Profile image <span className={styles.optional}>(optional)</span></span>
+								<input name="image" placeholder="Profile image URL" type="url" />
+							</label>
+							<label className={styles.fieldLabel}>
+								<span className={styles.fieldTitle}>Preferred hand-off <span className={styles.optional}>(optional)</span></span>
+								<select name="preferredHandOff" defaultValue="">
+									<option value="">Choose an option</option>
+									<option>Meet nearby</option>
+									<option>Pickup from my library</option>
+									<option>Message me first</option>
+								</select>
+							</label>
+							<label className={styles.fieldLabel}>
+								<span className={styles.fieldTitle}>Address <span className={styles.optional}>(optional)</span></span>
+								<input name="address" placeholder="Your pickup address" />
+							</label>
+							<label className={styles.fieldLabel}>
+								<span className={styles.fieldTitle}>WhatsApp number <span className={styles.optional}>(optional)</span></span>
+								<input name="whatsAppNumber" placeholder="Your WhatsApp number" type="tel" />
+							</label>
+							<label className={styles.fieldLabel}>
+								<span className={styles.fieldTitle}>Bio <span className={styles.optional}>(optional)</span></span>
+								<textarea name="bio" placeholder="Tell your future book neighbours a little about you" rows={3} />
+							</label>
+							<div className={styles.checkboxes}>
+								<label className={styles.checkboxLabel}>
+									<input name="sharesEmail" type="checkbox" />
+									<span>Share my email with other readers <span className={styles.optional}>(optional)</span></span>
+								</label>
+								<label className={styles.checkboxLabel}>
+									<input name="isOpenLibrary" type="checkbox" />
+									<span>Open my library <span className={styles.optional}>(optional)</span></span>
+								</label>
+								<label className={styles.checkboxLabel}>
+									<input name="sharesAddress" type="checkbox" />
+									<span>Share my address <span className={styles.optional}>(optional)</span></span>
+								</label>
+								<label className={styles.checkboxLabel}>
+									<input name="sharesWhatsApp" type="checkbox" />
+									<span>Share my WhatsApp number <span className={styles.optional}>(optional)</span></span>
+								</label>
+							</div>
+						</>
+					)}
+				</div>
+
+				<button className={styles.primaryButton} type="submit">
+					{isSignup ? "Create my library" : "Open my library"}
+					<ArrowRight size={17} />
+				</button>
+				<p className={styles.authNote}><ShieldCheck size={14} /> For the prototype, this securely simulates authentication.</p>
+			</form>
+		</main>
+	);
+}
+
+export default LoginSignUp;

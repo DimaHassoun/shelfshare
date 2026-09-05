@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <!-- Background -->
+  <rect width="600" height="800" fill="#EAE5D9"/>
+  
+  <!-- Outer Border / Square Box Container adapted to 3:4 layout -->
+  <!-- Let's draw a balanced inner container box similar to the image -->
+  <rect x="60" y="80" width="480" height="640" fill="none" stroke="#2F433A" stroke-width="12" stroke-linejoin="miter"/>
+  
+  <!-- Content inside the container -->
+  <!-- Top Horizontal Line 1 -->
+  <line x1="140" y1="260" x2="460" y2="260" stroke="#2F433A" stroke-width="14" stroke-linecap="round"/>
+  
+  <!-- Top Horizontal Line 2 -->
+  <line x1="140" y1="315" x2="380" y2="315" stroke="#2F433A" stroke-width="14" stroke-linecap="round"/>
+  
+  <!-- Smooth Wave Line (S-curve) -->
+  <!-- Path using cubic bezier curve to match the elegant brown wave -->
+  <path d="M 140 520 C 200 400, 320 400, 380 540 C 420 630, 480 560, 460 520" fill="none" stroke="#A96143" stroke-width="14" stroke-linecap="round"/>
+  
+  <!-- Bottom Horizontal Baseline -->
+  <line x1="140" y1="610" x2="460" y2="610" stroke="#2F433A" stroke-width="14" stroke-linecap="round"/>
+</svg>

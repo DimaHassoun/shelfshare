@@ -11,6 +11,7 @@ const STAGE_HEIGHT = 300;
 type Props = {
     onSave: (image: string) => void;
     onCancel: () => void;
+    imageType?: "profile" | "book";
 };
 
 type Size = { width: number; height: number };
@@ -18,7 +19,8 @@ type Point = { x: number; y: number };
 type Corner = "nw" | "ne" | "sw" | "se";
 type Geometry = { scale: number; width: number; height: number; left: number; top: number };
 
-export default function UpdateUploadImage({ onSave, onCancel }: Props) {
+export default function UpdateUploadImage({ onSave, onCancel, imageType = "profile" }: Props) {
+    const imageLabel = imageType === "book" ? "book" : "profile";
     const [source, setSource] = useState<string>();
     const [frameSize, setFrameSize] = useState(INITIAL_FRAME_SIZE);
     const [framePosition, setFramePosition] = useState<Point>({ x: 90, y: 60 });
@@ -185,10 +187,10 @@ export default function UpdateUploadImage({ onSave, onCancel }: Props) {
     return (
         <div className={styles.dialogBackdrop} role="presentation">
             <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="image-dialog-title">
-                <div className={styles.heading}><div><p className={styles.kicker}>Profile image</p><h2 id="image-dialog-title">Choose your frame</h2></div><button className={styles.iconButton} type="button" onClick={onCancel} aria-label="Close"><X size={18} /></button></div>
+                <div className={styles.heading}><div><p className={styles.kicker}>{imageLabel} image</p><h2 id="image-dialog-title">Choose your frame</h2></div><button className={styles.iconButton} type="button" onClick={onCancel} aria-label="Close"><X size={18} /></button></div>
                 {!source ? (
                     <label className={styles.uploadBox}>
-                        <ImagePlus size={28} /><strong>Upload a profile photo</strong><span>JPG, PNG, or WEBP up to 10 MB</span>
+                        <ImagePlus size={28} /><strong>Upload a {imageLabel} photo</strong><span>JPG, PNG, or WEBP up to 10 MB</span>
                         <input type="file" accept="image/*" onChange={(event) => selectImage(event.target.files?.[0])} />
                     </label>
                 ) : (

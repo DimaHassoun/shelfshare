@@ -40,6 +40,34 @@
 	font-style: italic;
 }
 
+.titleRow {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 14px;
+}
+
+.addBookButton {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 13px;
+	border: 0;
+	border-radius: 7px;
+	background: oklch(0.38 0.065 53);
+	color: oklch(0.982 0.012 82);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background .15s, transform .15s;
+}
+
+.addBookButton:hover {
+	background: oklch(0.32 0.06 52);
+	transform: translateY(-1px);
+}
+
 .volumeCount {
 	display: grid;
 	justify-items: end;
@@ -57,6 +85,140 @@
 .volumeCount span {
 	margin-top: 4px;
 	font-size: 11px;
+}
+
+.filterBar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 18px 0 14px;
+}
+
+.searchField,
+.selectField,
+.iconButton,
+.refineButton,
+.refinePanel select {
+	border: 1px solid oklch(0.84 0.024 72);
+	border-radius: 8px;
+	background: oklch(0.985 0.01 78);
+	color: oklch(0.2 0.025 55);
+	font-family: "Playfair Display", Georgia, serif;
+}
+
+.searchField {
+	display: flex;
+	align-items: center;
+	flex: 1;
+	gap: 8px;
+	min-width: 0;
+	padding: 0 12px;
+	color: oklch(0.56 0.04 56);
+}
+
+.searchField input {
+	width: 100%;
+	min-width: 0;
+	padding: 9px 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 12px;
+}
+
+.searchField input::placeholder {
+	color: oklch(0.56 0.04 56);
+}
+
+.selectField {
+	position: relative;
+	flex: 0 0 auto;
+}
+
+.selectField select {
+	appearance: none;
+	padding: 9px 28px 9px 11px;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 11px;
+}
+
+.selectField svg {
+	position: absolute;
+	right: 9px;
+	top: 50%;
+	transform: translateY(-50%);
+	pointer-events: none;
+	color: oklch(0.5 0.04 56);
+}
+
+.iconButton,
+.refineButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 34px;
+	cursor: pointer;
+}
+
+.iconButton {
+	width: 34px;
+}
+
+.refineButton {
+	gap: 6px;
+	padding: 0 11px;
+	font-size: 11px;
+}
+
+.iconButton:hover,
+.refineButton:hover {
+	background: oklch(0.93 0.026 73);
+}
+
+.descending {
+	transform: scaleY(-1);
+}
+
+.refinePanel {
+	display: flex;
+	gap: 14px;
+	padding: 0 0 16px;
+	color: oklch(0.42 0.04 54);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 11px;
+}
+
+.refinePanel label {
+	display: grid;
+	gap: 5px;
+}
+
+.refinePanel select {
+	padding: 7px 10px;
+	outline: 0;
+	font-size: 11px;
+}
+
+.clearFiltersButton {
+	align-self: end;
+	padding: 7px 10px;
+	border: 1px solid oklch(0.78 0.03 70);
+	border-radius: 8px;
+	background: transparent;
+	color: oklch(0.42 0.04 54);
+	font: inherit;
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.clearFiltersButton:hover {
+	background: oklch(0.93 0.026 73);
 }
 
 .shelves {
@@ -104,6 +266,24 @@
 	text-align: center;
 }
 
+.bookModalBackdrop {
+	position: fixed;
+	z-index: 40;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: 20px;
+	background: oklch(0.2 0.025 55 / .45);
+	backdrop-filter: blur(4px);
+}
+
+.bookModal {
+	width: min(100%, 560px);
+	border-radius: 12px 4px 12px 4px;
+	background: oklch(0.985 0.009 80);
+	box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .22);
+}
+
 @media (max-width: 640px) {
 	.libraryPage {
 		padding: 24px 4% 42px;
@@ -115,5 +295,18 @@
 
 	.volumeCount {
 		flex: 0 0 auto;
+	}
+
+	.filterBar {
+		align-items: stretch;
+		flex-wrap: wrap;
+	}
+
+	.searchField {
+		flex-basis: 100%;
+	}
+
+	.refinePanel {
+		flex-wrap: wrap;
 	}
 }

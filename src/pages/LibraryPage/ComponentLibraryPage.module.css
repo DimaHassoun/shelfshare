@@ -1,3 +1,5 @@
+.bookModalBackdrop { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 20px; background: oklch(0.2 0.025 55 / .45); backdrop-filter: blur(4px); }
+.bookModal { width: min(100%, 560px); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .22); }
 /* Created By Dima H App BookShelf */
 
 .libraryPage {
@@ -141,9 +143,10 @@
 /* Shelf management bar */
 
 .shelfManagement {
+    grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
-    gap: 24px;
+    gap: 13px;
     padding: 19px 23px;
     border-top: 1px solid oklch(0.82 0.041 73);
     border-bottom: 1px solid oklch(0.82 0.041 73);

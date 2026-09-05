@@ -20,3 +20,5 @@ const sidebarSlice = createSlice({
 
 export const { toggleSidebar, setSidebarCollapsed } = sidebarSlice.actions;
 export default sidebarSlice.reducer;
+
+export const selectIsSidbarCollapsed=(state: any)=>state.sidebar.isCollapsed;

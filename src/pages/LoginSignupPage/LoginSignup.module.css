@@ -1,0 +1,341 @@
+:global(*) {
+	box-sizing: border-box;
+}
+
+:global(body) {
+	margin: 0;
+	background: oklch(0.955 0.02 78);
+	color: oklch(0.38 0.065 53);
+	font-family: Georgia, "Times New Roman", serif;
+}
+
+:global(button),
+:global(input) {
+	font: inherit;
+}
+
+.page {
+	min-height: 100vh;
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+	gap: clamp(48px, 9vw, 150px);
+	align-items: center;
+	padding: clamp(32px, 7vw, 96px) clamp(24px, 9vw, 140px);
+	overflow: hidden;
+	background: radial-gradient(circle at 12% 20%, oklch(0.92 0.025 74 / 0.7), transparent 30%), linear-gradient(125deg, oklch(0.955 0.02 78) 0%, oklch(0.92 0.032 76) 100%);
+}
+
+.authCopy {
+	max-width: 590px;
+	position: fixed;
+	left: clamp(24px, 9vw, 140px);
+	top: clamp(32px, 7vw, 96px);
+	width: min(590px, calc(50vw - clamp(48px, 9vw, 150px)));
+	height: calc(100vh - 2 * clamp(32px, 7vw, 96px));
+	min-height: 540px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.authBrand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: oklch(0.38 0.065 53);
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+.brandMark {
+	display: grid;
+	width: 42px;
+	height: 42px;
+	place-items: center;
+	color: oklch(0.982 0.012 82);
+	background: oklch(0.38 0.065 53);
+	border-radius: 13px 13px 13px 4px;
+	transform: rotate(-5deg);
+}
+
+.brandMark svg {
+	transform: rotate(5deg);
+}
+
+.authIntro {
+	margin: auto 0;
+	padding: 72px 0;
+}
+
+.eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 22px;
+	color: oklch(0.55 0.1 58);
+	font: 700 0.75rem/1.2 Arial, sans-serif;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+}
+
+.authIntro h1 {
+	max-width: 560px;
+	margin: 0;
+	color: oklch(0.38 0.065 53);
+	font-size: clamp(4rem, 7.5vw, 7.5rem);
+	font-weight: 400;
+	line-height: 0.88;
+	letter-spacing: -0.04em;
+}
+
+.authIntro h1 em {
+	color: oklch(0.56 0.077 68);
+	font-style: italic;
+}
+
+.authLede {
+	max-width: 390px;
+	margin: 30px 0 0;
+	color: oklch(0.42 0.033 62);
+	font-size: 1.08rem;
+	line-height: 1.65;
+}
+
+.authFoot {
+	margin: 0;
+	color: oklch(0.54 0.03 61);
+	font-size: 0.95rem;
+	font-style: italic;
+}
+
+.authCard {
+	width: 100%;
+	max-width: 480px;
+	grid-column: 2;
+	justify-self: center;
+	padding: clamp(28px, 5vw, 52px);
+	background: oklch(0.99 0.009 80 / 0.72);
+	border: 1px solid oklch(0.84 0.04 74);
+	border-radius: 4px;
+	box-shadow: 0 24px 70px oklch(0.3 0.04 55 / 0.12);
+}
+
+.authTabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-bottom: 34px;
+	padding: 5px;
+	background: oklch(0.91 0.044 76 / 0.58);
+	border-radius: 3px;
+}
+
+.authTabs button {
+	padding: 12px;
+	color: oklch(0.48 0.043 64);
+	background: transparent;
+	border: 0;
+	border-radius: 2px;
+	cursor: pointer;
+	font: 700 0.82rem Arial, sans-serif;
+}
+
+.authTabs .activeTab {
+	color: oklch(0.38 0.065 53);
+	background: oklch(0.995 0.008 80);
+	box-shadow: 0 2px 7px oklch(0.32 0.04 56 / 0.09);
+}
+
+.fields {
+	display: grid;
+	gap: 19px;
+}
+
+.fieldGrid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px;
+}
+
+.fieldLabel {
+	display: grid;
+	gap: 8px;
+	color: oklch(0.43 0.034 61);
+	font: 700 0.75rem Arial, sans-serif;
+	letter-spacing: 0.02em;
+}
+
+.fieldTitle {
+	display: inline-block;
+}
+
+.fieldLabel input {
+	width: 100%;
+	padding: 14px 15px;
+	color: oklch(0.38 0.065 53);
+	background: oklch(0.995 0.008 80);
+	border: 1px solid oklch(0.83 0.034 74);
+	border-radius: 2px;
+	outline: none;
+}
+
+.fieldLabel input:focus {
+	border-color: oklch(0.61 0.053 66);
+	box-shadow: 0 0 0 3px oklch(0.68 0.092 83 / 0.12);
+}
+
+.fieldLabel input::placeholder {
+	color: oklch(0.66 0.021 64);
+}
+
+.fieldLabel select,
+.fieldLabel textarea {
+	width: 100%;
+	padding: 14px 15px;
+	color: oklch(0.38 0.065 53);
+	background: oklch(0.995 0.008 80);
+	border: 1px solid oklch(0.83 0.034 74);
+	border-radius: 2px;
+	outline: none;
+}
+
+.fieldLabel select:focus,
+.fieldLabel textarea:focus {
+	border-color: oklch(0.61 0.053 66);
+	box-shadow: 0 0 0 3px oklch(0.68 0.092 83 / 0.12);
+}
+
+.fieldLabel textarea {
+	min-height: 86px;
+	resize: vertical;
+}
+
+.optional {
+	color: oklch(0.55 0.027 62);
+	font-size: 0.68rem;
+	font-weight: 400;
+}
+
+.checkboxes {
+	display: grid;
+	gap: 12px;
+	padding-top: 2px;
+}
+
+.checkboxLabel {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: oklch(0.43 0.034 61);
+	font: 0.78rem/1.3 Arial, sans-serif;
+}
+
+.checkboxLabel input {
+	width: 16px;
+	height: 16px;
+	accent-color: oklch(0.38 0.065 53);
+}
+
+.passwordField {
+	position: relative;
+	display: block;
+}
+
+.passwordField input {
+	padding-right: 62px;
+}
+
+.passwordField button {
+	position: absolute;
+	top: 50%;
+	right: 12px;
+	padding: 3px;
+	color: oklch(0.55 0.1 58);
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+	font: 700 0.72rem Arial, sans-serif;
+}
+
+.errorMessage {
+	color: oklch(0.49 0.12 28);
+	font-size: 0.7rem;
+	font-weight: 400;
+}
+
+.primaryButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	margin-top: 30px;
+	padding: 16px;
+	color: oklch(0.982 0.012 82);
+	background: oklch(0.38 0.065 53);
+	border: 0;
+	border-radius: 2px;
+	cursor: pointer;
+	font: 700 0.8rem Arial, sans-serif;
+	transition: background 160ms ease, transform 160ms ease;
+}
+
+.primaryButton:hover {
+	background: oklch(0.32 0.06 52);
+	transform: translateY(-1px);
+}
+
+.authNote {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin: 19px 0 0;
+	color: oklch(0.55 0.027 62);
+	font: 0.68rem/1.5 Arial, sans-serif;
+	text-align: center;
+}
+
+@media (max-width: 800px) {
+	.page {
+		grid-template-columns: 1fr;
+		gap: 10px;
+		padding: 30px 22px 42px;
+	}
+
+	.authCopy {
+		position: static;
+		left: auto;
+		width: auto;
+		height: auto;
+		min-height: auto;
+	}
+
+	.authIntro {
+		padding: 72px 0 42px;
+	}
+
+	.authIntro h1 {
+		font-size: clamp(3.8rem, 17vw, 6rem);
+	}
+
+	.authFoot {
+		display: none;
+	}
+
+	.authCard {
+		max-width: none;
+		grid-column: auto;
+	}
+}
+
+@media (max-width: 420px) {
+	.fieldGrid {
+		grid-template-columns: 1fr;
+	}
+
+	.authCard {
+		padding: 25px 20px;
+	}
+}
