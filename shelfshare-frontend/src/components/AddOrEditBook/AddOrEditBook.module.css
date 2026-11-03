@@ -98,17 +98,45 @@
 .existingBookList {
 	display: grid;
 	gap: 8px;
+	max-height: 260px;
+	overflow-y: auto;
 }
 
-.existingBookOption {
+.existingBookSection {
 	display: grid;
-	gap: 3px;
+	gap: 6px;
+}
+
+.existingBookLabel {
+	color: oklch(0.42 0.04 58);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.form .existingBookOption {
+	display: flex;
+	align-items: center;
+	gap: 10px;
 	padding: 11px;
 	border: 1px solid oklch(0.78 0.03 70);
 	border-radius: 7px;
 	background: transparent;
 	text-align: left;
 	cursor: pointer;
+}
+
+.existingBookOption > input[type="checkbox"] {
+	width: auto;
+	margin: 0 0 0 auto;
+	order: 2;
+	accent-color: oklch(0.56 0.12 145);
+}
+
+.existingBookOption > span {
+	display: grid;
+	flex: 1;
+	gap: 3px;
+	order: 1;
 }
 
 .existingBookOption small { color: oklch(0.5 0.032 61); }
@@ -248,6 +276,17 @@
 .genreOption input[type="checkbox"] {
     width: auto;
     accent-color: oklch(0.56 0.12 145);
+}
+
+.genreOption span {
+    display: grid;
+    gap: 3px;
+}
+
+.genreOption small {
+    color: oklch(0.5 0.032 61);
+    font-size: 10px;
+    font-weight: 400;
 }
 
 @media (max-width: 520px) {

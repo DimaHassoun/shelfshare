@@ -1,12 +1,18 @@
 import { Check, X } from "lucide-react";
-import styles from "./MessageComponent.module.css";
+//styles
+import styles from "./ToastNoteMessage.module.css";
 
+//props type definition
 type Props = {
 	message: string;
 	onClose: () => void;
 };
 
-export default function MessageComponent({ message, onClose }: Props) {
+/* ToastNoteMessage component displays a temporary notification message with a check icon and a close button.
+ * Props:
+ * - message: The notification message to display.
+ * - onClose: A callback function to handle closing the notification. */
+export default function ToastNoteMessage({ message, onClose }: Props) {
 	return (
 		<div className={styles.message} role="status" aria-live="polite">
 			<span className={styles.icon}><Check size={15} /></span>

@@ -7,11 +7,11 @@ import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import { useNavigate, useParams } from 'react-router-dom';
 import { getUserInfoById, selectUserByUsername } from "../../Store/sliceUsers.ts";
 import { ArrowRight, Check, MapPin, Store } from "lucide-react";
-import {  selectAllBooksByUserId, selectBookCountByUserID } from "../../Store/sliceBook.ts";
+import {   selectBookCountByUserID } from "../../Store/sliceBook.ts";
 import { selectShelvesWithBooksByUserId } from "../../Store/sliceBookShelf.ts";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
-import { addShelf, selectShelvesByUserId } from "../../Store/sliceShelf.ts";
+import { addShelf } from "../../Store/sliceShelf.ts";
 import useBookHook from "../../hooks/useBookHook.ts"
 type Props = {
     UserId?: UserIdBrand;
@@ -33,8 +33,6 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
     const bio = currentUser?.bio ?? "No bio available.";
     const UserName = currentUser?.Fname ?? "Reader";
     const ThisUserShelf = useSelector((state: any) => selectShelvesWithBooksByUserId(state, UserId));
-    const ownShelves = useSelector((state: any) => selectShelvesByUserId(state, CurrentLogedInUser));
-    const ownBooks = useSelector((state: any) => selectAllBooksByUserId(state, CurrentLogedInUser));
     const userBookCount = useSelector((state: any) => selectBookCountByUserID(state, UserId));
 
    //use costum hook to add book
@@ -162,7 +160,7 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
             
             {isAddBookOpen && <div className={styles.bookModalBackdrop} role="presentation">
                 <section className={styles.bookModal} role="dialog" aria-modal="true">
-                    <AddOrEditBook ownerId={CurrentLogedInUser} shelves={ownShelves} ownedBooks={ownBooks} onSave={callSaveNewBookHook} onCancel={() => setIsAddBookOpen(false)} />
+                    <AddOrEditBook actionType="add" ownerId={CurrentLogedInUser} onSave={callSaveNewBookHook} onCancel={() => setIsAddBookOpen(false)} />
                 </section>
             </div>}
             

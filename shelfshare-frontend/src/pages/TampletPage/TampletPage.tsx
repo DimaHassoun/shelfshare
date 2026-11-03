@@ -60,7 +60,6 @@ export default function TampletPage({ children }: Props) {
   function deleteShelf(shelf: Shelf) {
     dispatch(removeShelf(shelf.id));
     setMenu(null);
-    setShelfToDelete(null);
     if (window.location.pathname === `/library/shelf/${shelf.id}`) navigate("/");
   }
 
@@ -141,11 +140,13 @@ export default function TampletPage({ children }: Props) {
       </div>}
 
       {shelfToDelete && <ConfirmationMessage
+       actionType="Danger"
         message={`Delete "${shelfToDelete.name}"?`}
         confirmationMessage="This shelf and its book links will be removed permanently."
         confirmLabel="Delete shelf"
-        onConfirm={() => deleteShelf(shelfToDelete)}
+        onConfirm={() => {deleteShelf(shelfToDelete); setShelfToDelete(null);}}
         onCancel={() => setShelfToDelete(null)}
+
       />}
 
     </div>
