@@ -1,0 +1,17 @@
+.backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: oklch(0.2 0.025 55 / .45); backdrop-filter: blur(4px); }
+.dialog { width: min(100%, 400px); padding: 26px; border: 1px solid oklch(0.84 0.04 75); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .22); color: oklch(0.25 0.025 55); font-family: "Playfair Display", Georgia, serif; }
+.heading { display: flex; align-items: start; justify-content: space-between; }
+.closeButton { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: oklch(0.42 0.04 58); cursor: pointer; }
+.dialog h2 { margin-top: 20px; font-size: 23px; }.dialog p { margin-top: 9px; color: oklch(0.42 0.033 62); font-size: 13px; line-height: 1.55; }
+.actions { display: flex; justify-content: end; gap: 8px; margin-top: 24px; }
+.cancelButton, .confirmButton { padding: 10px 14px; border-radius: 7px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.cancelButton { border: 1px solid oklch(0.78 0.03 70); background: transparent; color: oklch(0.42 0.04 58); }
+.confirmButtonDelete { border: 1px solid oklch(0.75 0.08 34); background: oklch(0.49 0.12 28); color: white; border-radius: 7px; cursor: pointer;}
+.confirmButtonDelete:hover { background: oklch(0.4 0.11 28); }
+.confirmButtonEditAdd { border: 1px solid oklch(98.319% 0.04041 101.102); background: oklch(89.207% 0.19607 111.064); color: white; border-radius: 7px; cursor: pointer;}
+.confirmButtonEditAdd:hover { background: oklch(79.456% 0.17444 110.895); }
+.successIcon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: oklch(0.9 0.06 145); color: oklch(0.48 0.1 145); }
+.successButton { padding: 10px 14px; border: 1px solid oklch(0.58 0.1 145); border-radius: 7px; background: oklch(0.56 0.12 145); color: white; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.successButton:hover { background: oklch(0.48 0.11 145); } 
+.deleteIcon { display: grid; width: 50px; height: 50px; place-items: center; border-radius: 50%; background: oklch(0.9 0.075 35); color: oklch(0.49 0.12 28); }
+.editAddIcon { display: grid; width: 50px; height: 50px; place-items: center; border-radius: 50%; background: oklch(98.319% 0.04041 101.102); color: oklch(89.207% 0.19607 111.064); }

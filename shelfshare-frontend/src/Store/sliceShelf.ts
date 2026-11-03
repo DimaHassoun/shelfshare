@@ -35,25 +35,45 @@ export default shelfsSlice.reducer;
 
 //selectors
 export const selectUserIdOfShelf = (state: any) => {
-    const shelf = state.mockShelves.find((shelf:Shelf) => shelf.id === state.shelfId);
+    const shelf = state.mockShelves.find((shelf: Shelf) => shelf.id === state.shelfId);
     return shelf ? shelf.ownerId : null;
 }
 
 export const selectShelfById = (
-  state: any,
-  shelfId: ShelfIdBrand
+    state: any,
+    shelfId: ShelfIdBrand
 ): Shelf | undefined =>
-  state.shelfs.mockShelves.find(
-    (entry: Shelf) => entry.id === shelfId
-  );
+    state.shelfs.mockShelves.find(
+        (entry: Shelf) => entry.id === shelfId
+    );
+
+type ShelfSelectorState = {
+    shelfs: {
+        mockShelves: Shelf[];
+    };
+};
+
+export const selectAllShelves = createSelector(
+    [(state: ShelfSelectorState) => state.shelfs.mockShelves],
+    (shelves) => shelves
+);
 
 export const selectShelvesByUserId = createSelector(
     [
-        (state: any) => state.shelfs.mockShelves,
-        (_state: any, userId: UserIdBrand) => userId,
+        (state: ShelfSelectorState) => state.shelfs.mockShelves,
+        (_state: ShelfSelectorState, userId: UserIdBrand) => userId,
     ],
     (shelves: Shelf[], userId: UserIdBrand) =>
         shelves.filter((shelf) => shelf.ownerId === userId),
 );
 
-
+export const selectShelfNameById = createSelector(
+    [
+        (state: ShelfSelectorState) => state.shelfs.mockShelves,
+        (_state: ShelfSelectorState, shelfId: ShelfIdBrand) => shelfId,
+    ],
+    (shelves: Shelf[], shelfId: ShelfIdBrand) => {
+        const shelf = shelves.find((s) => s.id === shelfId);
+        return shelf ? shelf.name : null;
+    }
+);
