@@ -60,7 +60,6 @@ export default function TampletPage({ children }: Props) {
   function deleteShelf(shelf: Shelf) {
     dispatch(removeShelf(shelf.id));
     setMenu(null);
-    setShelfToDelete(null);
     if (window.location.pathname === `/library/shelf/${shelf.id}`) navigate("/");
   }
 
@@ -146,6 +145,7 @@ export default function TampletPage({ children }: Props) {
         confirmLabel="Delete shelf"
         onConfirm={() => deleteShelf(shelfToDelete)}
         onCancel={() => setShelfToDelete(null)}
+        onComplete={() => setShelfToDelete(null)}
       />}
 
     </div>

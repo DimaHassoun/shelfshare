@@ -228,15 +228,6 @@
   cursor: not-allowed;
 }
 
-.deletedOrEditedContainer {
-  width: min(500px, 100%);
-  padding: 55px 24px;
-  border-radius: 4px 24px 4px 24px;
-  background: oklch(0.98 0.014 80);
-  box-shadow: 0 28px 70px oklch(0.2 0.03 52 / .35);
-  text-align: center;
-}
-
 .title {
   margin-bottom: 10px;
   font-family: "Playfair Display", Georgia, serif;
@@ -244,9 +235,6 @@
 
 .deletedTitle {
   color: #dc3545;
-}
-.editedTitle {
-  color: #28a745;
 }
 
 .editPanel {

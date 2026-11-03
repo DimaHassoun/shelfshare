@@ -7,7 +7,7 @@ import styles from "./Profile.module.css";
 import { updateUserImage, updateUser, getUserInfoById } from "../../Store/sliceUsers.ts";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
 import { useEffect, useState } from "react";
-import MessageComponent from "../../components/MessageComponent/MessageComponent.tsx";
+import ToastNoteMessage from "../../components/ToastNoteMessage/ToastNoteMessage.tsx";
 
 const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
 
@@ -162,7 +162,7 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                 </section>
             </div>}
             {isImageEditorOpen && <UpdateUploadImage onSave={(image) => { dispatch(updateUserImage({ userId, image })); setIsImageEditorOpen(false); notifyUpdate("Profile image"); }} onCancel={() => setIsImageEditorOpen(false)} />}
-            {message && <MessageComponent message={message} onClose={() => setMessage("")} />}
+            {message && <ToastNoteMessage message={message} onClose={() => setMessage("")} />}
         </main>
     );
 }
