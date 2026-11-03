@@ -52,7 +52,6 @@ export default function MoveBookDialog({ book, currentShelfId, ownerId, onClose 
 
   //if needed to confirm the move display ConfirmationMessage accordingly.
   if (isConfirmationOpen) {
-
     return (
       <ConfirmationMessage
         actionType="Danger"
