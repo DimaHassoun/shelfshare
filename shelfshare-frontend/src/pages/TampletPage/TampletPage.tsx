@@ -2,7 +2,7 @@
 
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
-import { BookOpen, ChevronRight, LogOut, Plus, Settings } from "lucide-react";
+import { BookOpen, ChevronRight, EllipsisVertical, LogOut, Plus, Settings } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar.tsx";
 import styles from "./TampletPage.module.css";
@@ -12,7 +12,7 @@ import { addShelf, removeShelf, selectShelvesByUserId, updateShelf } from "../..
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
 import ConfirmationMessage from "../../components/ConfirmationMessage/ConfirmationMessage.tsx";
 import type { user } from "../../types/users.ts";
-import { selectIsSidbarCollapsed } from "../../Store/sliceSideBar.ts";
+import { selectIsSidbarCollapsed, setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
 import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
 import { selectBookCountsByShelfId } from "../../Store/sliceBookShelf.ts";
 
@@ -63,6 +63,20 @@ export default function TampletPage({ children }: Props) {
     if (window.location.pathname === `/library/shelf/${shelf.id}`) navigate("/");
   }
 
+  function closeSidebarOnMobile() {
+    if (window.matchMedia("(max-width: 680px)").matches) {
+      dispatch(setSidebarCollapsed(true));
+    }
+  }
+
+  function openShelfMenu(event: React.MouseEvent<HTMLButtonElement>, shelf: Shelf) {
+    event.preventDefault();
+    event.stopPropagation();
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setMenu({ shelf, x: bounds.right - 120, y: bounds.bottom });
+    
+  }
+
   console.log(`Is the sidebar collapsed (F/T):${isCollapsed}`);
 
   return (
@@ -85,7 +99,7 @@ export default function TampletPage({ children }: Props) {
               </div>
             </div>
 
-            <NavLink to="/profile" className={styles.userSummary}>
+            <NavLink to="/profile" className={styles.userSummary} onClick={closeSidebarOnMobile}>
               <img src={currentUser?.image || "/default-profile.svg"} alt={currentUser ? `${currentUser.Fname} ${currentUser.Lname}` : "Profile"} />
               <span><strong>{currentUser ? `${currentUser.Fname} ${currentUser.Lname}` : "Your profile"}</strong><small>@{currentUser?.username ?? "reader"}</small></span>
             </NavLink>
@@ -101,23 +115,28 @@ export default function TampletPage({ children }: Props) {
               </button>
 
               {shelvesOpen && <div className={styles.shelfLinks}>
-                <NavLink to="/library/shelf/all-books" className={({ isActive }) => `${styles.shelfLink} ${isActive ? styles.shelfActive : ""}`}>
+                <NavLink to="/library/shelf/all-books" className={({ isActive }) => `${styles.shelfLink} ${isActive ? styles.shelfActive : ""}`} onClick={closeSidebarOnMobile}>
                   <BookOpen size={14} /><span>All books</span><strong>{myBookCount}</strong>
                 </NavLink>
 
                 {myShelves.map((shelf: Shelf) => {
-                  return <NavLink key={shelf.id} to={`/library/shelf/${shelf.id}`} className={styles.shelfLink} onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setMenu({ shelf, x: event.clientX, y: event.clientY }); }}>
-                    <BookOpen size={14} /><span>{shelf.name}</span><strong>{bookCountsByShelfId[shelf.id] ?? 0}</strong>
-                  </NavLink>;
+                  return <div key={shelf.id} className={styles.shelfItem}>
+                    <NavLink to={`/library/shelf/${shelf.id}`} className={styles.shelfLink} onClick={closeSidebarOnMobile} onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setMenu({ shelf, x: event.clientX, y: event.clientY }); }}>
+                      <BookOpen size={14} /><span>{shelf.name}</span><strong>{bookCountsByShelfId[shelf.id] ?? 0}</strong>
+                    </NavLink>
+                    <button type="button" className={styles.shelfActionsButton} aria-label={`Edit ${shelf.name} shelf options`} onClick={(event) => openShelfMenu(event, shelf)}>
+                      <EllipsisVertical size={18} />
+                    </button>
+                  </div>;
                 })}
 
-                <button type="button" className={styles.createShelf} onClick={() => setIsAddingShelf(true)}><Plus size={14} /><span>Create a shelf...</span></button>
+                <button type="button" className={styles.createShelf} onClick={() => { closeSidebarOnMobile(); setIsAddingShelf(true); }}><Plus size={14} /><span>Create a shelf...</span></button>
               </div>}
 
             </div>
 
-            <NavLink to="/profile/details" className={styles.updateDetails}><Settings size={14} /><span>Update details</span></NavLink>
-            <button type="button" className={styles.sidebarLogout} onClick={() => navigate("/login-signup")}><LogOut size={14} /><span>Log out</span></button>
+            <NavLink to="/profile/details" className={styles.updateDetails} onClick={closeSidebarOnMobile}><Settings size={14} /><span>Update details</span></NavLink>
+            <button type="button" className={styles.sidebarLogout} onClick={() => { closeSidebarOnMobile(); navigate("/login-signup"); }}><LogOut size={14} /><span>Log out</span></button>
           </aside>
 
           {/**Main */}

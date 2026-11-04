@@ -300,8 +300,8 @@
 @media (max-width: 800px) {
 	.page {
 		grid-template-columns: 1fr;
-		gap: 10px;
-		padding: 30px 22px 42px;
+		gap: 6px;
+		padding: 24px 22px 36px;
 	}
 
 	.authCopy {
@@ -312,12 +312,35 @@
 		min-height: auto;
 	}
 
+	.authBrand {
+		gap: 9px;
+		font-size: 1.1rem;
+	}
+
+	.brandMark {
+		width: 36px;
+		height: 36px;
+	}
+
 	.authIntro {
-		padding: 72px 0 42px;
+		margin: 0;
+		padding: clamp(28px, 6vw, 48px) 0 clamp(20px, 5vw, 36px);
+	}
+
+	.eyebrow {
+		gap: 6px;
+		margin-bottom: 15px;
+		font-size: 0.68rem;
 	}
 
 	.authIntro h1 {
-		font-size: clamp(3.8rem, 17vw, 6rem);
+		font-size: clamp(2.25rem, 10vw, 3.75rem);
+	}
+
+	.authLede {
+		max-width: 460px;
+		margin-top: 18px;
+		font-size: clamp(0.9rem, 2.4vw, 1.02rem);
 	}
 
 	.authFoot {
@@ -331,6 +354,24 @@
 }
 
 @media (max-width: 420px) {
+	.page {
+		padding: 20px 16px 30px;
+	}
+
+	.authIntro {
+		padding: 24px 0 20px;
+	}
+
+	.authIntro h1 {
+		font-size: clamp(2.15rem, 10vw, 2.6rem);
+	}
+
+	.authLede {
+		margin-top: 14px;
+		font-size: 0.9rem;
+		line-height: 1.5;
+	}
+
 	.fieldGrid {
 		grid-template-columns: 1fr;
 	}

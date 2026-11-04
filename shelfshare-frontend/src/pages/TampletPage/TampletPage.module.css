@@ -118,7 +118,54 @@
 .libraryStats { display: grid; grid-template-columns: 1fr 1fr; padding: 13px 5px; border-bottom: 1px solid oklch(0.22 0.038 43); }
 .libraryStats div { display: grid; justify-items: center; gap: 4px; }.libraryStats strong { color: oklch(0.75 0.12 60); font-family: "Playfair Display", Georgia, serif; font-size: 18px; line-height: 1; }.libraryStats span { color: oklch(0.42 0.03 54); font-family: Georgia, serif; font-size: 9px; text-transform: uppercase; letter-spacing: .12em; }
 .shelvesToggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 5px 2px; border: 0; background: transparent; color: oklch(0.78 0.04 72); cursor: pointer; font-family: Georgia, serif; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }.shelvesToggle svg { transition: transform .18s ease; }.shelvesToggle .rotated { transform: rotate(90deg); }
-.shelfLinks { display: grid; gap: 3px; margin-top: 5px; }.shelfLink, .createShelf { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 9px; border: 0; border-radius: 5px; background: transparent; color: oklch(0.72 0.025 68); text-align: left; text-decoration: none; cursor: pointer; font-family: Georgia, serif; font-size: 11px; }.shelfLink:hover, .shelfActive { background: oklch(0.55 0.13 55 / .18); color: oklch(0.92 0.018 78); }.shelfLink span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.shelfLink strong { min-width: 20px; padding: 2px 5px; border-radius: 99px; background: oklch(0.55 0.13 55 / .28); color: oklch(0.78 0.12 60); font-size: 9px; text-align: center; }.createShelf { margin-top: 6px; padding-top: 11px; border-top: 1px dashed oklch(0.24 0.04 44); color: oklch(0.78 0.04 72); font-style: italic; }
+.shelfLinks { display: grid; gap: 3px; margin-top: 5px; }.shelfItem { display: flex; align-items: center; min-width: 0; }.shelfLink, .createShelf { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 9px; border: 0; border-radius: 5px; background: transparent; color: oklch(0.72 0.025 68); text-align: left; text-decoration: none; cursor: pointer; font-family: Georgia, serif; font-size: 11px; }.shelfLink:hover, .shelfActive { background: oklch(0.55 0.13 55 / .18); color: oklch(0.92 0.018 78); }.shelfLink span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.shelfLink strong { min-width: 20px; padding: 2px 5px; border-radius: 99px; background: oklch(0.55 0.13 55 / .28); color: oklch(0.78 0.12 60); font-size: 9px; text-align: center; }.shelfActionsButton { display: none; }.createShelf { margin-top: 6px; padding-top: 11px; border-top: 1px dashed oklch(0.24 0.04 44); color: oklch(0.78 0.04 72); font-style: italic; }
 .shelfMenu { position: fixed; z-index: 30; display: grid; min-width: 120px; padding: 5px; border: 1px solid oklch(0.3 0.04 43); border-radius: 6px; background: oklch(0.18 0.04 43); box-shadow: 0 8px 24px oklch(0 0 0 / .25); }
 .shelfMenu button { padding: 8px 10px; border: 0; background: transparent; color: oklch(0.9 0.018 74); cursor: pointer; font-family: Georgia, serif; font-size: 11px; text-align: left; }.shelfMenu button:hover { background: oklch(0.55 0.13 55 / .25); }.shelfMenu button:last-child { color: oklch(0.75 0.1 38); }
 .shelfModalBackdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: oklch(0.2 0.025 55 / .42); backdrop-filter: blur(4px); }.shelfModal { width: min(100%, 430px); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .2); }
+
+@media (max-width: 680px) {
+    .gridContainer {
+        min-height: calc(100vh - 56px);
+        margin-top: 56px;
+    }
+
+    .content,
+    .gridContainer.collapsed .content {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .sidebar {
+        top: 56px;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: auto;
+        z-index: 11;
+        overflow-y: auto;
+    }
+
+    .shelfLink {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .shelfActionsButton {
+        display: grid;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: oklch(0.78 0.04 72);
+        cursor: pointer;
+    }
+
+    .shelfActionsButton:hover {
+        background: oklch(0.55 0.13 55 / .18);
+        color: oklch(0.92 0.018 78);
+    }
+}

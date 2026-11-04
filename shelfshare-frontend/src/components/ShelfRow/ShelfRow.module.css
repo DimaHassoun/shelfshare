@@ -37,6 +37,7 @@
 }
 
 .grid {
+  container-type: inline-size;
   height: fit-content;
   display: flex;
   align-items: end;
@@ -103,4 +104,36 @@
 
 .woodShelf span:last-child {
   right: 8%;
+}
+
+@media (max-width: 480px) {
+  .section {
+    margin-top: 16px;
+  }
+
+  .heading {
+    padding-inline: 3%;
+  }
+
+  .title {
+    font-size: clamp(21px, 7vw, 26px);
+  }
+
+  .titleuser {
+    font-size: 15px;
+  }
+
+  .grid {
+    gap: 8px;
+    padding: 12px 3% 1%;
+  }
+
+  .emptyShelf {
+    padding: 18px 12px;
+    font-size: 13px;
+  }
+
+  .woodShelf {
+    height: 18px;
+  }
 }

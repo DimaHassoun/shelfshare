@@ -1,18 +1,26 @@
-/* *Created By Dima H App BookShelf */
+//imports
+//styles
 import styles from './Navbar.module.css';
+
+import { NavLink, useNavigate } from 'react-router-dom';
 import { Compass, BookOpen, ChevronDown } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+//redux store
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
-import { NavLink, useNavigate } from 'react-router-dom';
 import { getUserInfoById } from "../../Store/sliceUsers.ts";
+//types
 import type { UserIdBrand } from "../../types/brand.ts";
 
 const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
 
 export default function Navbar() {
+  //redux
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  //sidebar
   const isCollapsed = useSelector((state: any) => state.sidebar.isCollapsed);
+  //navigate
+  const navigate = useNavigate();
+
   const currentUser = useSelector((state: any) =>
     getUserInfoById(state.users, "1" as UserIdBrand),
   );
@@ -20,6 +28,7 @@ export default function Navbar() {
   return (
     <nav className={styles.nav}>
       <div className={styles.left}>
+        {/*sidebar button */}
         <button
           className={styles.toggleButton}
           onClick={() => dispatch(setSidebarCollapsed(!isCollapsed))}
@@ -27,7 +36,7 @@ export default function Navbar() {
         >
           {isCollapsed ? "☰" : "✕"}
         </button>
-
+        {/*app logo */}
         <button
           type="button"
           className={styles.brand}
@@ -40,6 +49,7 @@ export default function Navbar() {
       </div>
 
       <ul className={styles.links}>
+        {/*Discover */}
         <li>
           <NavLink
             to="/discover"
@@ -50,6 +60,7 @@ export default function Navbar() {
             <span>Discover</span>
           </NavLink>
         </li>
+        {/*My library */}
         <li>
           <NavLink
             to="/"
@@ -62,6 +73,7 @@ export default function Navbar() {
         </li>
       </ul>
 
+      {/*Profile */}
       <div className={styles.right}>
         <button
           type="button"

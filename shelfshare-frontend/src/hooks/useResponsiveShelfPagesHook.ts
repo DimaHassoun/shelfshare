@@ -18,7 +18,9 @@ export default function useResponsiveShelfPages(filteredBooks: Book[]) {
 
     const updateBooksPerRow = () => {
       const gap = Math.min(27, Math.max(12, window.innerWidth * 0.021));
-      const cardWidth = 170;
+      const firstShelfGrid = shelvesElement.querySelector<HTMLElement>("[data-shelf-grid]");
+      const firstBookSlot = firstShelfGrid?.querySelector<HTMLElement>("[data-book-slot]");
+      const cardWidth = firstBookSlot?.getBoundingClientRect().width || 170;
       const availableWidth = shelvesElement.clientWidth * 0.88;
       setBooksPerRow(Math.max(1, Math.floor((availableWidth + gap) / (cardWidth + gap))));
     };

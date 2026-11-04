@@ -1,5 +1,3 @@
-/* *Created By Dima H App BookShelf */
-
 .nav {
     position: fixed;
     top: 0;
@@ -25,6 +23,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
+    min-width: 0;
 }
 
 .toggleButton {
@@ -168,3 +167,69 @@
     background: oklch(0.89 0.035 74 / 0.75);
 }
 
+
+
+/* ---------- Responsive ---------- */
+ 
+/* Tablets / small laptops */
+@media (max-width: 900px) {
+    .left { gap: 10px; }
+    .brandName { font-size: 17px; }
+    .linkButton { padding: 8px 9px; gap: 6px; }
+    .accountButton span { max-width: 90px; }
+}
+ 
+/* Large phones / small tablets: links become icon-only */
+@media (max-width: 680px) {
+    .nav { height: 56px; }
+    .logoBox { width: 30px; height: 30px; border-radius: 10px 10px 10px 4px; }
+    .brandName { font-size: 16px; }
+    .toggleButton { padding: 7px 10px; font-size: 15px; }
+    .links { gap: 4px; }
+    .linkButton { padding: 8px; }
+ 
+    /* visually hide labels but keep them for screen readers */
+    .linkButton span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+ 
+    .accountButton span { max-width: 70px; }
+    .right { gap: 6px; }
+}
+ 
+/* Phones: drop brand text and username, keep avatar */
+@media (max-width: 480px) {
+    .nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+        gap: 6px;
+        padding: 0 8px;
+    }
+    .left { gap: 8px; }
+    .brandName { display: none; }
+    .brand { gap: 0; }
+    .links { width: 76px; justify-content: center; gap: 4px; }
+    .links li { flex: 0 0 34px; }
+    .linkButton { width: 100%; justify-content: center; padding: 7px 0; }
+    .linkButton svg { width: 16px; height: 16px; }
+    .right { justify-self: end; }
+    .accountButton { padding: 3px; gap: 3px; }
+    .accountButton span { display: none; }
+    .accountButton img { width: 26px; height: 26px; }
+    .accountButton svg { width: 13px; height: 13px; }
+}
+ 
+/* Very small phones */
+@media (max-width: 360px) {
+    .toggleButton { padding: 6px 8px; font-size: 14px; }
+    .logoBox { width: 28px; height: 28px; }
+    .links { gap: 2px; }
+}

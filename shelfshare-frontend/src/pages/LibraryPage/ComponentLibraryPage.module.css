@@ -277,11 +277,95 @@
 .openLibraryNote > svg { color: oklch(0.56 0.1 58); }.openLibraryNote strong { display: block; margin-top: 14px; font-family: "Playfair Display", Georgia, serif; font-size: 19px; }.openLibraryNote p { margin-top: 8px; color: oklch(0.48 0.034 62); font-size: 12px; line-height: 1.5; }.openLibraryNote button { display: inline-flex; align-items: center; gap: 5px; margin-top: 17px; padding: 0; border: 0; background: transparent; color: oklch(0.38 0.055 58); font-size: 11px; font-weight: 800; cursor: pointer; }
 
 @media (max-width: 760px) {
+    .libraryHeader {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 4px 3% 30px;
+    }
+
+    .profileCard {
+        width: fit-content;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .shelfManagement {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+
+    .shelfManagement > p {
+        flex: 1 1 100%;
+    }
+
     .otherLibraryHero { grid-template-columns: 1fr; gap: 24px; }
     .otherPerson { align-items: flex-start; }
 }
 
 @media (max-width: 480px) {
+    .libraryHeader {
+        gap: 20px;
+        padding: 0 2% 24px;
+    }
+
+    .heading {
+        font-size: clamp(34px, 9vw, 42px);
+    }
+
+    .subtext {
+        margin-top: 12px;
+    }
+
+    .headActions {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .profileCard {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .profileCard > img {
+        width: 54px;
+        height: 66px;
+    }
+
+    .profileCard strong {
+        font-size: 16px;
+    }
+
+    .shelfManagement {
+        padding: 14px 12px;
+    }
+
+    .shelfManagement form {
+        width: 100%;
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .shelfManagement input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .shelfManagement form button {
+        justify-content: center;
+        align-self: flex-start;
+    }
+
+    .personalShelves {
+        margin-top: 32px;
+    }
+
+    .libraryEmpty {
+        margin: 36px auto;
+        padding: 36px 18px;
+    }
+
     .otherPerson { flex-direction: column; }
     .otherLibraryMeta { align-items: flex-start; flex-direction: column; gap: 9px; }
     .otherLibraryMeta span:first-child { white-space: normal; }

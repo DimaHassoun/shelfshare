@@ -22,7 +22,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 260px;
     align-items: end;
-    min-height: 260px;
     padding: 14px 4.5% 0;
     position: relative;
     overflow: hidden;
@@ -262,3 +261,110 @@
     margin-top: 27px;
 }
 
+@media (max-width: 900px) {
+    .discoverIntro {
+        grid-template-columns: minmax(0, 1fr) 190px;
+    }
+
+    .filterGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: stretch;
+        gap: 18px 24px;
+    }
+
+    .filterControl,
+    .filterControl input,
+    .filterControl select {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 600px) {
+    .discoverIntro {
+        grid-template-columns: minmax(0, 1fr) 110px;
+        align-items: center;
+        padding: 8px 2% 0;
+    }
+
+    .heading {
+        font-size: clamp(32px, 8vw, 46px);
+    }
+
+    .introText {
+        margin-top: 12px;
+        font-size: 14px;
+    }
+
+    .introBookStack {
+        height: 150px;
+        padding-bottom: 12px;
+    }
+
+    .tinyBook {
+        width: 27px;
+    }
+
+    .b1 { height: 88px; }
+    .b2 { height: 112px; }
+    .b3 { height: 98px; }
+    .b4 { height: 124px; }
+
+    .searchSurface {
+        margin-top: 24px;
+        padding: 18px 16px 14px;
+    }
+
+    .searchTop {
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .searchTop h2 {
+        font-size: 22px;
+    }
+
+    .filterGrid {
+        gap: 14px;
+    }
+
+    .recentSection,
+    .libraryCardsSection {
+        margin-top: 42px;
+    }
+
+    .libraryCardGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 400px) {
+    .discoverIntro {
+        grid-template-columns: minmax(0, 1fr) 76px;
+    }
+
+    .heading {
+        font-size: 32px;
+    }
+
+    .introBookStack {
+        gap: 3px;
+        transform: scale(.82);
+        transform-origin: center right;
+    }
+
+    .searchSurface {
+        padding-inline: 13px;
+    }
+
+    .searchTop h2 {
+        font-size: 19px;
+    }
+
+    .filterGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

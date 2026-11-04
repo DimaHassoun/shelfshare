@@ -79,9 +79,9 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
       const styles = getComputedStyle(grid);
       // Retrieve the column gap
       const gap = parseFloat(styles.columnGap) || 0;
-      // Fixed dimensions used in the layout calculation.
-      const cardWidth = 170;
-      const actionWidth = 120;
+      const firstBookSlot = grid.querySelector<HTMLElement>("[data-book-slot]");
+      const cardWidth = firstBookSlot?.getBoundingClientRect().width || 170;
+      const actionWidth = Math.min(120, Math.max(76, grid.clientWidth * 0.3));
       const availableWidth = grid.clientWidth - grid.clientLeft;
       // Math.max ensures that at least one book can be displayed.
       const bookCount = Math.max(
@@ -113,10 +113,10 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
         </div>
       </div>
       {/* Displays the books that fit inside the grid */}
-      <div className={styles.grid} ref={gridRef}>
+      <div className={styles.grid} ref={gridRef} data-shelf-grid>
         {books.length ? (
           visibleBooks.map((book) => (
-            <div className={styles.slot} key={book.id}>
+            <div className={styles.slot} key={book.id} data-book-slot>
               <BookCard book={book} shelfId={bookshelf.id} />
             </div>
           ))
