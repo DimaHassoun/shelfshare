@@ -6,6 +6,7 @@ import {  useNavigate } from 'react-router-dom';
 
 type AuthMode = "login" | "signup";
 
+/** Renders the login/signup form and its prototype authentication flow. */
 function LoginSignUp() {
 	const navigate = useNavigate();
 
@@ -15,6 +16,7 @@ function LoginSignUp() {
 
 	const isSignup = mode === "signup";
 
+	/** Validate signup passwords, then reset the form and navigate to the library. */
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
@@ -29,6 +31,7 @@ function LoginSignUp() {
 		}
 	};
 
+	/** Switch between login and signup fields and clear any prior validation error. */
 	const changeMode = (nextMode: AuthMode) => {
 		setMode(nextMode);
 		setPasswordError(null);
@@ -63,6 +66,7 @@ function LoginSignUp() {
 					</button>
 				</div>
 
+				{/* Signup-only profile fields are conditionally rendered based on the selected mode. */}
 				<div className={styles.fields}>
 					{isSignup && (
 						<>

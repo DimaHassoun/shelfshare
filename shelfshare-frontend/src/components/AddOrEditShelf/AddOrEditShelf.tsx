@@ -1,5 +1,5 @@
 //imports
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 //types
 import type { Shelf } from "../../types/shelf.ts";
 //styles
@@ -13,7 +13,7 @@ export default function AddOrEditShelf({ shelf, initialName, onSave, onCancel }:
 	const [name, setName] = useState(shelf?.name ?? initialName ?? "");
 	const [isConfirmationMessage, setIsConfirmationMessage] = useState(false);
 
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+	function handleSubmit() {
 		setIsConfirmationMessage(true);	
 	}
 

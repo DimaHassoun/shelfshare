@@ -6,15 +6,18 @@ import { selectUserByUsername } from "../../Store/sliceUsers.ts";
 
 const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
 
+/** An optional username override; otherwise the username is read from the route. */
 type Props = {
     username?: string;
 };
 
+/** Displays another reader's profile and the details they chose to share. */
 export default function OthersProfile({ username }: Props) {
     const navigate = useNavigate();
     const routeParams = useParams<{ username: string }>();
     const profileUsername = username ?? routeParams.username;
 
+    // Find the requested reader by the explicit username or route parameter.
     const requestedUser = useSelector((state: any) =>
         selectUserByUsername(state.users, profileUsername),
     );
@@ -31,6 +34,7 @@ export default function OthersProfile({ username }: Props) {
     const Address = requestedUser?.Address ?? "";
     const whatsAppNumber = requestedUser?.whatsAppNumber ?? "";
 
+    // Show a dedicated not-found state instead of rendering incomplete profile details.
     if (!requestedUser) {
         return (
             <main className={styles.profilePage}>
@@ -61,6 +65,7 @@ export default function OthersProfile({ username }: Props) {
 
                 </aside>
 
+                {/* Only show contact details that the reader has chosen to share. */}
                 <section className={styles.privacyCard}>
                     <div className={styles.privacyTitle}>
                         <div>
@@ -130,4 +135,3 @@ export default function OthersProfile({ username }: Props) {
         </main >
     );
 }
-

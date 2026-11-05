@@ -1,35 +1,45 @@
+//imports
 import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpDown, ChevronDown, Plus, Search, SlidersHorizontal } from "lucide-react";
+//other components
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
-import styles from "./FullShelfPage.module.css";
+import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
+//types
 import type { ShelfIdBrand } from "../../types/brand.ts";
 import type { Shelf } from "../../types/shelf.ts";
 import { genreOptions } from "../../types/genres.ts";
-
+//store
 import { selectBooksFormShelf } from "../../Store/sliceBookShelf.ts";
 import { selectShelfById, selectShelvesByUserId } from "../../Store/sliceShelf.ts";
-import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
+//hooks
 import useBookFilters from "../../hooks/useFilterHook.ts";
 import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPagesHook.ts";
 import useAddBookModal from "../../hooks/useAddBookModalHook.ts";
+//styles
+import styles from "./FullShelfPage.module.css";
 
+/** Displays one shelf or the current user's complete book collection. */
 export default function FullShelfPage() {
   const { shelfId: shelfIdParam } = useParams();
   const shelfId = shelfIdParam as ShelfIdBrand;
+  // The "all-books" route uses the same page while selecting all owned books.
   const isAllBooks = shelfIdParam === "all-books";
   const currentUserId = "1" as Shelf["ownerId"];
 
+  // Load the requested shelf, the user's shelves, and the books to display.
   const storedShelf = useSelector((state: any) => selectShelfById(state, shelfId));
   const currentUserShelves = useSelector((state: any) => selectShelvesByUserId(state, currentUserId));
   const shelfBooks = useSelector((state: any) =>
     selectBooksFormShelf(state, shelfId, currentUserId, isAllBooks),
   );
 
+  // Provide a display shelf for the all-books route, which has no stored shelf record.
   const shelf = isAllBooks
     ? { id: shelfId, name: "All books", ownerId: currentUserId }
     : storedShelf;
 
+  // Search, sort, and refine the selected shelf's books before laying them out.
   const {
     searchTerm, setSearchTerm,
     sortBy, setSortBy,
@@ -40,9 +50,10 @@ export default function FullShelfPage() {
     filteredBooks, clearFilters,
   } = useBookFilters(shelfBooks);
 
+  // Measure available space to create responsive rows and paginate them.
   const { shelvesRef, page, setPage, pageCount, visibleBookRows } =
     useResponsiveShelfPages(filteredBooks);
-//save will be just in component AddOrEditBook only
+  // The hook manages modal state and saving; the form component collects book details.
   const { isAddBookOpen, openAddBook, closeAddBook, saveNewBook } =
     useAddBookModal(currentUserId);
 
@@ -100,6 +111,7 @@ export default function FullShelfPage() {
         </button>
       </div>
 
+      {/* Optional filters are shown only while the Refine control is expanded. */}
       {isRefineOpen && (
         <div className={styles.refinePanel}>
           <label>
@@ -124,6 +136,7 @@ export default function FullShelfPage() {
       )}
 
       <div className={styles.shelves} ref={shelvesRef}>
+        {/* Distinguish an empty shelf, no filter matches, and an invalid shelf route. */}
         {shelf && visibleBookRows.length ? (
           visibleBookRows.map((rowBooks, rowIndex) => (
             <ShelfRow
@@ -140,6 +153,7 @@ export default function FullShelfPage() {
         )}
       </div>
 
+      {/* Pagination is only needed when the rows span more than one page. */}
       {pageCount > 1 && (
         <nav className={styles.pagination} aria-label="Shelf rows pages">
           <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} aria-label="Previous page">
@@ -152,6 +166,7 @@ export default function FullShelfPage() {
         </nav>
       )}
 
+      {/* New books on the all-books route are assigned to the user's first shelf. */}
       {isAddBookOpen && (
         <div className={styles.bookModalBackdrop} role="presentation">
           <section className={styles.bookModal} role="dialog" aria-modal="true">

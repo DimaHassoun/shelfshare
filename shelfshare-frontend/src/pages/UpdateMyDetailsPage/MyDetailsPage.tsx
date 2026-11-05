@@ -9,15 +9,18 @@ import styles from "./MyDetailsPage.module.css";
 
 type EditableField = "Fname" | "Lname" | "mail" | "username";
 
+/** Displays the signed-in user's account details and allows individual fields to be edited. */
 export default function MyDetailsPage() {
     const navigate = useNavigate();
     const dispatch = useDispatch();
+    // Load the demo user's account details from the Redux store.
     const profile = useSelector((state: any) => state.users.mockUsers.find((entry: user) => entry.id === "1")) as user | undefined;
     const [editingField, setEditingField] = useState<EditableField | null>(null);
     const [draftValue, setDraftValue] = useState("");
 
     const fieldLabels: Record<EditableField, string> = { Fname: "First name", Lname: "Last name", mail: "Email", username: "Username" };
 
+    // Open the editor with the current value of the selected account field.
     function openEditor(field: EditableField) {
         setEditingField(field);
         setDraftValue(profile?.[field] ?? "");
@@ -28,6 +31,7 @@ export default function MyDetailsPage() {
         setDraftValue("");
     }
 
+    // Ignore blank values and save a trimmed field value to the user's account.
     function saveField(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!editingField || !draftValue.trim()) return;
@@ -42,6 +46,7 @@ export default function MyDetailsPage() {
                 <p className={styles.eyebrow}>Account details</p>
                 <h1>My details</h1>
                 <p>Keep your account details current.</p>
+                {/* Account values are read-only here; use Edit to open the focused editor. */}
                 <div className={styles.fields}>
                     {(["Fname", "Lname", "mail", "username"] as EditableField[]).map((field) => (
                         <div className={styles.fieldRow} key={field}>
@@ -56,6 +61,7 @@ export default function MyDetailsPage() {
                     ))}
                 </div>
             </section>
+            {/* Render the dialog only while a field is selected for editing. */}
             {editingField && <div className={styles.backdrop} role="presentation">
                 <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="edit-detail-title">
                     <div className={styles.dialogHeading}>

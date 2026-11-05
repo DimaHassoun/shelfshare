@@ -4,6 +4,10 @@ import type { Book } from "../types/book.ts";
 
 type SortOption = "dateAdded" | "title" | "author";
 
+/**
+ * Manages book search, status and genre filters, and sorting.
+ * Returns the control state and the resulting list for the supplied books.
+ */
 export default function useBookFilters(books: Book[]) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("dateAdded");
@@ -12,6 +16,7 @@ export default function useBookFilters(books: Book[]) {
   const [genreFilter, setGenreFilter] = useState("all");
   const [isRefineOpen, setIsRefineOpen] = useState(false);
 
+  // Recompute the displayed books only when the input books or filter controls change.
   const filteredBooks = useMemo(() => {
     return books
       .filter((book) => {
@@ -27,6 +32,7 @@ export default function useBookFilters(books: Book[]) {
       });
   }, [books, searchTerm, sortBy, isDescending, statusFilter, genreFilter]);
 
+  /** Clear the availability and genre filters without resetting search or sort. */
   const clearFilters = () => {
     setStatusFilter("all");
     setGenreFilter("all");

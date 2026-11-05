@@ -11,10 +11,12 @@ import ToastNoteMessage from "../../components/ToastNoteMessage/ToastNoteMessage
 
 const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
 
+/** Identifies the profile whose details and privacy settings are being edited. */
 type Props = {
     profileUserId: UserIdBrand;
 };
 
+/** Shows the signed-in user's profile and lets them edit profile and sharing settings. */
 export default function MyProfile({ profileUserId: userId }: Props) {
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -36,6 +38,7 @@ export default function MyProfile({ profileUserId: userId }: Props) {
     const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
     const [message, setMessage] = useState("");
 
+    // Automatically dismiss update notifications after three seconds.
     useEffect(() => {
         if (!message) return;
         const timeout = window.setTimeout(() => setMessage(""), 3000);
@@ -46,6 +49,7 @@ export default function MyProfile({ profileUserId: userId }: Props) {
         setMessage(`${updatedItem} updated successfully.`);
     }
 
+    // Persist the privacy and contact preferences currently selected in the form.
     function savePrivacySettings() {
         dispatch(updateUser({
             userId,
@@ -82,6 +86,7 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                     </button>
                 </aside>
 
+                {/* Privacy controls preview which contact details are public before saving. */}
                 <section className={styles.privacyCard}>
                     <div className={styles.privacyTitle}>
                         <div>
@@ -143,6 +148,7 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                     <button type="button" className={styles.primaryButton} onClick={savePrivacySettings}><Check size={17} /> Save privacy settings</button>
                 </section>
             </section>
+            {/* Profile details are edited separately from contact and privacy settings. */}
             {isProfileEditorOpen && <div className={styles.editBackdrop} role="presentation">
                 <section className={styles.editDialog} role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
                     <div className={styles.editHeading}>
