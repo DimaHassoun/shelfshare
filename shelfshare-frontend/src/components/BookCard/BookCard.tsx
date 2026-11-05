@@ -65,7 +65,7 @@ export default function BookCard({ book, shelfId }: Props) {
           {book.status === "sale" ? (
             <StatusPill status="sale" price={book.price} />
           ) : (
-            <StatusPill status="free" />
+            <StatusPill status={book.status} />
           )}
         </span>
 

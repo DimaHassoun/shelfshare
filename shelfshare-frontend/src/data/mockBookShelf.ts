@@ -28,4 +28,9 @@ export const mockBookShelf: shelfBookLink[] = [
     { shelfId: "shelf-3" as ShelfIdBrand, bookId: "b9" as BookIdBrand },
     { shelfId: "shelf-3" as ShelfIdBrand, bookId: "b10" as BookIdBrand },
     { shelfId: "shelf-3" as ShelfIdBrand, bookId: "b11" as BookIdBrand },
+    { shelfId: "shelf-3" as ShelfIdBrand, bookId: "b18" as BookIdBrand },
+
+    // shelf-4: display-only mysteries owned by user 1
+    { shelfId: "shelf-4" as ShelfIdBrand, bookId: "b16" as BookIdBrand },
+    { shelfId: "shelf-4" as ShelfIdBrand, bookId: "b17" as BookIdBrand },
 ];

@@ -120,6 +120,7 @@ export default function FullShelfPage() {
               <option value="all">All books</option>
               <option value="free">Free</option>
               <option value="sale">For sale</option>
+              <option value="display">Display only</option>
             </select>
           </label>
           <label>

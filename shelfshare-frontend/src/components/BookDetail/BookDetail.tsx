@@ -118,7 +118,7 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
           {book.status === "sale" ? (
             <StatusPill status="sale" price={book.price} />
           ) : (
-            <StatusPill status="free" />
+            <StatusPill status={book.status} />
           )}
         </div>
 
@@ -157,7 +157,9 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
           <div className={styles.actions}>
             {/* If the current user != owner of the book => show a contact button.
             Otherwise => show options to delete or edit the book. */}
-            {userId !== book.ownerId ? (
+            {userId !== book.ownerId && book.status === "display" ? (
+              <p className={styles.unavailableMessage}>This book is on display and isn't available for sale or sharing.</p>
+            ) : userId !== book.ownerId ? (
               <button className={styles.contactButton}>{`Contact ${BookOwnerName}`}</button>
             ) : (
               <>

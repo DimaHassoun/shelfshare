@@ -289,6 +289,7 @@ export default function AddOrEditBook({ actionType, book, BookShelfId, ownerId, 
         <div className={styles.statusButtons}>
           <button type="button" className={draft.status === "sale" ? styles.selected : ""} onClick={() => setStatus("sale")}>For sale</button>
           <button type="button" className={draft.status === "free" ? styles.selected : ""} onClick={() => setStatus("free")}>Free / giveaway</button>
+          <button type="button" className={draft.status === "display" ? styles.selected : ""} onClick={() => setStatus("display")}>Display only</button>
         </div>
         {draft.status === "sale" && <label className={styles.priceField}>Price<input value={draft.price} onChange={(event) => setDraft((currentBook) => currentBook.status === "sale" ? { ...currentBook, price: event.target.value } : currentBook)} placeholder="$0" required /></label>}
       </div>

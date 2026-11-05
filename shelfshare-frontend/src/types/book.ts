@@ -14,4 +14,5 @@ type BookBase = {
 
 export type Book =
   | (BookBase & { status: "free" })
-  | (BookBase & { status: "sale"; price: string });
+  | (BookBase & { status: "sale"; price: string })
+  | (BookBase & { status: "display" });

@@ -5,19 +5,25 @@ import type { StatusPillProps } from "../../types/statusPillProps";
 import styles from "./StatusPill.module.css";
 
 export default function StatusPill(props: StatusPillProps) {
-  /* Render the status pill based on the status prop
-  * The pill will have different styles and content based on whether the status is "free" or "sale". */
-  if (props.status === "free") {
-    return (
-      <span className={`${styles.pill} ${styles.free}`}>
-        {props.status}
-      </span>
-    );
-  } else {
+  if (props.status === "sale") {
     return (
       <span className={`${styles.pill} ${styles.sale}`}>
         {props.price}
       </span>
     );
   }
+
+  if (props.status === "display") {
+    return (
+      <span className={`${styles.pill} ${styles.display}`}>
+        Display only
+      </span>
+    );
+  }
+
+  return (
+    <span className={`${styles.pill} ${styles.free}`}>
+      {props.status}
+    </span>
+  );
 }
