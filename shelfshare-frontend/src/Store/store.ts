@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit"
 import shelfsbooksSliceReducer from "./sliceBookShelf"
 import booksSlicereducer from "./sliceBook"
 import shelfsSliceReducer from "./sliceShelf"
+import locationsSliceReducer from "./sliceLocation"
 import usersSliceReducer from "./sliceUsers"
 import sidebarSliceReducer from "./sliceSideBar"
 
@@ -10,6 +11,7 @@ export const store = configureStore({
         linkBookSelf: shelfsbooksSliceReducer,
         books: booksSlicereducer,
         shelfs: shelfsSliceReducer,
+        locations: locationsSliceReducer,
         users:  usersSliceReducer,
         sidebar: sidebarSliceReducer,
     },

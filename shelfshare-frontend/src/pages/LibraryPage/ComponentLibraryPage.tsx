@@ -12,6 +12,8 @@ import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
 //redux store
 import { getUserInfoById, selectUserByUsername } from "../../Store/sliceUsers.ts";
+import { selectFullLocation } from "../../Store/sliceLocation.ts";
+import type { RootState } from "../../Store/store.ts";
 import {   selectBookCountByUserID } from "../../Store/sliceBook.ts";
 import { selectShelvesWithBooksByUserId } from "../../Store/sliceBookShelf.ts";
 import { addShelf } from "../../Store/sliceShelf.ts";
@@ -37,13 +39,17 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
     const navigate = useNavigate();
 
     // Resolve the requested profile by username first, then fall back to the supplied ID or signed-in user.
-    const requestedUser = useSelector((state: any) => selectUserByUsername(state.users, username));
+    const requestedUser = useSelector((state: RootState) => selectUserByUsername(state.users, username));
     const UserId = requestedUser?.id ?? requestedUserId ?? CurrentLogedInUser;
-    const currentUser = useSelector((state: any) => getUserInfoById(state.users, UserId));
+    const currentUser = useSelector((state: RootState) => getUserInfoById(state.users, UserId));
+    const address = useSelector((state: RootState) =>
+        currentUser?.publicLocationId ? selectFullLocation(state, currentUser.publicLocationId, currentUser.id) : null,
+    );
+    const isAddressShared = Boolean(currentUser?.publicLocationId && address);
     const bio = currentUser?.bio ?? "No bio available.";
     const UserName = currentUser?.Fname ?? "Reader";
-    const ThisUserShelf = useSelector((state: any) => selectShelvesWithBooksByUserId(state, UserId));
-    const userBookCount = useSelector((state: any) => selectBookCountByUserID(state, UserId));
+    const ThisUserShelf = useSelector((state: RootState) => selectShelvesWithBooksByUserId(state, UserId));
+    const userBookCount = useSelector((state: RootState) => selectBookCountByUserID(state, UserId));
 
     // Manage the add-book dialog and save new or existing books for the signed-in user.
     const { isAddBookOpen, openAddBook, closeAddBook, saveNewBook } =
@@ -73,8 +79,8 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
                             <h1 className={styles.heading}>{currentUser.Fname} {currentUser.Lname}<br /><em> Library.</em></h1>
                             <p className={styles.subtext}>{currentUser.bio ?? "A reader with a shelf ready to share."} Come say hello if a book calls to you.</p>
                             <div className={styles.otherLibraryMeta}>
-                                <span><MapPin size={15} /> {currentUser.sharesAddress && currentUser.Address ? currentUser.Address : "Location kept private"}</span>
-                                {currentUser.sharesAddress && <span className={styles.publicAddress}><Check size={13} /> Address shared publicly</span>}
+                                <span><MapPin size={15} /> {isAddressShared ? address : "Location kept private"}</span>
+                                {isAddressShared && <span className={styles.publicAddress}><Check size={13} /> Address shared publicly</span>}
                             </div>
                         </div>
                     </div>
@@ -82,7 +88,7 @@ export default function ComponentLibraryPage({ UserId: requestedUserId, username
                         <Store size={19} />
                         <strong>{currentUser.isOpenLibrary ? "This is an open library" : "This library is currently closed"}</strong>
                         <p>{currentUser.isOpenLibrary ? "Visitors are welcome to collect free books in person." : "Contact the owner before arranging a visit."}</p>
-                        {currentUser.isOpenLibrary && currentUser.sharesAddress && currentUser.Address && <button type="button" onClick={() => navigate("/profile/" + currentUser.username)}>See address <ArrowRight size={15} /></button>}
+                        {currentUser.isOpenLibrary && isAddressShared && <button type="button" onClick={() => navigate("/profile/" + currentUser.username)}>See address <ArrowRight size={15} /></button>}
                     </aside>
                 </section>
             ) : <section className={styles.libraryHeader}>

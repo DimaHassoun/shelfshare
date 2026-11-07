@@ -1,5 +1,5 @@
 /**Created By Dima H App BookShelf*/
-import type { UserIdBrand } from '../types/brand';
+import type { UserIdBrand, LocationIdBrand } from '../types/brand';
 import type { user } from '../types/users';
 
 export const mockUsers: user[] = [
@@ -15,8 +15,7 @@ export const mockUsers: user[] = [
     sharesEmail: true,
     PreferredHandOff: "Meet in person",
     isOpenLibrary: true,
-    sharesAddress: true,
-    Address: "123 Book St, Booktown, BK 12345",
+    publicLocationId: "johndoeShelf" as LocationIdBrand,
     sharesWhatsApp: true,
     whatsAppNumber: "+1234567890",
   },
@@ -32,10 +31,8 @@ export const mockUsers: user[] = [
     sharesEmail: true,
     PreferredHandOff: "Meet in person",
     isOpenLibrary: true,
-    sharesAddress: true,
-    Address: "789 Novel Rd, Storyville, ST 98765",
+    publicLocationId: "sarahsmithShelf" as LocationIdBrand,
     sharesWhatsApp: false,
-    whatsAppNumber: "",
   },
   {
     id: '3' as UserIdBrand,
@@ -49,8 +46,7 @@ export const mockUsers: user[] = [
     sharesEmail: true,
     PreferredHandOff: "Meet in person",
     isOpenLibrary: true,
-    sharesAddress: true,
-    Address: "456 Reader Ave, Bookville, BV 67890",
+    publicLocationId: "mjohnsonShelf" as LocationIdBrand,
     sharesWhatsApp: true,
     whatsAppNumber: "+1234567891",
   },

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 //types
 import type { Book } from "../../types/book.ts";
 import { genreOptions } from "../../types/genres.ts";
-import type { Shelf } from "../../types/shelf.ts";
 import type { ShelfIdBrand, UserIdBrand } from "../../types/brand.ts";
 //other components
 import UpdateUploadImage from "../UpdateOrUploadImage/UpdateUploadImage.tsx";
@@ -14,20 +13,14 @@ import styles from "./AddOrEditBook.module.css";
 import { useSelector } from 'react-redux';
 import { selectShelvesByUserId } from "../../Store/sliceShelf.ts";
 import { selectAllBooksByUserId } from "../../Store/sliceBook.ts";
+import type { RootState } from '../../Store/store.ts';
 
 /** before updating we need to call confirmation message */
 
 // Constants
 const DEFAULT_BOOK_IMAGE = "/default-book.svg";
 
-type AddOrEditBookState = {
-  shelfs: {
-    mockShelves: Shelf[];
-  };
-  books: {
-    mockBooks: Book[];
-  };
-};
+
 
 // Props type definition
 type Props = {
@@ -42,9 +35,9 @@ type Props = {
 export default function AddOrEditBook({ actionType, book, BookShelfId, ownerId, onSave, onCancel }: Props) {
 
   // Get the user's shelves from the Redux store
-  const userShelves = useSelector((state: AddOrEditBookState) => selectShelvesByUserId(state, ownerId));
+  const userShelves = useSelector((state: RootState) => selectShelvesByUserId(state, ownerId));
   // Get all books owned by the user from the Redux store
-  const ownedBooks = useSelector((state: AddOrEditBookState) => selectAllBooksByUserId(state, ownerId));
+  const ownedBooks = useSelector((state: RootState) => selectAllBooksByUserId(state, ownerId));
   // State variables for managing the form and its fields
   const [creationMode, setCreationMode] = useState<"choice" | "existing" | "new">(book && actionType === "edit" ? "new" : "choice");
 

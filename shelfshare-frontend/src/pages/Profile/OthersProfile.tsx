@@ -3,6 +3,8 @@ import { ArrowLeft, MapPin, ShieldCheck } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./Profile.module.css";
 import { selectUserByUsername } from "../../Store/sliceUsers.ts";
+import { selectFullLocation } from "../../Store/sliceLocation.ts";
+import type { RootState } from "../../Store/store.ts";
 
 const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
 
@@ -18,10 +20,12 @@ export default function OthersProfile({ username }: Props) {
     const profileUsername = username ?? routeParams.username;
 
     // Find the requested reader by the explicit username or route parameter.
-    const requestedUser = useSelector((state: any) =>
+    const requestedUser = useSelector((state: RootState) =>
         selectUserByUsername(state.users, profileUsername),
     );
-
+    const address = useSelector((state: RootState) =>
+        requestedUser?.publicLocationId ? selectFullLocation(state, requestedUser.publicLocationId, requestedUser.id) : null,
+    );
 
 
     const fullName = requestedUser ? `${requestedUser.Fname} ${requestedUser.Lname}` : "Your profile";
@@ -29,9 +33,8 @@ export default function OthersProfile({ username }: Props) {
     const isProfileEditorOpen = requestedUser?.isOpenLibrary ?? false;
     const sharesEmailProfile = requestedUser?.sharesEmail ?? false;
     const preferredHandoff = requestedUser?.PreferredHandOff ?? "Meet nearby";
-    const sharesAddressProfile = requestedUser?.sharesAddress ?? false;
+    const sharesAddressProfile = Boolean(requestedUser?.publicLocationId && address);
     const sharesWhatsAppProfile = requestedUser?.sharesWhatsApp ?? false;
-    const Address = requestedUser?.Address ?? "";
     const whatsAppNumber = requestedUser?.whatsAppNumber ?? "";
 
     // Show a dedicated not-found state instead of rendering incomplete profile details.
@@ -89,8 +92,8 @@ export default function OthersProfile({ username }: Props) {
                         <div>
                             <strong>{sharesAddressProfile ? "User address is shared" : "User address is private"}</strong>
                             <p>{sharesAddressProfile ? "Visitors can see the user's pickup address." : "People can still contact the user about a book."}</p>
-                            {sharesAddressProfile === true && Address !== "No address available." && (
-                                <label className={styles.fieldLabel}>Address:<input value={Address} /></label>
+                            {sharesAddressProfile && (
+                                <label className={styles.fieldLabel}>Address:<input value={address ?? "No address available."} readOnly /></label>
                             )}
                         </div>
                         <span>{sharesAddressProfile ? "Shared" : "Private"}</span>

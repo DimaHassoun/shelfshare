@@ -1,4 +1,4 @@
-import type { UserIdBrand } from "./brand";
+import type { LocationIdBrand, UserIdBrand } from "./brand";
 // Password must meet: minimum 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
 export type user = {
   id: UserIdBrand ;
@@ -6,13 +6,12 @@ export type user = {
   Lname: string;
   username: string;
   mail: string;
+  sharesEmail?: boolean;
   passward: string; // Validate with validatePassword()
   image?: string;
-  sharesEmail?: boolean;
   PreferredHandOff?: string;
   isOpenLibrary?: boolean;
-  sharesAddress?: boolean;
-  Address?: string;
+  publicLocationId?: LocationIdBrand; //location
   sharesWhatsApp?: boolean;
   whatsAppNumber?: string;
   bio?: string;

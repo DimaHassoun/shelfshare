@@ -40,11 +40,81 @@
 	font-style: italic;
 }
 
+.shelfLocation {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 9px;
+	color: oklch(0.45 0.04 56);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 12px;
+}
+
+.shelfLocation svg {
+	flex: 0 0 auto;
+}
+
 .titleRow {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 14px;
+}
+
+.shelfSettings {
+	position: relative;
+}
+
+.settingsButton {
+	display: grid;
+	width: 36px;
+	height: 36px;
+	place-items: center;
+	border: 1px solid oklch(0.84 0.024 72);
+	border-radius: 7px;
+	background: oklch(0.985 0.01 78);
+	color: oklch(0.35 0.045 55);
+	cursor: pointer;
+}
+
+.settingsButton:hover,
+.settingsButton[aria-expanded="true"] {
+	background: oklch(0.93 0.026 73);
+}
+
+.settingsMenu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 10;
+	display: grid;
+	min-width: 165px;
+	padding: 5px;
+	border: 1px solid oklch(0.84 0.024 72);
+	border-radius: 8px;
+	background: oklch(0.985 0.01 78);
+	box-shadow: 0 8px 22px oklch(0.2 0.025 55 / .14);
+}
+
+.settingsMenu button {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 10px;
+	border: 0;
+	border-radius: 5px;
+	background: transparent;
+	color: oklch(0.3 0.035 55);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 12px;
+	text-align: left;
+	cursor: pointer;
+}
+
+.settingsMenu button:hover,
+.settingsMenu button:focus-visible {
+	background: oklch(0.93 0.026 73);
+	outline: 0;
 }
 
 .addBookButton {

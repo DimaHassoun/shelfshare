@@ -5,7 +5,10 @@ import type { user } from "../../types/users.ts";
 import type { UserIdBrand } from "../../types/brand.ts";
 import styles from "./Profile.module.css";
 import { updateUserImage, updateUser, getUserInfoById } from "../../Store/sliceUsers.ts";
+import { selectFullLocation } from "../../Store/sliceLocation.ts";
+import type { RootState } from "../../Store/store.ts";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
+import AddEditLocation from "../../components/AddEditLocation/AddEditLocation.tsx";
 import { useEffect, useState } from "react";
 import ToastNoteMessage from "../../components/ToastNoteMessage/ToastNoteMessage.tsx";
 
@@ -22,7 +25,11 @@ export default function MyProfile({ profileUserId: userId }: Props) {
     const dispatch = useDispatch();
 
 
-    const profile = useSelector((state: any) => getUserInfoById(state.users, userId)) as user;
+    const profile = useSelector((state: RootState) => getUserInfoById(state.users, userId)) as user;
+    const address = useSelector((state: RootState) =>
+        profile?.publicLocationId ? selectFullLocation(state, profile.publicLocationId, userId) : null,
+    );
+    const hasPublicAddress = Boolean(profile?.publicLocationId && address);
     const fullName = profile ? `${profile.Fname} ${profile.Lname}` : "Your profile";
     const bio = profile?.bio ?? "No bio available.";
     const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
@@ -31,11 +38,11 @@ export default function MyProfile({ profileUserId: userId }: Props) {
     const [sharesEmailProfile, setSharesEmailProfile] = useState(profile?.sharesEmail ?? false);
     const [preferredHandoff, setPreferredHandoff] = useState(profile?.PreferredHandOff ?? "Meet nearby");
     const [isOpenLibrary, setIsOpenLibrary] = useState(profile?.isOpenLibrary ?? false);
-    const [sharesAddressProfile, setSharesAddressProfile] = useState(profile?.sharesAddress ?? false);
+    const [sharesAddressProfile, setSharesAddressProfile] = useState(hasPublicAddress);
     const [sharesWhatsAppProfile, setSharesWhatsAppProfile] = useState(profile?.sharesWhatsApp ?? false);
-    const [Address, setAddress] = useState(profile?.Address ?? "");
     const [whatsAppNumber, setWhatsAppNumber] = useState(profile?.whatsAppNumber ?? "");
     const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
+    const [isLocationEditorOpen, setIsLocationEditorOpen] = useState(false);
     const [message, setMessage] = useState("");
 
     // Automatically dismiss update notifications after three seconds.
@@ -56,9 +63,8 @@ export default function MyProfile({ profileUserId: userId }: Props) {
             changes: {
                 isOpenLibrary,
                 sharesEmail: sharesEmailProfile,
-                sharesAddress: sharesAddressProfile,
+                publicLocationId: sharesAddressProfile ? profile?.publicLocationId : undefined,
                 sharesWhatsApp: sharesWhatsAppProfile,
-                Address,
                 whatsAppNumber,
                 PreferredHandOff: preferredHandoff,
             },
@@ -104,7 +110,7 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                         onChange={setIsOpenLibrary}
                     />
                     <PrivacyRow title="Share my email address" description="Let other readers contact you using your ShelfShare email." value={sharesEmailProfile} onChange={setSharesEmailProfile} />
-                    <PrivacyRow title="Share my exact address" description="Your exact address stays private. Visitors see your contact option instead." value={sharesAddressProfile} onChange={setSharesAddressProfile} />
+                    <PrivacyRow title="Share my exact address" description="Choose a saved profile location to share it. Turning this off removes it from your public profile." value={sharesAddressProfile} onChange={setSharesAddressProfile} />
                     <PrivacyRow title="Share my WhatsApp number" description="Your WhatsApp number stays private. Visitors see your contact option instead." value={sharesWhatsAppProfile} onChange={setSharesWhatsAppProfile} />
 
                     <div className={`${styles.addressPreview} ${sharesAddressProfile ? styles.public : styles.private}`}>
@@ -112,8 +118,13 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                         <div>
                             <strong>{sharesAddressProfile ? "Your address is shared" : "Your address is private"}</strong>
                             <p>{sharesAddressProfile ? "Visitors can see your pickup address." : "People can still contact you about a book."}</p>
-                            {sharesAddressProfile === true && Address !== "No address available." && (
-                                <label className={styles.fieldLabel}>Address:<input value={Address} onChange={(event) => setAddress(event.target.value)} /></label>
+                            {sharesAddressProfile && (
+                                <div className={styles.addressEditRow}>
+                                    <label className={styles.fieldLabel}>Address:<input value={address ?? "No address available."} readOnly /></label>
+                                    <button type="button" className={styles.addressEditButton} onClick={() => setIsLocationEditorOpen(true)}>
+                                        <Pencil size={14} /> Edit
+                                    </button>
+                                </div>
                             )}
                         </div>
                         <span>{sharesAddressProfile ? "Shared" : "Private"}</span>
@@ -148,6 +159,23 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                     <button type="button" className={styles.primaryButton} onClick={savePrivacySettings}><Check size={17} /> Save privacy settings</button>
                 </section>
             </section>
+            {isLocationEditorOpen && (
+                <div className={styles.editBackdrop} role="presentation">
+                    <section className={styles.locationDialog} role="dialog" aria-modal="true" aria-label="Edit profile location">
+                        <AddEditLocation
+                            actionType="select"
+                            whereToAdd="profile"
+                            ownerId={userId}
+                            onSave={() => {
+                                setIsLocationEditorOpen(false);
+                                setSharesAddressProfile(true);
+                                notifyUpdate("Profile location");
+                            }}
+                            onCancel={() => setIsLocationEditorOpen(false)}
+                        />
+                    </section>
+                </div>
+            )}
             {/* Profile details are edited separately from contact and privacy settings. */}
             {isProfileEditorOpen && <div className={styles.editBackdrop} role="presentation">
                 <section className={styles.editDialog} role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">

@@ -89,6 +89,10 @@
 .addressPreview.private { background: oklch(0.94 0.025 75); }
 .addressPreview.public { background: oklch(0.9 0.04 80); }
 .addressPreview div { flex: 1; }.addressPreview strong { font-size: 12px; }.addressPreview p { margin-top: 3px; color: oklch(0.5 0.034 62); font-size: 11px; }.addressPreview > span { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.addressEditRow { display: flex; align-items: end; gap: 8px; margin-top: 10px; }
+.addressEditRow .fieldLabel { flex: 1; min-width: 0; margin-top: 0; }
+.addressEditButton { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 10px; border: 1px solid oklch(0.78 0.03 70); border-radius: 6px; background: transparent; color: oklch(0.4 0.055 58); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.locationDialog { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; border: 1px solid oklch(0.84 0.04 75); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .2); }
 .contactRow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
 .fieldLabel { display: grid; gap: 7px; color: oklch(0.47 0.035 61); font-size: 10px; font-weight: 200; text-transform: uppercase; }
 .fieldLabel input, .fieldLabel select { width: 90%; height: 40px; padding: 0 10px; border: 1px solid oklch(0.83 0.034 74); border-radius: 6px; background: oklch(0.995 0.008 80); color: inherit; font: inherit; font-size: 12px; text-transform: none; }
