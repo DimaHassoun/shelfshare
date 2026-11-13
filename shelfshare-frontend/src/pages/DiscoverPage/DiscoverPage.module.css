@@ -9,7 +9,7 @@
     display: flex;
     align-items: center;
     gap: 7px;
-    color: oklch(0.49 0.055 65);
+    color: var(--color-eyebrow);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -34,14 +34,14 @@
     position: absolute;
     right: 23%;
     top: -146px;
-    border: 1px solid oklch(0.68 0.092 83 / 0.32);
+    border: 1px solid var(--color-accent-glow);
     border-radius: 50%;
-    box-shadow: 0 0 0 24px oklch(0.68 0.092 83 / 0.075);
+    box-shadow: 0 0 0 24px var(--color-accent-glow-soft);
 }
 
 .heading {
     margin-top: 13px;
-    font-family: "Playfair Display", Georgia, serif;
+    font-family: var(--font-display);
     font-size: clamp(42px, 5.7vw, 72px);
     line-height: 0.98;
     letter-spacing: -0.04em;
@@ -50,7 +50,7 @@
 .introText {
     max-width: 457px;
     margin-top: 17px;
-    color: oklch(0.42 0.033 62);
+    color: var(--color-text-muted);
     line-height: 1.65;
 }
 
@@ -68,7 +68,7 @@
 .tinyBook {
     width: 39px;
     border-radius: 3px 4px 1px 1px;
-    box-shadow: 7px 2px 13px oklch(0.28 0.03 52 / 0.24);
+    box-shadow: 7px 2px 13px var(--color-shadow-book);
 }
 
 .b1 {
@@ -100,10 +100,10 @@
 .searchSurface {
     margin-top: 42px;
     padding: 25px 29px 17px;
-    border: 1px solid oklch(0.84 0.04 75 / 0.8);
+    border: 1px solid var(--color-border-warm);
     border-radius: 18px 5px 18px 5px;
-    background: oklch(0.985 0.009 80 / 0.68);
-    box-shadow: 0 12px 38px oklch(0.32 0.04 56 / 0.06);
+    background: var(--color-surface-warm);
+    box-shadow: 0 12px 38px var(--color-shadow-surface);
 }
 
 .searchTop {
@@ -115,7 +115,7 @@
 
 .searchTop h2 {
     margin-top: 4px;
-    font-family: "Playfair Display", Georgia, serif;
+    font-family: var(--font-display);
     font-size: 27px;
 }
 
@@ -126,14 +126,14 @@
     padding: 8px 0;
     border: 0;
     background: transparent;
-    color: oklch(0.43 0.058 63);
+    color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
 }
 
 .filterToggle:hover {
-    color: oklch(0.28 0.048 56);
+    color: var(--color-text-primary);
 }
 
 .filterGrid {
@@ -151,7 +151,7 @@
 }
 
 .filterControl > span {
-    color: oklch(0.47 0.035 61);
+    color: var(--color-text-subtle);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.07em;
@@ -163,21 +163,15 @@
     width: 150%;
     height: 42px;
     padding: 0 12px;
-    border: 1px solid oklch(0.83 0.034 74);
+    border: 1px solid var(--color-border-input);
     border-radius: 8px;
-    background: oklch(0.995 0.008 80);
+    background: var(--color-surface-bright);
     color: inherit;
     font-size: 12px;
 }
 
 .filterControl input::placeholder {
-    color: oklch(0.66 0.021 64);
-}
-
-.searchRule {
-    padding-top: 13px;
-    color: oklch(0.55 0.032 62);
-    font-size: 11px;
+    color: var(--color-text-muted);
 }
 
 /* Section titles shared by recent + library-cards sections */
@@ -186,36 +180,6 @@
 .libraryCardsSection {
     margin-top: 66px;
 }
-/*
-.sectionTitle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-}
-
-.sectionTitle h2 {
-    margin-top: 4px;
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 27px;
-}
-
- .sectionTitle > button {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 0;
-    border: 0;
-    background: transparent;
-    color: oklch(0.43 0.058 63);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.sectionTitle > button:hover {
-    color: oklch(0.28 0.048 56);
-} */
 
 /* Feature rail */
 
@@ -227,14 +191,14 @@
     padding: 10px 11px 22px;
     overflow-x: auto;
     scrollbar-width: thin;
-    scrollbar-color: oklch(0.68 0.085 79) transparent;
+    scrollbar-color: var(--color-border-accent) transparent;
 }
 
 .noResults {
     width: 100%;
     padding: 38px;
-    border: 1px dashed oklch(0.72 0.065 75);
-    color: oklch(0.5 0.034 62);
+    border: 1px dashed var(--color-border-muted);
+    color: var(--color-text-muted);
     text-align: center;
 }
 
@@ -246,7 +210,7 @@
     margin-top: 13px;
     border: 0;
     background: transparent;
-    color: oklch(0.39 0.065 59);
+    color: var(--color-primary);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;

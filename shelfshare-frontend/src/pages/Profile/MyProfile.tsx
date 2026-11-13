@@ -1,69 +1,57 @@
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck, Trash2, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import type { user } from "../../types/users.ts";
-import type { UserIdBrand } from "../../types/brand.ts";
 import styles from "./Profile.module.css";
-import { updateUserImage, updateUser, getUserInfoById } from "../../Store/sliceUsers.ts";
+import { updateUserImage, updateUser, setPublicLocation, selectUserById } from "../../Store/sliceUsers.ts";
 import { selectFullLocation } from "../../Store/sliceLocation.ts";
 import type { RootState } from "../../Store/store.ts";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
 import AddEditLocation from "../../components/AddEditLocation/AddEditLocation.tsx";
-import { useEffect, useState } from "react";
-import ToastNoteMessage from "../../components/ToastNoteMessage/ToastNoteMessage.tsx";
-
-const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
-
-/** Identifies the profile whose details and privacy settings are being edited. */
-type Props = {
-    profileUserId: UserIdBrand;
-};
+import { useState } from "react";
+import Modal from "../../components/Modal/Modal.tsx";
+import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
+import { useAppDispatch, useCurrentUserId } from "../../Store/hooks.ts";
+import { notifyToast } from "../../utils/toastEvents.ts";
+import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
+import { HAND_OFF_OPTIONS } from "../../constants/handOffOptions.ts";
 
 /** Shows the signed-in user's profile and lets them edit profile and sharing settings. */
-export default function MyProfile({ profileUserId: userId }: Props) {
+export default function MyProfile() {
     const navigate = useNavigate();
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
+    const userId = useCurrentUserId();
 
 
-    const profile = useSelector((state: RootState) => getUserInfoById(state.users, userId)) as user;
-    const address = useSelector((state: RootState) =>
-        profile?.publicLocationId ? selectFullLocation(state, profile.publicLocationId, userId) : null,
-    );
-    const hasPublicAddress = Boolean(profile?.publicLocationId && address);
+    const profile = useSelector((state: RootState) => selectUserById(state, userId));
     const fullName = profile ? `${profile.Fname} ${profile.Lname}` : "Your profile";
     const bio = profile?.bio ?? "No bio available.";
     const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
     const [draftBio, setDraftBio] = useState(profile?.bio ?? "");
     const [draftImage, setDraftImage] = useState(profile?.image || DEFAULT_PROFILE_IMAGE);
     const [sharesEmailProfile, setSharesEmailProfile] = useState(profile?.sharesEmail ?? false);
-    const [preferredHandoff, setPreferredHandoff] = useState(profile?.PreferredHandOff ?? "Meet nearby");
+    const [preferredHandoff, setPreferredHandoff] = useState(profile?.PreferredHandOff ?? HAND_OFF_OPTIONS[0]);
     const [isOpenLibrary, setIsOpenLibrary] = useState(profile?.isOpenLibrary ?? false);
-    const [sharesAddressProfile, setSharesAddressProfile] = useState(hasPublicAddress);
+    const [draftPublicLocationId, setDraftPublicLocationId] = useState(profile?.publicLocationId);
     const [sharesWhatsAppProfile, setSharesWhatsAppProfile] = useState(profile?.sharesWhatsApp ?? false);
     const [whatsAppNumber, setWhatsAppNumber] = useState(profile?.whatsAppNumber ?? "");
     const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
     const [isLocationEditorOpen, setIsLocationEditorOpen] = useState(false);
-    const [message, setMessage] = useState("");
-
-    // Automatically dismiss update notifications after three seconds.
-    useEffect(() => {
-        if (!message) return;
-        const timeout = window.setTimeout(() => setMessage(""), 3000);
-        return () => window.clearTimeout(timeout);
-    }, [message]);
-
+    const sharesAddressProfile = Boolean(draftPublicLocationId);
+    const address = useSelector((state: RootState) =>
+        draftPublicLocationId ? selectFullLocation(state, draftPublicLocationId, userId) : null,
+    );
     function notifyUpdate(updatedItem: string) {
-        setMessage(`${updatedItem} updated successfully.`);
+        notifyToast(`${updatedItem} updated successfully.`);
     }
 
     // Persist the privacy and contact preferences currently selected in the form.
     function savePrivacySettings() {
-        dispatch(updateUser({
+        dispatch(setPublicLocation({
             userId,
+            locationId: draftPublicLocationId,
             changes: {
                 isOpenLibrary,
                 sharesEmail: sharesEmailProfile,
-                publicLocationId: sharesAddressProfile ? profile?.publicLocationId : undefined,
                 sharesWhatsApp: sharesWhatsAppProfile,
                 whatsAppNumber,
                 PreferredHandOff: preferredHandoff,
@@ -110,75 +98,72 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                         onChange={setIsOpenLibrary}
                     />
                     <PrivacyRow title="Share my email address" description="Let other readers contact you using your ShelfShare email." value={sharesEmailProfile} onChange={setSharesEmailProfile} />
-                    <PrivacyRow title="Share my exact address" description="Choose a saved profile location to share it. Turning this off removes it from your public profile." value={sharesAddressProfile} onChange={setSharesAddressProfile} />
+                    <PrivacyRow
+                        title="Share my exact address"
+                        description="Choose a saved profile location to share it. Turning this off removes it from your public profile."
+                        value={sharesAddressProfile}
+                        onChange={(isShared) => {
+                            if (!isShared) {
+                                setDraftPublicLocationId(undefined);
+                            } else if (!draftPublicLocationId) {
+                                setIsLocationEditorOpen(true);
+                            }
+                        }}
+                    />
                     <PrivacyRow title="Share my WhatsApp number" description="Your WhatsApp number stays private. Visitors see your contact option instead." value={sharesWhatsAppProfile} onChange={setSharesWhatsAppProfile} />
 
-                    <div className={`${styles.addressPreview} ${sharesAddressProfile ? styles.public : styles.private}`}>
-                        <MapPin size={18} />
-                        <div>
-                            <strong>{sharesAddressProfile ? "Your address is shared" : "Your address is private"}</strong>
-                            <p>{sharesAddressProfile ? "Visitors can see your pickup address." : "People can still contact you about a book."}</p>
-                            {sharesAddressProfile && (
-                                <div className={styles.addressEditRow}>
-                                    <label className={styles.fieldLabel}>Address:<input value={address ?? "No address available."} readOnly /></label>
-                                    <button type="button" className={styles.addressEditButton} onClick={() => setIsLocationEditorOpen(true)}>
-                                        <Pencil size={14} /> Edit
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                        <span>{sharesAddressProfile ? "Shared" : "Private"}</span>
-                    </div>
-
-                    <div className={`${styles.addressPreview} ${sharesWhatsAppProfile ? styles.public : styles.private}`}>
-                        <div>
-                            <strong>{sharesWhatsAppProfile ? "Your WhatsApp number is shared" : "Your WhatsApp number is private"}</strong>
-                            <p>{sharesWhatsAppProfile ? "Visitors can see your WhatsApp number." : "People can still contact you about a book."}</p>
-                            {sharesWhatsAppProfile === true && whatsAppNumber !== "No WhatsApp number available." && (
-                                <label className={styles.fieldLabel}>WhatsApp Number:<input value={whatsAppNumber} onChange={(event) => setWhatsAppNumber(event.target.value)} /></label>
-                            )}
-                        </div>
-                        <span>{sharesWhatsAppProfile ? "Shared" : "Private"}</span>
-                    </div>
-
-                    <div className={`${styles.addressPreview} ${sharesEmailProfile ? styles.public : styles.private}`}>
-                        <div>
-                            <strong>{sharesEmailProfile ? "Your email address is shared" : "Your email address is private"}</strong>
-                            <p>{sharesEmailProfile ? "Visitors can see your email address." : "People can still contact you about a book."}</p>
-                            {sharesEmailProfile === true && profile?.mail && (
-                                <label className={styles.fieldLabel}>Email:<input defaultValue={profile.mail} /></label>
-                            )} 
-                        </div>
-                        <span>{sharesEmailProfile ? "Shared" : "Private"}</span>
-                    </div>
+                    <SharedDetailRow
+                        label={sharesAddressProfile ? "Your address is shared" : "Your address is private"}
+                        isShared={sharesAddressProfile}
+                        value={address ?? "No address available."}
+                        valueLabel="Address"
+                        description={sharesAddressProfile ? "Visitors can see your pickup address." : "People can still contact you about a book."}
+                        icon={<MapPin size={18} />}
+                        action={sharesAddressProfile ? (
+                            <button type="button" className={styles.addressEditButton} onClick={() => setIsLocationEditorOpen(true)}>
+                                <Pencil size={14} /> Edit
+                            </button>
+                        ) : undefined}
+                    />
+                    <SharedDetailRow
+                        label={sharesWhatsAppProfile ? "Your WhatsApp number is shared" : "Your WhatsApp number is private"}
+                        isShared={sharesWhatsAppProfile}
+                        value={whatsAppNumber.trim() ? whatsAppNumber : undefined}
+                        valueLabel="WhatsApp Number"
+                        onChange={setWhatsAppNumber}
+                        description={sharesWhatsAppProfile ? "Visitors can see your WhatsApp number." : "People can still contact you about a book."}
+                    />
+                    <SharedDetailRow
+                        label={sharesEmailProfile ? "Your email address is shared" : "Your email address is private"}
+                        isShared={sharesEmailProfile}
+                        value={profile?.mail}
+                        valueLabel="Email"
+                        description={sharesEmailProfile ? "Visitors can see your email address." : "People can still contact you about a book."}
+                    />
                            
 
                     <div className={styles.contactRow}>
-                        <label className={styles.fieldLabel}>Preferred hand-off<select value={preferredHandoff} onChange={(event) => setPreferredHandoff(event.target.value)}><option>No Preference</option><option>Meet nearby</option><option>Pickup from my library</option><option>Message me first</option></select></label>
+                        <label className={styles.fieldLabel}>Preferred hand-off<select value={preferredHandoff} onChange={(event) => setPreferredHandoff(event.target.value)}>{HAND_OFF_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select></label>
                     </div>
                     <button type="button" className={styles.primaryButton} onClick={savePrivacySettings}><Check size={17} /> Save privacy settings</button>
                 </section>
             </section>
             {isLocationEditorOpen && (
-                <div className={styles.editBackdrop} role="presentation">
-                    <section className={styles.locationDialog} role="dialog" aria-modal="true" aria-label="Edit profile location">
+                <Modal onClose={() => setIsLocationEditorOpen(false)} size="large" panelClassName={styles.locationDialog} ariaLabel="Edit profile location">
                         <AddEditLocation
-                            actionType="select"
-                            whereToAdd="profile"
-                            ownerId={userId}
-                            onSave={() => {
+                            onSave={(locationId) => {
+                                setDraftPublicLocationId(locationId);
                                 setIsLocationEditorOpen(false);
-                                setSharesAddressProfile(true);
-                                notifyUpdate("Profile location");
                             }}
+                            onLocationDeleted={(locationId) => setDraftPublicLocationId((currentId) =>
+                                currentId === locationId ? undefined : currentId,
+                            )}
                             onCancel={() => setIsLocationEditorOpen(false)}
                         />
-                    </section>
-                </div>
+                </Modal>
             )}
             {/* Profile details are edited separately from contact and privacy settings. */}
-            {isProfileEditorOpen && <div className={styles.editBackdrop} role="presentation">
-                <section className={styles.editDialog} role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+            {isProfileEditorOpen && <Modal onClose={() => setIsProfileEditorOpen(false)} size="medium" panelClassName={styles.editDialog} ariaLabelledBy="edit-profile-title">
                     <div className={styles.editHeading}>
                         <div><p className={styles.eyebrow}>Your profile</p><h2 id="edit-profile-title">Edit profile</h2></div>
                         <button type="button" className={styles.closeButton} onClick={() => setIsProfileEditorOpen(false)} aria-label="Close"><X size={18} /></button>
@@ -193,10 +178,8 @@ export default function MyProfile({ profileUserId: userId }: Props) {
                         <button type="button" className={styles.cancelButton} onClick={() => setIsProfileEditorOpen(false)}>Cancel</button>
                         <button type="button" className={styles.primaryButton} onClick={() => { dispatch(updateUser({ userId, changes: { bio: draftBio, image: draftImage } })); setIsProfileEditorOpen(false); notifyUpdate("Profile"); }}><Check size={16} /> Save changes</button>
                     </div>
-                </section>
-            </div>}
-            {isImageEditorOpen && <UpdateUploadImage onSave={(image) => { dispatch(updateUserImage({ userId, image })); setIsImageEditorOpen(false); notifyUpdate("Profile image"); }} onCancel={() => setIsImageEditorOpen(false)} />}
-            {message && <ToastNoteMessage message={message} onClose={() => setMessage("")} />}
+            </Modal>}
+            {isImageEditorOpen && <UpdateUploadImage imageType="profile" onSave={(image) => { dispatch(updateUserImage({ userId, image })); setIsImageEditorOpen(false); notifyUpdate("Profile image"); }} onCancel={() => setIsImageEditorOpen(false)} />}
         </main>
     );
 }

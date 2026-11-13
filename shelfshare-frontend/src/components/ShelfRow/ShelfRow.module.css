@@ -14,18 +14,9 @@
   padding: 0 3.5% 4px;
 }
 
-.kicker {
-  display: block;
-  color: oklch(0.52 0.037 63);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .11em;
-  text-transform: uppercase;
-}
-
 .title {
   margin-top: 20px;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 28px;
   letter-spacing: -.04em;
 }
@@ -43,7 +34,7 @@
   align-items: end;
   gap: clamp(12px, 2.1vw, 27px);
   padding: 14px 6% 1%;
-  background: linear-gradient(180deg, transparent 82%, oklch(0.53 0.07 55 / .06));
+  background: linear-gradient(180deg, transparent 82%, var(--color-shadow-shelf));
   overflow-x: hidden;
   overflow-y: hidden;
 }
@@ -55,8 +46,8 @@
 .emptyShelf {
   align-self: center;
   padding: 26px;
-  color: oklch(0.53 0.034 62);
-  font-family: "Playfair Display", Georgia, serif;
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
   font-style: italic;
 }
 

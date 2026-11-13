@@ -3,73 +3,64 @@
 //imports:
 import { useState } from 'react';
 
-import { useDispatch, useSelector } from 'react-redux';
+import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
 
 //types
 import type { Book } from "../../types/book";
-import type { UserIdBrand, ShelfIdBrand } from "../../types/brand.ts";
-import type { user } from "../../types/users.ts";
+import type { ShelfIdBrand } from "../../types/brand.ts";
+import { DEFAULT_BOOK_IMAGE } from "../../constants/images.ts";
+import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 //store
-import { removeBookFromShelf, UpdateBookShelfLink } from "../../Store/sliceBookShelf.ts"
-import { removeBook, updateBook } from "../../Store/sliceBook.ts";
-import { getUserInfoById } from "../../Store/sliceUsers.ts";
+import { removeFromShelf, selectShelfCountByBookId } from "../../Store/sliceBookShelf.ts"
+import { deleteBook, updateBook } from "../../Store/sliceBook.ts";
+import { selectUserById } from "../../Store/sliceUsers.ts";
+import type { RootState } from "../../Store/store.ts";
 //other components
 import StatusPill from "../StatusPill/StatusPill";
 import AddOrEditBook from "../AddOrEditBook/AddOrEditBook.tsx";
 import ConfirmationMessage from "../ConfirmationMessage/ConfirmationMessage.tsx";
+import Modal from "../Modal/Modal.tsx";
+import { notifyToast } from "../../utils/toastEvents.ts";
 //styles
 import styles from "./BookDetail.module.css";
-
-// Constants
-const DEFAULT_BOOK_IMAGE = "/default-book.svg";
-
-type BookDetailState = {
-  users: {
-    mockUsers: user[];
-  };
-};
 
 // Props type definition
 type Props = {
   shelfId: ShelfIdBrand;
   book: Book;
-  userId: UserIdBrand;
   onClose: () => void;
 };
 
-export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
+export default function BookDetail({ shelfId, book, onClose }: Props) {
+  const userId = useCurrentUserId();
   // Get the book owner's information from the Redux store
-  const bookOwner = useSelector((state: BookDetailState) =>
-    getUserInfoById(state.users, book.ownerId),
+  const bookOwner = useAppSelector((state) =>
+    selectUserById(state, book.ownerId),
+  );
+  const bookShelfCount = useAppSelector((state: RootState) =>
+    selectShelfCountByBookId(state, book.id),
   );
   const BookOwnerName = bookOwner?.username;
 
   // Redux dispatch function
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const isAllBooks = shelfId === ALL_BOOKS_SHELF_ID;
 
 
-  function onEdit(updatedBook: Book, updatedShelfId?: ShelfIdBrand) {
+  function onEdit(updatedBook: Book) {
     dispatch(updateBook(updatedBook));
-    if (updatedShelfId && updatedShelfId !== shelfId) {
-      dispatch(UpdateBookShelfLink({
-        bookId: updatedBook.id,
-        oldShelfId: shelfId,
-        newShelfId: updatedShelfId,
-      }));
-    }
+    notifyToast("Book changes saved.");
     setIsEditing(false);
   }
 
   if (isEditing) {
     // Display the AddOrEditBook component for editing the book details
     return (
-      <div className={styles.overlay}>
-        <article className={styles.editPanel}>
-          <AddOrEditBook actionType="edit" ownerId={userId} book={book} BookShelfId={shelfId} onSave={onEdit} onCancel={() => setIsEditing(false)} />
-        </article>
-      </div>
+      <Modal onClose={() => setIsEditing(false)} size="wide" closeOnBackdrop={false} panelClassName={styles.editPanel} ariaLabel="Edit book">
+          <AddOrEditBook actionType="edit" book={book} onSave={onEdit} onCancel={() => setIsEditing(false)} />
+      </Modal>
     );
   }
 
@@ -78,34 +69,40 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
   }
 
   function Delete() {
-    //figuer out if the book is in the "all-books" shelf or a specific shelf and handle deletion accordingly
-    dispatch(removeBookFromShelf({ bookId: book.id, shelfId }));
-    // If the book is in the "all-books" shelf, remove it from the store as well
-    if (shelfId === ("all-books" as ShelfIdBrand)) {
-      dispatch(removeBook(book.id));
+    if (isAllBooks || bookShelfCount <= 1) {
+      dispatch(deleteBook(book.id));
+    } else {
+      dispatch(removeFromShelf({ bookId: book.id, shelfId }));
     }
+    notifyToast(canRemoveFromThisShelf ? "Book removed from this shelf." : "Book deleted.");
     setIsDeleteConfirmationOpen(false);
     onClose();
   }
+
+  const canRemoveFromThisShelf = !isAllBooks && bookShelfCount > 1;
 
   if (isDeleteConfirmationOpen) {
     {/* Confirmation message for deleting the book */ }
     return (
       <ConfirmationMessage
-        actionType="Danger"
-        message={`Delete "${book.title}"?`}
-        confirmationMessage={(shelfId === ("all-books" as ShelfIdBrand)) ? ("This book will be removed permanently.") : ("This book will be removed from your shelf permanently.")}
-        confirmLabel="Delete book"
+        variant="danger"
+        message={canRemoveFromThisShelf ? `Remove "${book.title}" from this shelf?` : `Delete "${book.title}"?`}
+        confirmationMessage={
+          isAllBooks
+            ? "This book and all its shelf links will be removed permanently."
+            : canRemoveFromThisShelf
+              ? "The book will remain on its other shelf."
+              : "This is the book's only shelf. Its shelf link and the book will be deleted permanently."
+        }
+        confirmLabel={canRemoveFromThisShelf ? "Remove from shelf" : "Delete book"}
         onConfirm={Delete}
-        affirmationMessage="✓ Book Deleted"
         onCancel={() => setIsDeleteConfirmationOpen(false)}
       />)
   }
 
   return (
     // Modal overlay for book details
-    <div className={styles.overlay} onMouseDown={onClose}>
-      <div className={styles.panel} onMouseDown={(e) => e.stopPropagation()}>
+    <Modal onClose={onClose} panelClassName={styles.panel} ariaLabel={`Details for ${book.title}`}>
         {/* Close button to exit the book detail view */}
         <button className={styles.closeButton} onClick={onClose}>
           X
@@ -168,15 +165,13 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
                 <button
                   className={`${styles.Button} ${styles.delete}`}
                   onClick={onDelete}
-                  disabled={isDeleteConfirmationOpen}
                 >
-                  Delete Book
+                  {canRemoveFromThisShelf ? "Remove from this shelf" : "Delete Book"}
                 </button>
                 {/* Edit Button */}
                 <button
                   className={`${styles.Button} ${styles.edit}`}
                   onClick={() => setIsEditing(true)}
-                  disabled={isEditing}
                 >
                   Edit Book
                 </button>
@@ -184,7 +179,6 @@ export default function BookDetail({ shelfId, book, userId, onClose }: Props) {
             )}
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,40 +1,44 @@
 //imports
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUpDown, ChevronDown, MapPin, MoreHorizontal, Pencil, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, MoreHorizontal, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 //other components
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
-import AddEditLocation from "../../components/AddEditLocation/AddEditLocation.tsx";
+import Modal from "../../components/Modal/Modal.tsx";
+import ShelfFilterBar from "./ShelfFilterBar.tsx";
 //types
-import type { ShelfIdBrand, UserIdBrand } from "../../types/brand.ts";
+import type { ShelfIdBrand } from "../../types/brand.ts";
 import type { RootState } from "../../Store/store.ts";
-import { genreOptions } from "../../types/genres.ts";
 //store
 import { selectBooksFormShelf } from "../../Store/sliceBookShelf.ts";
-import { selectShelfById, selectShelvesByUserId, updateShelf } from "../../Store/sliceShelf.ts";
-import { getUserInfoById } from "../../Store/sliceUsers.ts";
+import { renameShelf, selectShelfById, selectShelvesByUserId } from "../../Store/sliceShelf.ts";
+import { selectUserById } from "../../Store/sliceUsers.ts";
 import { selectFullLocation } from "../../Store/sliceLocation.ts";
+import { useAppDispatch, useCurrentUserId } from "../../Store/hooks.ts";
 //hooks
-import useBookFilters from "../../hooks/useFilterHook.ts";
-import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPagesHook.ts";
-import useAddBookModal from "../../hooks/useAddBookModalHook.ts";
+import useBookFilters from "../../hooks/useBookFilters.ts";
+import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPages.ts";
+import useAddBookModal from "../../hooks/useAddBookModal.ts";
+import useClickOutside from "../../hooks/useClickOutside.ts";
 //styles
 import styles from "./FullShelfPage.module.css";
+import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 
 /** Displays one shelf or the current user's complete book collection. */
 export default function FullShelfPage() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { shelfId: shelfIdParam } = useParams();
   const shelfId = shelfIdParam as ShelfIdBrand;
   // The "all-books" route uses the same page while selecting all owned books.
-  const isAllBooks = shelfIdParam === "all-books";
-  const currentUserId = "1" as UserIdBrand;
+  const isAllBooks = shelfIdParam === ALL_BOOKS_SHELF_ID;
+  const currentUserId = useCurrentUserId();
   // Keep the menu open state independent from the selected editor dialog.
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [activeShelfDialog, setActiveShelfDialog] = useState<"edit" | "location" | null>(null);
+  const [isShelfEditOpen, setIsShelfEditOpen] = useState(false);
+  const settingsMenuRef = useClickOutside<HTMLDivElement>(isSettingsOpen, () => setIsSettingsOpen(false));
 
   // Load the requested shelf, the user's shelves, and the books to display.
   const storedShelf = useSelector((state: RootState) => selectShelfById(state, shelfId));
@@ -47,33 +51,36 @@ export default function FullShelfPage() {
   const shelf = isAllBooks
     ? { id: shelfId, name: "All books", ownerId: currentUserId }
     : storedShelf;
+  const isOwner = shelf?.ownerId === currentUserId;
   const shelfOwner = useSelector((state: RootState) =>
-    shelf ? getUserInfoById(state.users, shelf.ownerId) : null,
+    shelf ? selectUserById(state, shelf.ownerId) : null,
   );
-  // Prefer a location assigned to this shelf; otherwise show the owner's public location.
+  // A user's public profile location is shared across all of their shelves.
+  const shelfLocationId = shelfOwner?.publicLocationId;
   const shelfLocation = useSelector((state: RootState) =>
-    shelfOwner?.publicLocationId
-      ? selectFullLocation(state, shelf?.publicLocationId ?? shelfOwner.publicLocationId, shelfOwner.id)
+    shelfOwner && shelfLocationId
+      ? selectFullLocation(state, shelfLocationId, shelfOwner.id)
       : null,
   );
 
   // Search, sort, and refine the selected shelf's books before laying them out.
-  const {
-    searchTerm, setSearchTerm,
-    sortBy, setSortBy,
-    isDescending, setIsDescending,
-    statusFilter, setStatusFilter,
-    genreFilter, setGenreFilter,
-    isRefineOpen, setIsRefineOpen,
-    filteredBooks, clearFilters,
-  } = useBookFilters(shelfBooks);
+  const { filters, setFilter, filteredBooks, clearFilters } = useBookFilters(shelfBooks);
 
   // Measure available space to create responsive rows and paginate them.
-  const { shelvesRef, page, setPage, pageCount, visibleBookRows } =
-    useResponsiveShelfPages(filteredBooks);
+  const { gridRef, firstCardRef, page, setPage, pageCount, visibleBookRows, firstVisibleRowIndex } =
+    useResponsiveShelfPages(filteredBooks, JSON.stringify([
+      filters.searchTerm,
+      filters.statusFilter,
+      filters.genreFilter,
+    ]));
   // The hook manages modal state and saving; the form component collects book details.
-  const { isAddBookOpen, openAddBook, closeAddBook, saveNewBook } =
+  const { isAddBookOpen, openAddBook, closeAddBook, saveBookToShelf, saveExistingBooksToShelf } =
     useAddBookModal(currentUserId);
+  const emptyStateMessage = !shelf
+    ? "This shelf could not be found."
+    : shelfBooks.length
+      ? "No books match these filters."
+      : "This shelf is waiting for a book.";
 
   return (
     <div className={styles.libraryPage}>
@@ -82,14 +89,14 @@ export default function FullShelfPage() {
           <p className={styles.eyebrow}>The Collection</p>
           <div className={styles.titleRow}>
             <h1>{shelf?.name ?? "Shelf not found"}</h1>
-            {shelf && (
+            {shelf && isOwner && (
               <button type="button" className={styles.addBookButton} onClick={openAddBook}>
                 <Plus size={17} /> Add a book
               </button>
             )}
             {/* Stored shelves can be edited; the synthetic All books view cannot. */}
-            {shelf && !isAllBooks && (
-              <div className={styles.shelfSettings}>
+            {shelf && isOwner && !isAllBooks && (
+              <div className={styles.shelfSettings} ref={settingsMenuRef}>
                 <button
                   type="button"
                   className={styles.settingsButton}
@@ -102,11 +109,8 @@ export default function FullShelfPage() {
                 </button>
                 {isSettingsOpen && (
                   <div className={styles.settingsMenu} role="menu" aria-label="Shelf settings">
-                    <button type="button" role="menuitem" onClick={() => { setIsSettingsOpen(false); setActiveShelfDialog("edit"); }}>
+                    <button type="button" role="menuitem" onClick={() => { setIsSettingsOpen(false); setIsShelfEditOpen(true); }}>
                       <Pencil size={15} /> Edit name
-                    </button>
-                    <button type="button" role="menuitem" onClick={() => { setIsSettingsOpen(false); setActiveShelfDialog("location"); }}>
-                      <MapPin size={15} /> Add location
                     </button>
                   </div>
                 )}
@@ -127,78 +131,24 @@ export default function FullShelfPage() {
         </div>
       </header>
 
-      <div className={styles.filterBar}>
-        <div className={styles.searchField}>
-          <Search size={14} aria-hidden="true" />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search by title or author..."
-            aria-label="Search by title or author"
-          />
-        </div>
-        <div className={styles.selectField}>
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} aria-label="Sort books">
-            <option value="dateAdded">Date Added</option>
-            <option value="title">Title A-Z</option>
-            <option value="author">Author A-Z</option>
-          </select>
-          <ChevronDown size={12} aria-hidden="true" />
-        </div>
-        <button
-          type="button"
-          className={styles.iconButton}
-          onClick={() => setIsDescending((descending) => !descending)}
-          title={isDescending ? "Descending order" : "Ascending order"}
-          aria-label={isDescending ? "Descending order" : "Ascending order"}
-        >
-          <ArrowUpDown size={14} className={isDescending ? styles.descending : ""} />
-        </button>
-        <button type="button" className={styles.refineButton} onClick={() => setIsRefineOpen((open) => !open)} aria-expanded={isRefineOpen}>
-          <SlidersHorizontal size={14} /> Refine
-        </button>
-      </div>
+      <ShelfFilterBar filters={filters} setFilter={setFilter} clearFilters={clearFilters} />
 
-      {/* Optional filters are shown only while the Refine control is expanded. */}
-      {isRefineOpen && (
-        <div className={styles.refinePanel}>
-          <label>
-            Availability
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}>
-              <option value="all">All books</option>
-              <option value="free">Free</option>
-              <option value="sale">For sale</option>
-              <option value="display">Display only</option>
-            </select>
-          </label>
-          <label>
-            Genre
-            <select value={genreFilter} onChange={(event) => setGenreFilter(event.target.value)}>
-              <option value="all">All genres</option>
-              {genreOptions.map((genre) => <option key={genre} value={genre}>{genre}</option>)}
-            </select>
-          </label>
-          <button type="button" className={styles.clearFiltersButton} onClick={clearFilters}>
-            Clear filters
-          </button>
-        </div>
-      )}
-
-      <div className={styles.shelves} ref={shelvesRef}>
+      <div className={styles.shelves}>
         {/* Distinguish an empty shelf, no filter matches, and an invalid shelf route. */}
         {shelf && visibleBookRows.length ? (
           visibleBookRows.map((rowBooks, rowIndex) => (
             <ShelfRow
-              key={`${shelf.id}-row-${(page - 1) * 4 + rowIndex}`}
+              key={`${shelf.id}-row-${firstVisibleRowIndex + rowIndex}`}
               books={rowBooks}
               bookshelf={shelf}
               FullVisible={true}
+              gridRef={rowIndex === 0 ? gridRef : undefined}
+              firstCardRef={rowIndex === 0 ? firstCardRef : undefined}
             />
           ))
         ) : (
           <div className={styles.emptyState}>
-            {shelf ? (shelfBooks.length ? "No books match these filters." : "This shelf is waiting for a book.") : "This shelf could not be found."}
+            {emptyStateMessage}
           </div>
         )}
       </div>
@@ -217,48 +167,29 @@ export default function FullShelfPage() {
       )}
 
       {/* New books on the all-books route are assigned to the user's first shelf. */}
-      {isAddBookOpen && (
-        <div className={styles.bookModalBackdrop} role="presentation">
-          <section className={styles.bookModal} role="dialog" aria-modal="true">
+      {isAddBookOpen && isOwner && (
+        <Modal onClose={closeAddBook} size="wide" closeOnBackdrop={false} panelClassName={styles.bookModal} ariaLabel="Add a book">
             <AddOrEditBook
-              ownerId={currentUserId}
               actionType="add"
               BookShelfId={isAllBooks ? currentUserShelves[0]?.id : shelfId}
-              onSave={saveNewBook}
+              onCreateBook={saveBookToShelf}
+              onSaveExistingBooks={saveExistingBooksToShelf}
               onCancel={closeAddBook}
             />
-          </section>
-        </div>
+        </Modal>
       )}
-      {activeShelfDialog === "edit" && shelf && !isAllBooks && (
-        <div className={styles.bookModalBackdrop} role="presentation">
-          <section className={styles.bookModal} role="dialog" aria-modal="true" aria-label="Edit shelf name">
+      {isShelfEditOpen && shelf && isOwner && !isAllBooks && (
+        <Modal onClose={() => setIsShelfEditOpen(false)} size="wide" panelClassName={styles.bookModal} ariaLabel="Edit shelf name">
             <AddOrEditShelf
               shelf={shelf}
               onSave={(name) => {
                 // Persist the renamed shelf before closing its editor.
-                dispatch(updateShelf({ id: shelf.id, name }));
-                setActiveShelfDialog(null);
+                dispatch(renameShelf({ id: shelf.id, name }));
+                setIsShelfEditOpen(false);
               }}
-              onCancel={() => setActiveShelfDialog(null)}
+              onCancel={() => setIsShelfEditOpen(false)}
             />
-          </section>
-        </div>
-      )}
-      {activeShelfDialog === "location" && shelf && !isAllBooks && (
-        <div className={styles.bookModalBackdrop} role="presentation">
-          <section className={styles.bookModal} role="dialog" aria-modal="true" aria-label="Add location to shelf">
-            {/* AddEditLocation assigns the selected location; close the dialog after it saves. */}
-            <AddEditLocation
-              actionType="select"
-              whereToAdd="shelf"
-              ShelfId={shelf.id}
-              ownerId={currentUserId}
-              onSave={() => setActiveShelfDialog(null)}
-              onCancel={() => setActiveShelfDialog(null)}
-            />
-          </section>
-        </div>
+        </Modal>
       )}
     </div>
   );

@@ -1,0 +1,49 @@
+.row {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	margin-top: 20px;
+	padding: 14px;
+	border-radius: var(--radius-control);
+	color: var(--color-text-secondary);
+}
+
+.private { background: oklch(0.94 0.025 75); }
+.shared { background: oklch(0.9 0.04 80); }
+
+.content { flex: 1; min-width: 0; }
+.content strong { font-size: 12px; }
+.content p { margin-top: 3px; color: var(--color-text-muted); font-size: 11px; }
+.status { flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+
+.valueLabel {
+	display: grid;
+	gap: 7px;
+	margin-top: 10px;
+	color: var(--color-text-subtle);
+	font-size: 10px;
+	font-weight: 200;
+	text-transform: uppercase;
+}
+
+.inputRow { display: flex; align-items: center; gap: 8px; }
+.valueLabel input {
+	flex: 1;
+	min-width: 0;
+	width: 100%;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid var(--color-border-input);
+	border-radius: 6px;
+	background: var(--color-surface-bright);
+	color: inherit;
+	font: inherit;
+	font-size: 12px;
+	text-transform: none;
+}
+
+.valueLabel input:read-only { cursor: default; }
+
+@media (max-width: 480px) {
+	.row { padding: 12px; }
+}

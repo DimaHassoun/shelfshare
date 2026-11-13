@@ -1,5 +1,6 @@
 /* *Created By Dima H App BookShelf */
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { RootState } from "./store.ts";
 
 const initialState = {
   isCollapsed: true,
@@ -9,16 +10,13 @@ const sidebarSlice = createSlice({
   name: "sidebar",
   initialState,
   reducers: {
-    toggleSidebar: (state) => {
-      state.isCollapsed = !state.isCollapsed;
-    },
-    setSidebarCollapsed: (state, action: { payload: boolean }) => {
+    setSidebarCollapsed: (state, action: PayloadAction<boolean>) => {
       state.isCollapsed = action.payload;
     },
   },
 });
 
-export const { toggleSidebar, setSidebarCollapsed } = sidebarSlice.actions;
+export const { setSidebarCollapsed } = sidebarSlice.actions;
 export default sidebarSlice.reducer;
 
-export const selectIsSidbarCollapsed=(state: any)=>state.sidebar.isCollapsed;
+export const selectIsSidbarCollapsed = (state: RootState) => state.sidebar.isCollapsed;

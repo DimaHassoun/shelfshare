@@ -16,6 +16,8 @@
     width: calc(100% - 260px);
     box-sizing: border-box;
     padding: 20px;
+    background: var(--color-page-background);
+    color: var(--color-text-primary);
     transition: margin-left 0.3s ease, width 0.3s ease;
 }
 
@@ -24,6 +26,7 @@
     width: 100%;
 }
 
+/* Keep this breakpoint aligned with MOBILE_BREAKPOINT in src/constants/breakpoints.ts. */
 @media (max-width: 680px) {
     .gridContainer {
         min-height: calc(100vh - 56px);

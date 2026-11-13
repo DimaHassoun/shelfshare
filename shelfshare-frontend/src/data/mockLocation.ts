@@ -1,6 +1,6 @@
 import type { LocationIdBrand, UserIdBrand } from "../types/brand"
-import type { location } from "../types/location.ts"
-export const mockLocation: location[] = [
+import type { Location } from "../types/location.ts"
+export const mockLocation: Location[] = [
     {
        ownerId: '1' as UserIdBrand,
         locationId: "johndoeShelf" as LocationIdBrand,

@@ -9,14 +9,12 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: linear-gradient(
-        180deg,
-        oklch(0.165 0.040 44) 0%,
-        oklch(0.140 0.034 42) 60%,
-        oklch(0.125 0.030 40) 100%
-    );
+    background: linear-gradient(180deg,
+            var(--color-sidebar-base) 0%,
+            var(--color-sidebar-mid) 60%,
+            var(--color-sidebar-deep) 100%);
     border: 0;
-    border-right: 1px solid oklch(0.24 0.038 43);
+    border-right: 1px solid var(--color-sidebar-border);
     z-index: 5;
 }
 
@@ -29,7 +27,7 @@
     align-items: center;
     gap: 12px;
     padding: 20px 20px 16px;
-    border-bottom: 1px solid oklch(0.22 0.038 43);
+    border-bottom: 1px solid var(--color-text-contrast);
 }
 
 .logoBox {
@@ -51,7 +49,7 @@
     font-family: 'Playfair Display', serif;
     font-weight: 700;
     font-size: 18px;
-    color: oklch(0.20 0.03 50);
+    color: var(--color-text-primary);
 }
 
 .brandTitle {
@@ -60,7 +58,7 @@
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
-    color: oklch(0.90 0.018 74);
+    color: var(--color-on-primary);
     margin: 0;
 }
 
@@ -68,35 +66,259 @@
     font-family: 'Lora', serif;
     font-size: 10px;
     font-style: italic;
-    color: oklch(0.52 0.035 56);
+    color: var(--color-text-muted);
     margin: 2px 0 0;
 }
 
 .libraryMenu {
     margin-top: 18px;
     padding: 0 14px 14px;
-    color: oklch(0.9 0.018 74);
+    color: var(--color-on-primary);
 }
 
-.userSummary { display: flex; align-items: center; gap: 10px; margin: 15px 14px 0; padding: 10px; border: 1px solid oklch(0.24 0.038 43); border-radius: 7px; color: oklch(0.9 0.018 74); text-decoration: none; }
-.userSummary:hover { background: oklch(0.55 0.13 55 / .12); }
-.userSummary img { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
-.userSummary span { display: grid; gap: 3px; min-width: 0; }
-.userSummary strong { overflow: hidden; color: oklch(0.9 0.018 74); font-family: "Playfair Display", Georgia, serif; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.userSummary small { overflow: hidden; color: oklch(0.52 0.035 56); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.userSummary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 14px 0;
+    padding: 10px;
+    border: 1px solid var(--color-sidebar-border);
+    border-radius: var(--radius-control);
+    color: var(--color-on-primary);
+    text-decoration: none;
+}
 
-.updateDetails { display: flex; align-items: center; gap: 9px; margin: auto 14px 14px; padding: 10px 9px; border-top: 1px solid oklch(0.22 0.038 43); color: oklch(0.72 0.025 68); text-decoration: none; font-family: Georgia, serif; font-size: 11px; }
-.updateDetails:hover { color: oklch(0.92 0.018 78); }
-.sidebarLogout { display: flex; align-items: center; gap: 9px; margin: 0 14px 16px; padding: 10px 9px; border: 0; border-top: 1px solid oklch(0.22 0.038 43); background: transparent; color: oklch(0.62 0.08 35); cursor: pointer; font-family: Georgia, serif; font-size: 11px; text-align: left; }.sidebarLogout:hover { color: oklch(0.78 0.1 38); }
+.userSummary:hover {
+    background: var(--color-primary-softer);
+}
 
-.libraryStats { display: grid; grid-template-columns: 1fr 1fr; padding: 13px 5px; border-bottom: 1px solid oklch(0.22 0.038 43); }
-.libraryStats div { display: grid; justify-items: center; gap: 4px; }.libraryStats strong { color: oklch(0.75 0.12 60); font-family: "Playfair Display", Georgia, serif; font-size: 18px; line-height: 1; }.libraryStats span { color: oklch(0.42 0.03 54); font-family: Georgia, serif; font-size: 9px; text-transform: uppercase; letter-spacing: .12em; }
-.shelvesToggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 5px 2px; border: 0; background: transparent; color: oklch(0.78 0.04 72); cursor: pointer; font-family: Georgia, serif; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }.shelvesToggle svg { transition: transform .18s ease; }.shelvesToggle .rotated { transform: rotate(90deg); }
-.shelfLinks { display: grid; gap: 3px; margin-top: 5px; }.shelfItem { display: flex; align-items: center; min-width: 0; }.shelfLink, .createShelf { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 9px; border: 0; border-radius: 5px; background: transparent; color: oklch(0.72 0.025 68); text-align: left; text-decoration: none; cursor: pointer; font-family: Georgia, serif; font-size: 11px; }.shelfLink:hover, .shelfActive { background: oklch(0.55 0.13 55 / .18); color: oklch(0.92 0.018 78); }.shelfLink span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.shelfLink strong { min-width: 20px; padding: 2px 5px; border-radius: 99px; background: oklch(0.55 0.13 55 / .28); color: oklch(0.78 0.12 60); font-size: 9px; text-align: center; }.shelfActionsButton { display: none; }.createShelf { margin-top: 6px; padding-top: 11px; border-top: 1px dashed oklch(0.24 0.04 44); color: oklch(0.78 0.04 72); font-style: italic; }
-.shelfMenu { position: fixed; z-index: 30; display: grid; min-width: 120px; padding: 5px; border: 1px solid oklch(0.3 0.04 43); border-radius: 6px; background: oklch(0.18 0.04 43); box-shadow: 0 8px 24px oklch(0 0 0 / .25); }
-.shelfMenu button { padding: 8px 10px; border: 0; background: transparent; color: oklch(0.9 0.018 74); cursor: pointer; font-family: Georgia, serif; font-size: 11px; text-align: left; }.shelfMenu button:hover { background: oklch(0.55 0.13 55 / .25); }.shelfMenu button:last-child { color: oklch(0.75 0.1 38); }
-.shelfModalBackdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: oklch(0.2 0.025 55 / .42); backdrop-filter: blur(4px); }.shelfModal { width: min(100%, 430px); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .2); }
+.userSummary img {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+}
 
+.userSummary span {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.userSummary strong {
+    overflow: hidden;
+    color: var(--color-on-primary);
+    font-family: var(--font-display);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.userSummary small {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+.updateDetails {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: auto 14px 14px;
+    padding: 10px 9px;
+    border-top: 1px solid var(--color-text-contrast);
+    color: var(--color-sidebar-text);
+    text-decoration: none;
+    font-family: Georgia, serif;
+    font-size: 11px;
+}
+
+
+.updateDetails:hover {
+    color: var(--color-surface-muted);
+}
+
+.sidebarLogout {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 14px 16px;
+    padding: 10px 9px;
+    border: 0;
+    border-top: 1px solid var(--color-text-contrast);
+    background: transparent;
+    color: var(--color-sidebar-danger);
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    text-align: left;
+}
+
+.sidebarLogout:hover {
+    color: var(--color-sidebar-danger-hover);
+}
+
+
+.libraryStats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 13px 5px;
+    border-bottom: 1px solid var(--color-text-contrast);
+}
+
+.libraryStats div {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+}
+
+.libraryStats strong {
+    color: var(--color-text-accent);
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.libraryStats span {
+    color: var(--color-text-muted);
+    font-family: Georgia, serif;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+
+.shelvesToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 12px;
+    padding: 5px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--color-border-soft);
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.shelvesToggle svg {
+    transition: transform .18s ease;
+}
+
+.shelvesToggle .rotated {
+    transform: rotate(90deg);
+}
+
+.shelfLinks {
+    display: grid;
+    gap: 3px;
+    margin-top: 5px;
+}
+
+.shelfItem {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.shelfLink,
+.createShelf {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 8px 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-sidebar-text);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 11px;
+}
+
+.shelfLink:hover,
+.shelfActive {
+    background: oklch(0.55 0.13 55 / 0.18);
+    color: var(--color-surface-muted);
+}
+
+.shelfLink span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shelfLink strong {
+    min-width: 20px;
+    padding: 2px 5px;
+    border-radius: 99px;
+    background: var(--color-primary-strong-soft);
+    color: var(--color-text-accent);
+    font-size: 9px;
+    text-align: center;
+}
+
+.shelfActionsButton {
+    display: none;
+}
+
+.createShelf {
+    margin-top: 6px;
+    padding-top: 11px;
+    border-top: 1px dashed var(--color-sidebar-border);
+    color: var(--color-border-soft);
+    font-style: italic;
+}
+
+.shelfMenu {
+    position: fixed;
+    z-index: 30;
+    display: grid;
+    min-width: 120px;
+    padding: 5px;
+    border: 1px solid var(--color-sidebar-border);
+    border-radius: 6px;
+    background: var(--color-sidebar-deep);
+    box-shadow: 0 8px 24px var(--color-shadow);
+}
+
+.shelfMenu button {
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--color-on-primary);
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    text-align: left;
+}
+
+.shelfMenu button:hover {
+    background: var(--color-sidebar-active);
+}
+
+.shelfMenu button:last-child {
+    color: var(--color-danger-soft);
+}
+
+
+.shelfModal {
+    padding: 0;
+}
+
+/* Keep this breakpoint aligned with MOBILE_BREAKPOINT in src/constants/breakpoints.ts. */
 @media (max-width: 680px) {
     .sidebar {
         top: 56px;
@@ -123,12 +345,12 @@
         border: 0;
         border-radius: 5px;
         background: transparent;
-        color: oklch(0.78 0.04 72);
+        color: var(--color-border-soft);
         cursor: pointer;
     }
 
     .shelfActionsButton:hover {
         background: oklch(0.55 0.13 55 / .18);
-        color: oklch(0.92 0.018 78);
+        color: var(--color-surface-muted);
     }
 }
