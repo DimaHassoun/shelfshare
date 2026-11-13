@@ -17,69 +17,24 @@
   transform: rotate(var(--tilt, 0deg)) scale(1.05);
 }
 
-/* /* Modal overlay */
-.modalOverlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  inset: 0;
-  padding: 24px;
-  overflow-y: auto;
-  display: flex;
-  place-items: center;
-  justify-content: center;
-  z-index: 1000;
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-.modalContent {
-  z-index: 1001;
-  animation: slideUp 0.3s ease-in-out;
-  padding: 20px;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
 .imageWrap {
   display: block;
   aspect-ratio: 3 / 4;
   overflow: hidden;
   position: relative;
-  border: 5px solid oklch(0.99 0.014 80);
+  border: 5px solid var(--color-surface-bright);
   border-radius: 3px 3px 1px 1px;
-  background: oklch(0.87 0.033 73);
+  background: var(--color-surface-muted);
   box-shadow:
-    8px 14px 17px oklch(0.28 0.035 54 / .2),
-    2px 4px 5px oklch(0.28 0.035 54 / .16);
+    8px 14px 17px var(--color-shadow-card),
+    2px 4px 5px var(--color-shadow-card-soft);
 }
 
 .imageWrap::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 60%, oklch(0.25 0.02 50 / .23));
+  background: linear-gradient(180deg, transparent 60%, var(--color-shadow-modal));
   pointer-events: none;
 }
 
@@ -97,7 +52,7 @@
 
 .title {
   overflow: hidden;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 16px;
   line-height: 1.05;
   text-overflow: ellipsis;
@@ -105,7 +60,7 @@
 }
 
 .author {
-  color: oklch(0.5 0.032 61);
+  color: var(--color-text-subtle);
   font-size: 11px;
 }
 
@@ -121,7 +76,7 @@
   border: 0;
   border-radius: 50%;
   background: rgb(255 255 255 / 82%);
-  color: oklch(0.32 0.03 54);
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 

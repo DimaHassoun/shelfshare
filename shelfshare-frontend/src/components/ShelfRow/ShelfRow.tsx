@@ -2,19 +2,21 @@
 
 //imports
 // React hooks
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type RefCallback } from "react";
 import { useSelector } from "react-redux";
 //types
 import type { Shelf } from "../../types/shelf.ts";
 import type { Book } from "../../types/book";
-import type { UserIdBrand } from "../../types/brand.ts";
+import type { RootState } from "../../Store/store.ts";
 //styles
 import styles from "./ShelfRow.module.css";
 //other components
 import BookCard from "../BookCard/BookCard.tsx";
 import SeeAllButton from "../SeeAllButton/SeeAllButten.tsx";
 //redux store
-import { getUserInfoById } from "../../Store/sliceUsers.ts";
+import { selectUserById } from "../../Store/sliceUsers.ts";
+import { useCurrentUserId } from "../../Store/hooks.ts";
+import { measureShelfFit } from "../../utils/measureShelfFit.ts";
 
 /**
  * ShelfRow Component
@@ -31,15 +33,27 @@ import { getUserInfoById } from "../../Store/sliceUsers.ts";
 type Props = {
   books: Book[];
   bookshelf: Shelf;
-  UserId?: UserIdBrand;
   /** Determines whether to display all books or use preview mode. */
   FullVisible?: boolean;
+  gridRef?: RefCallback<HTMLDivElement>;
+  firstCardRef?: RefCallback<HTMLDivElement>;
 };
 
-export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Props) {
+export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: externalGridRef, firstCardRef }: Props) {
+  const currentUserId = useCurrentUserId();
   // Reference to the grid container.
   // Used to measure its available width and observe size changes.
   const gridRef = useRef<HTMLDivElement>(null);
+  const firstSlotRef = useRef<HTMLDivElement>(null);
+  const seeAllRef = useRef<HTMLButtonElement>(null);
+  const setGridRef = useCallback((element: HTMLDivElement | null) => {
+    gridRef.current = element;
+    externalGridRef?.(element);
+  }, [externalGridRef]);
+  const setFirstSlotRef = useCallback((element: HTMLDivElement | null) => {
+    firstSlotRef.current = element;
+    firstCardRef?.(element);
+  }, [firstCardRef]);
 
   // Tracks the maximum number of books that can fit inside the grid.
   const [visibleBookCount, setVisibleBookCount] = useState(books.length);
@@ -48,8 +62,8 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
   const hasMoreBooks = visibleBookCount < books.length;
   /* Retrieves the shelf owner's username from the Redux store.
   to display the owner's name in preview mode.*/
-  const username = useSelector((state: any) =>
-    getUserInfoById(state.users, bookshelf.ownerId as UserIdBrand)?.username,
+  const username = useSelector((state: RootState) =>
+    selectUserById(state, bookshelf.ownerId)?.username,
   );
 
   /**
@@ -69,36 +83,28 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
    * Skips the calculation in full mode because all books are displayed.
    * Disconnects the observer when the effect is cleaned up.
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (FullVisible) return;
 
     const grid = gridRef.current;
-    if (!grid) return;
+    const firstCard = firstSlotRef.current;
+    if (!grid || !firstCard) return;
 
     const updateVisibleBookCount = () => {
-      const styles = getComputedStyle(grid);
-      // Retrieve the column gap
-      const gap = parseFloat(styles.columnGap) || 0;
-      const firstBookSlot = grid.querySelector<HTMLElement>("[data-book-slot]");
-      const cardWidth = firstBookSlot?.getBoundingClientRect().width || 170;
-      const actionWidth = Math.min(120, Math.max(76, grid.clientWidth * 0.3));
-      const availableWidth = grid.clientWidth - grid.clientLeft;
-      // Math.max ensures that at least one book can be displayed.
-      const bookCount = Math.max(
-        1,
-        Math.floor((availableWidth + gap - actionWidth - gap) / (cardWidth + gap)),
-      );
-      setVisibleBookCount(Math.min(books.length, bookCount));
+      const fitCount = measureShelfFit(grid, firstCard, seeAllRef.current, books.length);
+      setVisibleBookCount((currentCount) => currentCount === fitCount ? currentCount : fitCount);
     };
 
     // Performs the initial calculation and observes subsequent size changes.
     updateVisibleBookCount();
     const observer = new ResizeObserver(updateVisibleBookCount);
     observer.observe(grid);
+    observer.observe(firstCard);
+    if (seeAllRef.current) observer.observe(seeAllRef.current);
 
     // Disconnects the observer when the effect is cleaned up.
     return () => observer.disconnect();
-  }, [books.length, FullVisible]);
+  }, [books.length, FullVisible, hasMoreBooks]);
 
   // Full mode displays every book; preview mode displays only the books that fit.
   const visibleBooks = FullVisible ? books : books.slice(0, visibleBookCount);
@@ -106,17 +112,26 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
   return (
     <section className={styles.section}>
       {/*Display Username */}
-      <div className={styles.heading}>
-        <div>
-          <h2 className={styles.title}>{bookshelf.name}</h2>
-          {!FullVisible && (<h2 className={styles.titleuser}>{UserId === bookshelf.ownerId ? "Me" : username}</h2>)}
+      {!FullVisible && (
+        <div className={styles.heading}>
+          <div>
+            <h2 className={styles.title}>{bookshelf.name}</h2>
+            <h2 className={styles.titleuser}>{currentUserId === bookshelf.ownerId ? "Me" : username}</h2>
+          </div>
         </div>
-      </div>
+      )}
       {/* Displays the books that fit inside the grid */}
-      <div className={styles.grid} ref={gridRef} data-shelf-grid>
+      <div
+        className={styles.grid}
+        ref={setGridRef}
+      >
         {books.length ? (
-          visibleBooks.map((book) => (
-            <div className={styles.slot} key={book.id} data-book-slot>
+          visibleBooks.map((book, index) => (
+            <div
+              className={styles.slot}
+              key={book.id}
+              ref={index === 0 ? setFirstSlotRef : undefined}
+            >
               <BookCard book={book} shelfId={bookshelf.id} />
             </div>
           ))
@@ -124,7 +139,7 @@ export default function ShelfRow({ books, bookshelf, UserId, FullVisible }: Prop
           <div className={styles.emptyShelf}>This shelf is waiting for a book.</div>
         )}
         {hasMoreBooks && !FullVisible && (
-          <SeeAllButton shelfId={bookshelf.id} />
+          <SeeAllButton shelfId={bookshelf.id} buttonRef={seeAllRef} />
         )}
       </div>
       

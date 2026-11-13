@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, ShieldCheck, Sparkles } from "lucide-react";
-import { getPasswordError } from "../../types/users";
+import { getPasswordError, getUsernameError } from "../../types/users";
 import styles from "./LoginSignup.module.css";
-import {  useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { HAND_OFF_OPTIONS } from "../../constants/handOffOptions.ts";
+import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
+import { notifyToast } from "../../utils/toastEvents.ts";
 
 type AuthMode = "login" | "signup";
 
@@ -13,6 +16,9 @@ function LoginSignUp() {
 	const [mode, setMode] = useState<AuthMode>("signup");
 	const [showPassword, setShowPassword] = useState(false);
 	const [passwordError, setPasswordError] = useState<string | null>(null);
+	const [usernameError, setUsernameError] = useState<string | null>(null);
+	const [profileImage, setProfileImage] = useState("");
+	const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
 
 	const isSignup = mode === "signup";
 
@@ -23,18 +29,24 @@ function LoginSignUp() {
 		const formData = new FormData(event.currentTarget);
 		const password = String(formData.get("password") ?? "");
 		const error = isSignup ? getPasswordError(password) : null;
+		const username = String(formData.get("username")?? "");
+		const usernameError = isSignup ?getUsernameError(username): null;
 
 		setPasswordError(error);
-		if (!error) {
+		setUsernameError(usernameError)
+		if (!error && !usernameError) {
 			event.currentTarget.reset();
 			navigate("/");
 		}
+		if(error) notifyToast(String(passwordError), "error");
+		if(usernameError) notifyToast(String(usernameError), "error");
 	};
 
 	/** Switch between login and signup fields and clear any prior validation error. */
 	const changeMode = (nextMode: AuthMode) => {
 		setMode(nextMode);
 		setPasswordError(null);
+		setUsernameError(null);
 	};
 
 	return (
@@ -83,6 +95,7 @@ function LoginSignUp() {
 							<label className={styles.fieldLabel}>
 								Username
 								<input name="username" required placeholder="Choose a library name" />
+								{usernameError && <span className={styles.errorMessage}>{usernameError}</span>}
 							</label>
 						</>
 					)}
@@ -104,15 +117,19 @@ function LoginSignUp() {
 						<>
 							<label className={styles.fieldLabel}>
 								<span className={styles.fieldTitle}>Profile image <span className={styles.optional}>(optional)</span></span>
-								<input name="image" placeholder="Profile image URL" type="url" />
+								<div className={styles.imageUpload}>
+									{profileImage && <img className={styles.imagePreview} src={profileImage} alt="Selected profile" />}
+									<button className={styles.imageButton} type="button" onClick={() => setIsImageEditorOpen(true)}>
+										{profileImage ? "Change photo" : "Choose photo"}
+									</button>
+									<input name="image" type="hidden" value={profileImage} />
+								</div>
 							</label>
 							<label className={styles.fieldLabel}>
 								<span className={styles.fieldTitle}>Preferred hand-off <span className={styles.optional}>(optional)</span></span>
 								<select name="preferredHandOff" defaultValue="">
 									<option value="">Choose an option</option>
-									<option>Meet nearby</option>
-									<option>Pickup from my library</option>
-									<option>Message me first</option>
+									{HAND_OFF_OPTIONS.map((option) => <option key={option}>{option}</option>)}
 								</select>
 							</label>
 							<label className={styles.fieldLabel}>
@@ -155,6 +172,13 @@ function LoginSignUp() {
 				</button>
 				<p className={styles.authNote}><ShieldCheck size={14} /> For the prototype, this securely simulates authentication.</p>
 			</form>
+			{isImageEditorOpen && (
+				<UpdateUploadImage
+					imageType="profile"
+					onSave={(image) => { setProfileImage(image); setIsImageEditorOpen(false); }}
+					onCancel={() => setIsImageEditorOpen(false)}
+				/>
+			)}
 		</main>
 	);
 }

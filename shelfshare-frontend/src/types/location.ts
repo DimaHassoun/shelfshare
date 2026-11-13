@@ -1,6 +1,6 @@
 import type { LocationIdBrand, UserIdBrand } from "./brand";
 
-export type location = {
+export type Location = {
     ownerId: UserIdBrand;
     locationId: LocationIdBrand;
     city: string;
@@ -8,3 +8,5 @@ export type location = {
     houseNum?: string;
     apartmentNum?: string;
 };
+
+export type NewLocation = Omit<Location, "ownerId" | "locationId">;

@@ -5,7 +5,9 @@
 	color: oklch(0.2 0.025 55);
 }
 
-.backButton, .quietButton, .primaryButton {
+.backButton,
+.quietButton,
+.primaryButton {
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
@@ -29,7 +31,8 @@
 	margin-top: 24px;
 }
 
-.profileCard, .privacyCard {
+.profileCard,
+.privacyCard {
 	padding: 26px;
 	border: 1px solid oklch(0.84 0.04 75 / .8);
 	border-radius: 12px 4px 12px 4px;
@@ -58,45 +61,282 @@
 }
 
 
-.profileCard h1 { margin-top: 7px; font-family: "Playfair Display", Georgia, serif; font-size: 34px; }
-.handle { display: block; margin-top: 5px; color: oklch(0.5 0.04 56); font-size: 12px; }
-.profileCard > p:not(.eyebrow) { margin-top: 17px; color: oklch(0.42 0.033 62); line-height: 1.6; }
-.quietButton { margin-top: 20px; padding: 8px 0; background: transparent; color: oklch(0.4 0.055 58); font-size: 12px; }
+.profileCard h1 {
+	margin-top: 7px;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 34px;
+}
 
-.editBackdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: oklch(0.2 0.025 55 / .42); }
-.editDialog { width: min(100%, 480px); padding: 26px; border: 1px solid oklch(0.84 0.04 75); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .2); }
-.editHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }.editHeading .eyebrow { margin-top: 0; }.editHeading h2 { margin-top: 7px; font-family: "Playfair Display", Georgia, serif; font-size: 27px; }
-.closeButton { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: oklch(0.4 0.04 56); cursor: pointer; }
-.editImagePreview { display: block; width: 76px; height: 76px; margin: 24px auto 0; border: 3px solid oklch(0.84 0.04 75); border-radius: 50%; object-fit: cover; }
-.editDialog .fieldLabel { margin-top: 24px; }.fieldLabel textarea { width: 100%; padding: 12px; border: 1px solid oklch(0.83 0.034 74); border-radius: 6px; background: oklch(0.995 0.008 80); color: inherit; font: inherit; resize: vertical; }.fieldLabel textarea:focus { outline: 2px solid oklch(0.68 0.092 83 / .3); border-color: oklch(0.61 0.053 66); }
-.editActions, .dialogActions { display: flex; align-items: center; justify-content: space-between; gap: 14px; }.editActions { margin-top: 20px; }.deleteButton, .cancelButton { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; border: 0; background: transparent; color: oklch(0.49 0.12 28); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }.dialogActions { justify-content: flex-end; margin-top: 27px; }.dialogActions .primaryButton { margin-top: 0; }
+.handle {
+	display: block;
+	margin-top: 5px;
+	color: oklch(0.5 0.04 56);
+	font-size: 12px;
+}
 
-.privacyTitle { display: flex; justify-content: space-between; gap: 20px; }
-.privacyTitle .eyebrow { margin-top: 0; }
-.privacyTitle h2 { margin-top: 8px; font-family: "Playfair Display", Georgia, serif; font-size: 27px; }
-.privacyTitle > div > p:last-child { margin-top: 8px; color: oklch(0.48 0.04 56); font-size: 13px; }
-.privacyShield { flex: 0 0 auto; color: oklch(0.62 0.13 58); }
+.profileCard>p:not(.eyebrow) {
+	margin-top: 17px;
+	color: oklch(0.42 0.033 62);
+	line-height: 1.6;
+}
 
-.privacyRow { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; border-bottom: 1px solid oklch(0.88 0.029 76); }
-.privacyRow strong { font-size: 13px; }
-.privacyRow p { margin-top: 5px; color: oklch(0.5 0.034 62); font-size: 12px; line-height: 1.45; }
-.switch { width: 38px; height: 22px; flex: 0 0 auto; padding: 3px; border: 0; border-radius: 99px; background: oklch(0.78 0.025 73); cursor: pointer; }
-.switch span { display: block; width: 16px; height: 16px; border-radius: 50%; background: white; transition: transform .18s ease; }
-.switch.on { background: oklch(0.5 0.09 58); }
-.switch.on span { transform: translateX(16px); }
+.quietButton {
+	margin-top: 20px;
+	padding: 8px 0;
+	background: transparent;
+	color: oklch(0.4 0.055 58);
+	font-size: 12px;
+}
 
-.addressPreview { display: flex; align-items: center; gap: 11px; margin-top: 20px; padding: 14px; border-radius: 7px; color: oklch(0.42 0.04 54); }
-.addressPreview.private { background: oklch(0.94 0.025 75); }
-.addressPreview.public { background: oklch(0.9 0.04 80); }
-.addressPreview div { flex: 1; }.addressPreview strong { font-size: 12px; }.addressPreview p { margin-top: 3px; color: oklch(0.5 0.034 62); font-size: 11px; }.addressPreview > span { font-size: 10px; font-weight: 700; text-transform: uppercase; }
-.addressEditRow { display: flex; align-items: end; gap: 8px; margin-top: 10px; }
-.addressEditRow .fieldLabel { flex: 1; min-width: 0; margin-top: 0; }
-.addressEditButton { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 10px; border: 1px solid oklch(0.78 0.03 70); border-radius: 6px; background: transparent; color: oklch(0.4 0.055 58); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
-.locationDialog { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; border: 1px solid oklch(0.84 0.04 75); border-radius: 12px 4px 12px 4px; background: oklch(0.985 0.009 80); box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .2); }
-.contactRow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
-.fieldLabel { display: grid; gap: 7px; color: oklch(0.47 0.035 61); font-size: 10px; font-weight: 200; text-transform: uppercase; }
-.fieldLabel input, .fieldLabel select { width: 90%; height: 40px; padding: 0 10px; border: 1px solid oklch(0.83 0.034 74); border-radius: 6px; background: oklch(0.995 0.008 80); color: inherit; font: inherit; font-size: 12px; text-transform: none; }
-.primaryButton { margin-top: 22px; padding: 11px 15px; border-radius: 7px; background: oklch(0.38 0.065 53); color: oklch(0.982 0.012 82); font-size: 12px; }
+.editDialog {
+	padding: 26px;
+}
 
-@media (max-width: 750px) { .profileLayout { grid-template-columns: 1fr; } }
-@media (max-width: 480px) { .profilePage { padding: 24px 4% 42px; } .profileCard, .privacyCard { padding: 20px; } .contactRow { grid-template-columns: 1fr; } }
+.editHeading {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 20px;
+}
+
+.editHeading .eyebrow {
+	margin-top: 0;
+}
+
+.editHeading h2 {
+	margin-top: 7px;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 27px;
+}
+
+.closeButton {
+	display: grid;
+	place-items: center;
+	padding: 4px;
+	border: 0;
+	background: transparent;
+	color: oklch(0.4 0.04 56);
+	cursor: pointer;
+}
+
+.editImagePreview {
+	display: block;
+	width: 170px;
+	height: 170px;
+	margin: 24px auto 0;
+	border: 3px solid oklch(0.84 0.04 75);
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.editDialog .fieldLabel {
+	margin-top: 24px;
+}
+
+.fieldLabel textarea {
+	width: 100%;
+	padding: 12px;
+	border: 1px solid oklch(0.83 0.034 74);
+	border-radius: 6px;
+	background: oklch(0.995 0.008 80);
+	color: inherit;
+	font: 16px;
+	resize: vertical;
+}
+
+.fieldLabel textarea:focus {
+	outline: 2px solid oklch(0.68 0.092 83 / .3);
+	border-color: oklch(0.61 0.053 66);
+}
+
+.editActions,
+.dialogActions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+}
+
+.editActions {
+	margin-top: 20px;
+}
+
+.deleteButton,
+.cancelButton {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 0;
+	border: 0;
+	background: transparent;
+	color: oklch(0.49 0.12 28);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.dialogActions {
+	justify-content: flex-end;
+	margin-top: 27px;
+}
+
+.dialogActions .primaryButton {
+	margin-top: 0;
+}
+
+.privacyTitle {
+	display: flex;
+	justify-content: space-between;
+	gap: 20px;
+}
+
+.privacyTitle .eyebrow {
+	margin-top: 0;
+}
+
+.privacyTitle h2 {
+	margin-top: 8px;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 27px;
+}
+
+.privacyTitle>div>p:last-child {
+	margin-top: 8px;
+	color: oklch(0.48 0.04 56);
+	font-size: 13px;
+}
+
+.privacyShield {
+	flex: 0 0 auto;
+	color: oklch(0.62 0.13 58);
+}
+
+.privacyRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 22px 0;
+	border-bottom: 1px solid oklch(0.88 0.029 76);
+}
+
+.privacyRow strong {
+	font-size: 13px;
+}
+
+.privacyRow p {
+	margin-top: 5px;
+	color: oklch(0.5 0.034 62);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.switch {
+	width: 38px;
+	height: 22px;
+	flex: 0 0 auto;
+	padding: 3px;
+	border: 0;
+	border-radius: 99px;
+	background: oklch(0.78 0.025 73);
+	cursor: pointer;
+}
+
+.switch span {
+	display: block;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: white;
+	transition: transform .18s ease;
+}
+
+.switch.on {
+	background: oklch(0.5 0.09 58);
+}
+
+.switch.on span {
+	transform: translateX(16px);
+}
+
+.addressEditButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-height: 40px;
+	padding: 0 10px;
+	border: 1px solid oklch(0.78 0.03 70);
+	border-radius: 6px;
+	background: transparent;
+	color: oklch(0.4 0.055 58);
+	font: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.locationDialog {
+	padding: 0;
+}
+
+.contactRow {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px;
+	margin-top: 22px;
+}
+
+.fieldLabel {
+	display: grid;
+	gap: 7px;
+	color: oklch(0.47 0.035 61);
+	font-size: 10px;
+	font-weight: 200;
+	text-transform: uppercase;
+}
+
+.fieldLabel input,
+.fieldLabel select {
+	width: 90%;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid oklch(0.83 0.034 74);
+	border-radius: 6px;
+	background: oklch(0.995 0.008 80);
+	color: inherit;
+	font: inherit;
+	font-size: 12px;
+	text-transform: none;
+}
+
+.primaryButton {
+	margin-top: 22px;
+	padding: 11px 15px;
+	border-radius: 7px;
+	background: oklch(0.38 0.065 53);
+	color: oklch(0.982 0.012 82);
+	font-size: 12px;
+}
+
+@media (max-width: 750px) {
+	.profileLayout {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 480px) {
+	.profilePage {
+		padding: 24px 4% 42px;
+	}
+
+	.profileCard,
+	.privacyCard {
+		padding: 20px;
+	}
+
+	.contactRow {
+		grid-template-columns: 1fr;
+	}
+}

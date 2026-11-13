@@ -7,16 +7,16 @@ import { useState } from 'react';
 import { MoreHorizontal } from "lucide-react";
 //types
 import type { Book } from "../../types/book";
-import type { ShelfIdBrand, UserIdBrand } from "../../types/brand.ts"
+import type { ShelfIdBrand } from "../../types/brand.ts"
+import { useCurrentUserId } from "../../Store/hooks.ts";
+import { DEFAULT_BOOK_IMAGE } from "../../constants/images.ts";
+import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 //other components
 import BookDetail from "../BookDetail/BookDetail";
 import StatusPill from "../StatusPill/StatusPill";
 import MoveBookDialog from "../MoveBookDialog/MoveBookDialog.tsx";
 //styles
 import styles from "./BookCard.module.css"
-
-// Constants
-const DEFAULT_BOOK_IMAGE = "/default-book.svg";
 
 // Props type definition
 type Props = {
@@ -30,11 +30,11 @@ export default function BookCard({ book, shelfId }: Props) {
   const [showDetail, setShowDetail] = useState(false);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
 
-  //for deostration purposes.--------------------------------------------------------------------
-  const currentUserId = "1" as UserIdBrand;
+  const currentUserId = useCurrentUserId();
+  const isAllBooks = shelfId === ALL_BOOKS_SHELF_ID;
 
   // simple random tilt between -10 and 10 degrees for a visual effect
-  const tilt = Math.floor(Math.random() * 21) - 10;
+  const [tilt] = useState(() => Math.floor(Math.random() * 21) - 10);
 
   // Handle click to show book details
   function handleClicks() {
@@ -55,7 +55,7 @@ export default function BookCard({ book, shelfId }: Props) {
 
         {/* check if user is the owner of the books:
       then display the move button (3 dots)*/}
-        {book.ownerId === currentUserId && <button type="button" className={styles.moreButton} onClick={(event) => { event.stopPropagation(); setShowMoveDialog(true); }} aria-label={`Move ${book.title}`}>
+        {book.ownerId === currentUserId && !isAllBooks && <button type="button" className={styles.moreButton} onClick={(event) => { event.stopPropagation(); setShowMoveDialog(true); }} aria-label={`Move ${book.title}`}>
           <MoreHorizontal size={18} />
         </button>}
 
@@ -77,22 +77,16 @@ export default function BookCard({ book, shelfId }: Props) {
 
       </div>
 
-      {/* Modal overlay for book details */}
       {showDetail && (
-        <div className={styles.modalOverlay} onClick={closeDetail}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-            <BookDetail
-              shelfId={shelfId}
-              userId={currentUserId}
-              book={book}
-              onClose={closeDetail} //pass the closeDetail function to the BookDetail component to handle closing the modal
-            />
-          </div>
-        </div>
+        <BookDetail
+          shelfId={shelfId}
+          book={book}
+          onClose={closeDetail}
+        />
       )}
 
       {/* Move Book Dialog */}
-      {showMoveDialog && <MoveBookDialog book={book} currentShelfId={shelfId} ownerId={currentUserId} onClose={() => setShowMoveDialog(false)} />}
+      {showMoveDialog && !isAllBooks && <MoveBookDialog book={book} currentShelfId={shelfId} onClose={() => setShowMoveDialog(false)} />}
     </>
   );
 }

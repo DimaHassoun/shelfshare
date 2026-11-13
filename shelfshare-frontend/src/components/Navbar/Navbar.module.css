@@ -11,10 +11,10 @@
     gap: 20px;
     padding: 0 20px;
     box-sizing: border-box;
-    background: oklch(0.97 0.016 82 / 0.88);
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
     backdrop-filter: blur(14px);
-    border-bottom: 1px solid oklch(0.83 0.032 72 / 0.7);
-    color: oklch(0.235 0.025 64);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-primary);
 }
 
 /* Left: toggle + brand */
@@ -30,8 +30,8 @@
     padding: 8px 12px;
     border: 0;
     border-radius: 8px;
-    background: oklch(0.125 0.03 40);
-    color: oklch(0.9 0.018 74);
+    background: var(--color-sidebar-deep);
+    color: var(--color-on-primary);
     font-size: 16px;
     font-weight: 700;
     line-height: 1;
@@ -40,7 +40,7 @@
 }
 
 .toggleButton:hover {
-    background-color: oklch(0.21724 0.05858 30.727);
+    background-color: var(--color-primary-hover);
 }
 
 .brand {
@@ -62,17 +62,17 @@
     justify-content: center;
     border-radius: 12px 12px 12px 4px;
     background: oklch(0.93 0.043 77);
-    color: oklch(0.38 0.065 53);
+    color: var(--color-primary);
     transform: rotate(-3deg);
-    box-shadow: 0 6px 13px oklch(0.31 0.04 56 / 0.12);
+    box-shadow: 0 6px 13px var(--color-shadow);
 }
 
 .brandName {
-    font-family: "Playfair Display", Georgia, serif;
+    font-family: var(--font-display);
     font-size: 19px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: oklch(0.235 0.025 64);
+    color: var(--color-text-primary);
 }
 
 /* Center: nav links */
@@ -93,8 +93,8 @@
     padding: 9px 11px;
     border: 0;
     border-radius: 9px;
-    background: transparent;
-    color: oklch(0.43 0.028 61);
+    background: oklch(0.95 0.025 78);
+    color: var(--color-text-secondary);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -103,8 +103,8 @@
 
 .linkButton:hover,
 .linkButton.active {
-    color: oklch(0.29 0.04 57);
-    background: oklch(0.87 0.054 77 / 0.43);
+    color: var(--color-primary);
+    background: oklch(0.93 0.045 78);
 }
 
 /* Right: actions */
@@ -115,13 +115,6 @@
     gap: 10px;
 }
 
-.detailsButton { padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: oklch(0.43 0.028 61); cursor: pointer; font-size: 12px; font-weight: 700; }.detailsButton:hover { background: oklch(0.88 0.04 76 / .6); color: oklch(0.29 0.04 57); }
-
-.addButton:hover {
-    background: oklch(0.33 0.064 53);
-    transform: translateY(-2px);
-}
-
 .accountButton {
     display: flex;
     align-items: center;
@@ -130,7 +123,7 @@
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: oklch(0.36 0.035 57);
+    color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -139,7 +132,7 @@
 
 .accountButton:hover {
     height: 35px;
-    background: oklch(0.88 0.04 76 / 0.6);
+    background: var(--color-surface-hover);
 }
 
 .accountButton img {
@@ -148,26 +141,6 @@
     border-radius: 50%;
     object-fit: cover;
 }
-
-.logoutButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    color: oklch(0.48 0.032 60);
-    cursor: pointer;
-    transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.logoutButton:hover {
-    color: oklch(0.4 0.055 55);
-    background: oklch(0.89 0.035 74 / 0.75);
-}
-
-
 
 /* ---------- Responsive ---------- */
  
@@ -180,6 +153,7 @@
 }
  
 /* Large phones / small tablets: links become icon-only */
+/* Keep this breakpoint aligned with MOBILE_BREAKPOINT in src/constants/breakpoints.ts. */
 @media (max-width: 680px) {
     .nav { height: 56px; }
     .logoBox { width: 30px; height: 30px; border-radius: 10px 10px 10px 4px; }

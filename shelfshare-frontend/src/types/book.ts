@@ -8,7 +8,7 @@ type BookBase = {
   genre: string[];
   description: string;
   condition: string;
-  createdAt: string;
+  createdAt: string; // ISO date string
   photo?: string;
 };
 
@@ -16,3 +16,8 @@ export type Book =
   | (BookBase & { status: "free" })
   | (BookBase & { status: "sale"; price: string })
   | (BookBase & { status: "display" });
+
+export type NewBook = Omit<Book, "id" | "ownerId" | "status" | "price"> & {
+  status: Book["status"];
+  price?: string;
+};

@@ -4,25 +4,23 @@ import styles from './Navbar.module.css';
 
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Compass, BookOpen, ChevronDown } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
 //redux store
-import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
-import { getUserInfoById } from "../../Store/sliceUsers.ts";
-//types
-import type { UserIdBrand } from "../../types/brand.ts";
-
-const DEFAULT_PROFILE_IMAGE = "/default-profile.svg";
+import { selectIsSidbarCollapsed, setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
+import { selectUserById } from "../../Store/sliceUsers.ts";
+import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 
 export default function Navbar() {
   //redux
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const currentUserId = useCurrentUserId();
   //sidebar
-  const isCollapsed = useSelector((state: any) => state.sidebar.isCollapsed);
+  const isCollapsed = useAppSelector(selectIsSidbarCollapsed);
   //navigate
   const navigate = useNavigate();
 
-  const currentUser = useSelector((state: any) =>
-    getUserInfoById(state.users, "1" as UserIdBrand),
+  const currentUser = useAppSelector((state) =>
+    selectUserById(state, currentUserId),
   );
 
   return (

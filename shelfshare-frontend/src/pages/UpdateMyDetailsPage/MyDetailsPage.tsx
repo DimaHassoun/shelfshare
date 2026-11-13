@@ -1,20 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Pencil, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import type { user } from "../../types/users.ts";
-import type { UserIdBrand } from "../../types/brand.ts";
-import { updateUser } from "../../Store/sliceUsers.ts";
+import { selectUserById, updateUser } from "../../Store/sliceUsers.ts";
+import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
 import styles from "./MyDetailsPage.module.css";
+import Modal from "../../components/Modal/Modal.tsx";
 
 type EditableField = "Fname" | "Lname" | "mail" | "username";
 
 /** Displays the signed-in user's account details and allows individual fields to be edited. */
 export default function MyDetailsPage() {
     const navigate = useNavigate();
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
     // Load the demo user's account details from the Redux store.
-    const profile = useSelector((state: any) => state.users.mockUsers.find((entry: user) => entry.id === "1")) as user | undefined;
+    const currentUserId = useCurrentUserId();
+    const profile = useAppSelector((state) => selectUserById(state, currentUserId));
     const [editingField, setEditingField] = useState<EditableField | null>(null);
     const [draftValue, setDraftValue] = useState("");
 
@@ -35,7 +35,7 @@ export default function MyDetailsPage() {
     function saveField(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!editingField || !draftValue.trim()) return;
-        dispatch(updateUser({ userId: "1" as UserIdBrand, changes: { [editingField]: draftValue.trim() } }));
+        dispatch(updateUser({ userId: currentUserId, changes: { [editingField]: draftValue.trim() } }));
         closeEditor();
     }
 
@@ -62,8 +62,7 @@ export default function MyDetailsPage() {
                 </div>
             </section>
             {/* Render the dialog only while a field is selected for editing. */}
-            {editingField && <div className={styles.backdrop} role="presentation">
-                <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="edit-detail-title">
+            {editingField && <Modal onClose={closeEditor} size="compact" panelClassName={styles.dialog} ariaLabelledBy="edit-detail-title">
                     <div className={styles.dialogHeading}>
                         <div><p className={styles.eyebrow}>Account details</p><h2 id="edit-detail-title">Edit {fieldLabels[editingField]}</h2></div>
                         <button type="button" className={styles.closeButton} onClick={closeEditor} aria-label="Close"><X size={17} /></button>
@@ -73,11 +72,10 @@ export default function MyDetailsPage() {
                         <input id="detail-value" className={styles.dialogInput} type={editingField === "mail" ? "email" : "text"} value={draftValue} onChange={(event) => setDraftValue(event.target.value)} required autoFocus />
                         <div className={styles.dialogActions}>
                             <button type="button" className={styles.cancelButton} onClick={closeEditor}>Cancel</button>
-                            <button type="submit" className={styles.saveButton}>Edit</button>
+                            <button type="submit" className={styles.saveButton}>Save</button>
                         </div>
                     </form>
-                </section>
-            </div>}
+            </Modal>}
         </main>
     );
 }

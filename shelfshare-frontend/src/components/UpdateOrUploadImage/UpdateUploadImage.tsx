@@ -3,12 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Move, RotateCcw, X } from "lucide-react";
 //styles
 import styles from "./UpdateUploadImage.module.css";
+import Modal from "../Modal/Modal.tsx";
 
-// Exported image is CROP_SIZE x CROP_SIZE pixels.
+// The output width stays fixed; its height is derived from the selected crop aspect ratio.
 const CROP_WIDTH = 512;
-const CROP_HEIGHT = 683;
 const INITIAL_FRAME_WIDTH = 180;
-const INITIAL_FRAME_HEIGHT = 240;
 const MIN_FRAME_WIDTH = 80;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 const STAGE_WIDTH = 360;
@@ -19,7 +18,7 @@ const CORNERS = ["nw", "ne", "sw", "se"] as const;
 type Props = {
     onSave: (image: string) => void;
     onCancel: () => void;
-    imageType?: "profile" | "book";
+    imageType: "profile" | "book";
 };
 
 type Size = { width: number; height: number };
@@ -34,12 +33,15 @@ type Frame = Point & {
 // Displayed image inside the stage: scale relative to the original.
 type Geometry = Size & { scale: number; left: number; top: number };
 
-const DEFAULT_FRAME: Frame = {
-    x: (STAGE_WIDTH - INITIAL_FRAME_WIDTH) / 2,
-    y: (STAGE_HEIGHT - INITIAL_FRAME_HEIGHT) / 2,
-    width: INITIAL_FRAME_WIDTH,
-    height: INITIAL_FRAME_HEIGHT,
-};
+function getDefaultFrame(aspectRatio: number): Frame {
+    const height = INITIAL_FRAME_WIDTH / aspectRatio;
+    return {
+        x: (STAGE_WIDTH - INITIAL_FRAME_WIDTH) / 2,
+        y: (STAGE_HEIGHT - height) / 2,
+        width: INITIAL_FRAME_WIDTH,
+        height,
+    };
+}
 
 /** Fits the image inside the stage (keeping aspect ratio) and centers it. */
 function getGeometry(image: Size, stage: Size): Geometry {
@@ -48,6 +50,15 @@ function getGeometry(image: Size, stage: Size): Geometry {
     const width = image.width * scale;
     const height = image.height * scale;
     return { scale, width, height, left: (stage.width - width) / 2, top: (stage.height - height) / 2 };
+}
+
+function centerFrame(frame: Frame, image: Size, stage: Size): Frame {
+    const geometry = getGeometry(image, stage);
+    return {
+        ...frame,
+        x: Math.max(geometry.left, Math.min(geometry.left + geometry.width - frame.width, geometry.left + (geometry.width - frame.width) / 2)),
+        y: Math.max(geometry.top, Math.min(geometry.top + geometry.height - frame.height, geometry.top + (geometry.height - frame.height) / 2)),
+    };
 }
 
 /** Tracks the pointer on the window until the gesture ends or is cancelled. */
@@ -62,12 +73,13 @@ function trackPointer(onMove: (event: PointerEvent) => void) {
     window.addEventListener("pointercancel", end);
 }
 
-export default function UpdateUploadImage({ onSave, onCancel, imageType = "profile" }: Props) {
+export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props) {
     const imageLabel = imageType === "book" ? "book" : "profile";
+    const cropAspectRatio = imageType === "book" ? 3 / 4 : 1;
     // Temporary object URL of the selected image.
     const [source, setSource] = useState<string>();
     // Current crop frame position and dimensions.
-    const [frame, setFrame] = useState<Frame>(DEFAULT_FRAME);
+    const [frame, setFrame] = useState<Frame>(() => getDefaultFrame(cropAspectRatio));
     // Original image dimensions and available preview area.
     const [imageSize, setImageSize] = useState<Size>({ width: 0, height: 0 });
     const [stageSize, setStageSize] = useState<Size>({ width: STAGE_WIDTH, height: STAGE_HEIGHT });
@@ -97,28 +109,18 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
     useEffect(() => {
         const stage = stageRef.current;
         if (!stage) return;
-        const update = () => setStageSize({ width: stage.clientWidth, height: stage.clientHeight });
-        update();
+        const update = () => {
+            const size = { width: stage.clientWidth, height: stage.clientHeight };
+            setStageSize(size);
+            const image = imageRef.current;
+            if (image?.naturalWidth && image.naturalHeight) {
+                setFrame((current) => centerFrame(current, { width: image.naturalWidth, height: image.naturalHeight }, size));
+            }
+        };
         const observer = new ResizeObserver(update);
         observer.observe(stage);
         return () => observer.disconnect();
     }, [source]);
-
-    // Center the frame over the image when it loads or the stage is resized.
-    useEffect(() => {
-        if (!loaded) return;
-
-        setFrame((f) => ({
-            ...f,
-            ...clamp(
-                {
-                    x: geometry.left + (geometry.width - f.width) / 2,
-                    y: geometry.top + (geometry.height - f.height) / 2,
-                },
-                f.width, f.height),
-        }));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [imageSize, stageSize]);
 
     // Validates the selected file and creates a temporary URL for preview.
     function selectImage(file: File | undefined) {
@@ -126,12 +128,12 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
         if (!file.type.startsWith("image/")) return setError("Choose an image file.");
         if (file.size > MAX_FILE_SIZE) return setError("Images must be smaller than 10 MB.");
         setError("");
-        setFrame(DEFAULT_FRAME);
+        setFrame(getDefaultFrame(cropAspectRatio));
         setImageSize({ width: 0, height: 0 });
         setSource(URL.createObjectURL(file));
     }
 
-    /** Draws the framed area onto a 512x512 canvas and passes it up as a JPEG data URL. */
+    /** Draws the selected frame at the correct profile or book aspect ratio. */
     function saveCrop() {
         const image = imageRef.current;
         const context = document.createElement("canvas").getContext("2d");
@@ -153,10 +155,10 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
 
         const canvas = context.canvas;
         canvas.width = CROP_WIDTH;
-        canvas.height = CROP_HEIGHT;
+        canvas.height = Math.round(CROP_WIDTH / cropAspectRatio);
 
         context.drawImage(
-            image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, CROP_WIDTH, CROP_HEIGHT
+            image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height
         );
         onSave(canvas.toDataURL("image/jpeg", 0.88));
     }
@@ -188,7 +190,7 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
         });
     }
 
-    // Resizes the frame from a corner while preserving its 3:4 ratio.
+    // Resizes the frame from a corner while preserving its selected aspect ratio.
     // The opposite corner remains fixed.
     function startResize(event: React.PointerEvent<HTMLElement>, corner: Corner) {
         event.stopPropagation();
@@ -210,7 +212,7 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
         // Maximum width allowed by the image boundaries.
         const maxWidth = Math.min(
             dx > 0 ? geometry.left + geometry.width - anchor.x : anchor.x - geometry.left,
-            (dy > 0 ? geometry.top + geometry.height - anchor.y : anchor.y - geometry.top) * 3 / 4
+            (dy > 0 ? geometry.top + geometry.height - anchor.y : anchor.y - geometry.top) * cropAspectRatio
         );
 
         const minWidth = Math.min(MIN_FRAME_WIDTH, maxWidth);
@@ -219,11 +221,11 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
             const pointerWidth = dx * (e.clientX - bounds.left - anchor.x);
             const pointerHeight = dy * (e.clientY - bounds.top - anchor.y);
 
-            // Converts vertical movement into the equivalent 3:4 width.
-            const proposedWidth = Math.min(pointerWidth, pointerHeight * 3 / 4);
+            // Converts vertical movement into the equivalent width for the selected ratio.
+            const proposedWidth = Math.min(pointerWidth, pointerHeight * cropAspectRatio);
 
             const width = Math.max(minWidth, Math.min(maxWidth, proposedWidth));
-            const height = width * 4 / 3;
+            const height = width / cropAspectRatio;
 
             setFrame({
                 width,
@@ -235,8 +237,7 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
     }
 
     return (
-        <div className={styles.dialogBackdrop} role="presentation">
-            <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="image-dialog-title">
+        <Modal onClose={onCancel} size="compact" layer="nested" panelClassName={styles.dialog} ariaLabelledBy="image-dialog-title">
                 <div className={styles.heading}>
                     <div>
                         <p className={styles.kicker}>{imageLabel} image</p>
@@ -260,8 +261,18 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
                             <img
                                 ref={imageRef}
                                 src={source}
-                                alt="Uploaded profile image"
-                                onLoad={(event) => setImageSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
+                                alt={`Uploaded ${imageLabel} image`}
+                                onLoad={(event) => {
+                                    const image = event.currentTarget;
+                                    const size = { width: image.naturalWidth, height: image.naturalHeight };
+                                    const stage = stageRef.current;
+                                    const stageDimensions = stage
+                                        ? { width: stage.clientWidth, height: stage.clientHeight }
+                                        : stageSize;
+                                    setImageSize(size);
+                                    setStageSize(stageDimensions);
+                                    setFrame((current) => centerFrame(current, size, stageDimensions));
+                                }}
                                 style={loaded ? { width: geometry.width, height: geometry.height, left: geometry.left, top: geometry.top } : undefined}
                             />
                             <div
@@ -294,7 +305,6 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType = "profi
 
                 {error && <p className={styles.error} role="alert">{error}</p>}
                 <button type="button" className={styles.cancelButton} onClick={onCancel}>Cancel</button>
-            </section>
-        </div>
+        </Modal>
     );
 }

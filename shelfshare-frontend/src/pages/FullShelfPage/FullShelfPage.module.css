@@ -1,9 +1,6 @@
 .libraryPage {
 	min-height: 100%;
 	padding: 34px 4.5% 56px;
-	background:
-		radial-gradient(80% 30% at 50% 0%, oklch(0.92 0.025 74 / .7) 0%, transparent 70%),
-		oklch(0.955 0.02 78);
 }
 
 .header {
@@ -16,8 +13,8 @@
 }
 
 .eyebrow {
-	color: oklch(0.55 0.1 58);
-	font-family: "Playfair Display", Georgia, serif;
+	color: var(--color-text-accent);
+	font-family: var(--font-display);
 	font-size: 10px;
 	font-weight: 700;
 	letter-spacing: .2em;
@@ -27,7 +24,7 @@
 .header h1 {
 	margin-top: 6px;
 	color: oklch(0.18 0.028 53);
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: clamp(32px, 4vw, 48px);
 	font-style: italic;
 }
@@ -35,7 +32,7 @@
 .subtext {
 	margin-top: 8px;
 	color: oklch(0.48 0.04 56);
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: 13px;
 	font-style: italic;
 }
@@ -46,7 +43,7 @@
 	gap: 6px;
 	margin-top: 9px;
 	color: oklch(0.45 0.04 56);
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: 12px;
 }
 
@@ -70,16 +67,16 @@
 	width: 36px;
 	height: 36px;
 	place-items: center;
-	border: 1px solid oklch(0.84 0.024 72);
-	border-radius: 7px;
-	background: oklch(0.985 0.01 78);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-control);
+	background: var(--color-surface);
 	color: oklch(0.35 0.045 55);
 	cursor: pointer;
 }
 
 .settingsButton:hover,
 .settingsButton[aria-expanded="true"] {
-	background: oklch(0.93 0.026 73);
+	background: var(--color-surface-hover);
 }
 
 .settingsMenu {
@@ -90,9 +87,9 @@
 	display: grid;
 	min-width: 165px;
 	padding: 5px;
-	border: 1px solid oklch(0.84 0.024 72);
+	border: 1px solid var(--color-border);
 	border-radius: 8px;
-	background: oklch(0.985 0.01 78);
+	background: var(--color-surface);
 	box-shadow: 0 8px 22px oklch(0.2 0.025 55 / .14);
 }
 
@@ -105,7 +102,7 @@
 	border-radius: 5px;
 	background: transparent;
 	color: oklch(0.3 0.035 55);
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: 12px;
 	text-align: left;
 	cursor: pointer;
@@ -113,7 +110,7 @@
 
 .settingsMenu button:hover,
 .settingsMenu button:focus-visible {
-	background: oklch(0.93 0.026 73);
+	background: var(--color-surface-hover);
 	outline: 0;
 }
 
@@ -123,10 +120,10 @@
 	gap: 6px;
 	padding: 9px 13px;
 	border: 0;
-	border-radius: 7px;
-	background: oklch(0.38 0.065 53);
-	color: oklch(0.982 0.012 82);
-	font-family: "Playfair Display", Georgia, serif;
+	border-radius: var(--radius-control);
+	background: var(--color-primary);
+	color: var(--color-on-primary);
+	font-family: var(--font-display);
 	font-size: 11px;
 	font-weight: 700;
 	cursor: pointer;
@@ -134,7 +131,7 @@
 }
 
 .addBookButton:hover {
-	background: oklch(0.32 0.06 52);
+	background: var(--color-primary-hover);
 	transform: translateY(-1px);
 }
 
@@ -142,7 +139,7 @@
 	display: grid;
 	justify-items: end;
 	color: oklch(0.5 0.04 56);
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-style: italic;
 }
 
@@ -169,11 +166,11 @@
 .iconButton,
 .refineButton,
 .refinePanel select {
-	border: 1px solid oklch(0.84 0.024 72);
+	border: 1px solid var(--color-border);
 	border-radius: 8px;
-	background: oklch(0.985 0.01 78);
-	color: oklch(0.2 0.025 55);
-	font-family: "Playfair Display", Georgia, serif;
+	background: var(--color-surface);
+	color: var(--color-text-primary);
+	font-family: var(--font-display);
 }
 
 .searchField {
@@ -248,7 +245,7 @@
 
 .iconButton:hover,
 .refineButton:hover {
-	background: oklch(0.93 0.026 73);
+	background: var(--color-surface-hover);
 }
 
 .descending {
@@ -259,8 +256,8 @@
 	display: flex;
 	gap: 14px;
 	padding: 0 0 16px;
-	color: oklch(0.42 0.04 54);
-	font-family: "Playfair Display", Georgia, serif;
+	color: var(--color-text-secondary);
+	font-family: var(--font-display);
 	font-size: 11px;
 }
 
@@ -278,17 +275,17 @@
 .clearFiltersButton {
 	align-self: end;
 	padding: 7px 10px;
-	border: 1px solid oklch(0.78 0.03 70);
+	border: 1px solid var(--color-border-muted);
 	border-radius: 8px;
 	background: transparent;
-	color: oklch(0.42 0.04 54);
+	color: var(--color-text-secondary);
 	font: inherit;
 	font-size: 11px;
 	cursor: pointer;
 }
 
 .clearFiltersButton:hover {
-	background: oklch(0.93 0.026 73);
+	background: var(--color-surface-hover);
 }
 
 .shelves {
@@ -301,8 +298,8 @@
 	justify-content: center;
 	gap: 18px;
 	margin-top: 34px;
-	color: oklch(0.42 0.04 54);
-	font-family: "Playfair Display", Georgia, serif;
+	color: var(--color-text-secondary);
+	font-family: var(--font-display);
 	font-size: 13px;
 	font-style: italic;
 }
@@ -314,7 +311,7 @@
 	place-items: center;
 	border: 1px solid oklch(0.8 0.028 70);
 	border-radius: 6px;
-	background: oklch(0.985 0.01 78);
+	background: var(--color-surface);
 	color: oklch(0.32 0.05 53);
 	cursor: pointer;
 }
@@ -330,28 +327,14 @@
 
 .emptyState {
 	padding: 70px 20px;
-	color: oklch(0.5 0.034 62);
-	font-family: "Playfair Display", Georgia, serif;
+	color: var(--color-text-muted);
+	font-family: var(--font-display);
 	font-style: italic;
 	text-align: center;
 }
 
-.bookModalBackdrop {
-	position: fixed;
-	z-index: 40;
-	inset: 0;
-	display: grid;
-	place-items: center;
-	padding: 20px;
-	background: oklch(0.2 0.025 55 / .45);
-	backdrop-filter: blur(4px);
-}
-
 .bookModal {
-	width: min(100%, 560px);
-	border-radius: 12px 4px 12px 4px;
-	background: oklch(0.985 0.009 80);
-	box-shadow: 0 20px 60px oklch(0.2 0.03 50 / .22);
+	padding: 0;
 }
 
 @media (max-width: 640px) {

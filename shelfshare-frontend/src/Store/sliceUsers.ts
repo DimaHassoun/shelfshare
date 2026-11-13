@@ -1,10 +1,21 @@
 /* *Created By Dima H App BookShelf */
 import { mockUsers } from "../data/mockUsers.ts"
-import { createSelector, createSlice } from "@reduxjs/toolkit"
+import { createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit"
 import type { UserIdBrand } from "../types/brand.ts";
-import type { user } from "../types/users.ts";
+import type { User } from "../types/users.ts";
 import type { Book } from "../types/book.ts";
+import type { AppThunk, RootState } from "./store.ts";
+import { removeLocation } from "./sliceLocation.ts";
 
+type UpdateUserPayload = {
+    userId: UserIdBrand;
+    changes: Partial<Omit<User, "id" | "passward">>;
+};
+
+type UpdateUserImagePayload = {
+    userId: UserIdBrand;
+    image: string;
+};
 
 const initialState = { mockUsers };
 
@@ -13,7 +24,7 @@ const usersSlice = createSlice({
     initialState,
     reducers: {
         /* profile */
-        updateUser: (state, action) => {
+        updateUser: (state, action: PayloadAction<UpdateUserPayload>) => {
             const { userId, changes } = action.payload;
             const currentUser = state.mockUsers.find((user) => user.id === userId);
 
@@ -21,48 +32,66 @@ const usersSlice = createSlice({
                 Object.assign(currentUser, changes);
             }
         },
-        updateUserImage: (state, action) => {
+        updateUserImage: (state, action: PayloadAction<UpdateUserImagePayload>) => {
             const { userId, image } = action.payload;
-            const user = state.mockUsers.find((user: typeof mockUsers[number]) => user.id === userId);
+            const user = state.mockUsers.find((user) => user.id === userId);
             if (user) user.image = image;
         },
        
+    },
+    extraReducers: (builder) => {
+        builder.addCase(removeLocation, (state, action) => {
+            state.mockUsers.forEach((user) => {
+                if (user.publicLocationId === action.payload) user.publicLocationId = undefined;
+            });
+        });
     },
 });
 export const { updateUserImage,updateUser} = usersSlice.actions;
 export default usersSlice.reducer;
 
-export const getUserInfoById = (state: any, userId: UserIdBrand) => {
-    const user = state.mockUsers.find((user: typeof mockUsers[number]) => user.id === userId);
+export const setPublicLocation = (payload: {
+    userId: UserIdBrand;
+    locationId?: User["publicLocationId"];
+    changes?: Partial<Omit<User, "id" | "passward" | "publicLocationId">>;
+}): AppThunk => (dispatch) => {
+    dispatch(updateUser({
+        userId: payload.userId,
+        changes: { ...payload.changes, publicLocationId: payload.locationId },
+    }));
+};
+
+export const selectUserById = (state: RootState, userId: UserIdBrand) => {
+    const user = state.users.mockUsers.find((entry) => entry.id === userId);
     return user || null;
+};
+
+export const selectCurrentUserId = (state: RootState): UserIdBrand => {
+    void state;
+    return "1" as UserIdBrand;
 };
 
 export const selectUserByUsername = createSelector(
     [
-        (state: { mockUsers: user[] }) => state.mockUsers,
-        (_state: { mockUsers: user[] }, username: string | undefined) => username,
+        (state: RootState) => state.users.mockUsers,
+        (_state: RootState, username: string | undefined) => username,
     ],
-    (users: user[], username: string | undefined) =>
+    (users: User[], username: string | undefined) =>
         username ? users.find((entry) => entry.username === username) : undefined,
 );
 
-type DiscoverRootState = {
-    users: { mockUsers: user[] };
-    books: { mockBooks: Book[] };
-};
-
 export type DiscoverLibrary = {
-    owner: user;
+    owner: User;
     books: Book[];
 };
 
 export const selectDiscoverLibraries = createSelector(
     [
-        (state: DiscoverRootState) => state.users.mockUsers,
-        (state: DiscoverRootState) => state.books.mockBooks,
-        (_state: DiscoverRootState, search: string) => search.trim().toLowerCase(),
+        (state: RootState) => state.users.mockUsers,
+        (state: RootState) => state.books.mockBooks,
+        (_state: RootState, search: string) => search.trim().toLowerCase(),
     ],
-    (users: user[], books: Book[], search: string): DiscoverLibrary[] =>
+    (users: User[], books: Book[], search: string): DiscoverLibrary[] =>
         users
             .map((owner) => ({
                 owner,

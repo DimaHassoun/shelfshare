@@ -15,7 +15,9 @@ export const store = configureStore({
         users:  usersSliceReducer,
         sidebar: sidebarSliceReducer,
     },
+    devTools: import.meta.env.DEV,
 });
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
+export type AppThunk<ReturnType = void> = (dispatch: AppDispatch, getState: () => RootState) => ReturnType;

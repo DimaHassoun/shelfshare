@@ -1,10 +1,9 @@
 /* *Created By Dima H App BookShelf */
-//import { useSelector } from "react-redux";
-import styles from "./ComponentDiscover.module.css"
-import { useSelector } from "react-redux";
+import styles from "./DiscoverPage.module.css"
 import { useState } from "react";
 import UserLibCard from "../../components/UserLibCard/UserLibCard.tsx";
 import { selectDiscoverLibraries } from "../../Store/sliceUsers.ts";
+import { useAppSelector } from "../../Store/hooks.ts";
 import {
  /*  ArrowRight,
   Compass, */
@@ -12,32 +11,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
-/* import { useMemo, useState } from "react";
-import type { Book } from "../../types/book";
-import type { user } from "../../types/users";
-const [query, setQuery] = useState("");
-const [author, setAuthor] = useState("");
-const [location, setLocation] = useState("");
-const entriesUsers = useSelector((state: any) => state.users.mockUsers);
-const entriesShelves = useSelector((state: any) => state.shelfs.mockShelves);
-const entriesLinkBookSelf = useSelector((state: any) => state.linkBookSelf.mockBookShelf);
-const entriesBooks = useSelector((state: any) => state.books.mockBooks);
-const filteredBooks = useMemo(
-  () =>
-    entriesBooks.filter((book: Book) => {
-      const matchesQuery =
-        !query || `${book.title}`.toLowerCase().includes(query.toLowerCase());
-      const matchesAuthor = !author || book.author.toLowerCase().includes(author.toLowerCase());
-      const matchesLocation = !location || true; // location matching TBD once real data exists
-      const matchesStatus = status === "all" || book.status === status;
-      return matchesQuery && matchesAuthor && matchesLocation && matchesStatus;
-    }),
-  [entriesBooks, query, author, location, status]
-); */
-
 export default function ComponentDiscover() {
   const [bookSearch, setBookSearch] = useState("");
-  const visibleLibraries = useSelector((state: any) => selectDiscoverLibraries(state, bookSearch));
+  const visibleLibraries = useAppSelector((state) => selectDiscoverLibraries(state, bookSearch));
   return (
     <div className={styles.discoverPage}>
 
@@ -105,10 +81,6 @@ export default function ComponentDiscover() {
             </select>
           </label>
         </div>
-        {/* <p className={styles.searchRule}>
-          Filters work together - every result matches all of your choices.
-        </p> */}
-        
       </section>
 
       <section className={styles.recentSection}>
@@ -139,4 +111,3 @@ export default function ComponentDiscover() {
     </div>
   )
 }
-

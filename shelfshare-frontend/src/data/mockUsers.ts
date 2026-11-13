@@ -1,8 +1,8 @@
 /**Created By Dima H App BookShelf*/
 import type { UserIdBrand, LocationIdBrand } from '../types/brand';
-import type { user } from '../types/users';
+import type { User } from '../types/users';
 
-export const mockUsers: user[] = [
+export const mockUsers: User[] = [
   {
     id: '1' as UserIdBrand,
     Fname: 'John',

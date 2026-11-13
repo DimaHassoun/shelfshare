@@ -1,19 +1,3 @@
-:global(*) {
-	box-sizing: border-box;
-}
-
-:global(body) {
-	margin: 0;
-	background: oklch(0.955 0.02 78);
-	color: oklch(0.38 0.065 53);
-	font-family: Georgia, "Times New Roman", serif;
-}
-
-:global(button),
-:global(input) {
-	font: inherit;
-}
-
 .page {
 	min-height: 100vh;
 	display: grid;
@@ -22,7 +6,7 @@
 	align-items: center;
 	padding: clamp(32px, 7vw, 96px) clamp(24px, 9vw, 140px);
 	overflow: hidden;
-	background: radial-gradient(circle at 12% 20%, oklch(0.92 0.025 74 / 0.7), transparent 30%), linear-gradient(125deg, oklch(0.955 0.02 78) 0%, oklch(0.92 0.032 76) 100%);
+	background: var(--color-page-background);
 }
 
 .authCopy {
@@ -42,7 +26,7 @@
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	color: oklch(0.38 0.065 53);
+	color: var(--color-primary);
 	font-size: 1.25rem;
 	font-weight: 700;
 	letter-spacing: 0.02em;
@@ -53,8 +37,8 @@
 	width: 42px;
 	height: 42px;
 	place-items: center;
-	color: oklch(0.982 0.012 82);
-	background: oklch(0.38 0.065 53);
+	color: var(--color-on-primary);
+	background: var(--color-primary);
 	border-radius: 13px 13px 13px 4px;
 	transform: rotate(-5deg);
 }
@@ -73,7 +57,7 @@
 	align-items: center;
 	gap: 8px;
 	margin: 0 0 22px;
-	color: oklch(0.55 0.1 58);
+	color: var(--color-text-accent);
 	font: 700 0.75rem/1.2 Arial, sans-serif;
 	letter-spacing: 0.13em;
 	text-transform: uppercase;
@@ -82,7 +66,7 @@
 .authIntro h1 {
 	max-width: 560px;
 	margin: 0;
-	color: oklch(0.38 0.065 53);
+	color: var(--color-primary);
 	font-size: clamp(4rem, 7.5vw, 7.5rem);
 	font-weight: 400;
 	line-height: 0.88;
@@ -97,7 +81,7 @@
 .authLede {
 	max-width: 390px;
 	margin: 30px 0 0;
-	color: oklch(0.42 0.033 62);
+	color: var(--color-text-muted);
 	font-size: 1.08rem;
 	line-height: 1.65;
 }
@@ -133,7 +117,7 @@
 
 .authTabs button {
 	padding: 12px;
-	color: oklch(0.48 0.043 64);
+	color: var(--color-text-muted);
 	background: transparent;
 	border: 0;
 	border-radius: 2px;
@@ -142,8 +126,8 @@
 }
 
 .authTabs .activeTab {
-	color: oklch(0.38 0.065 53);
-	background: oklch(0.995 0.008 80);
+	color: var(--color-primary);
+	background: var(--color-surface-bright);
 	box-shadow: 0 2px 7px oklch(0.32 0.04 56 / 0.09);
 }
 
@@ -161,7 +145,7 @@
 .fieldLabel {
 	display: grid;
 	gap: 8px;
-	color: oklch(0.43 0.034 61);
+	color: var(--color-text-secondary);
 	font: 700 0.75rem Arial, sans-serif;
 	letter-spacing: 0.02em;
 }
@@ -170,18 +154,41 @@
 	display: inline-block;
 }
 
+.imageUpload {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.imagePreview {
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
+.imageButton {
+	padding: 12px 15px;
+	color: var(--color-primary);
+	background: var(--color-surface-bright);
+	border: 1px solid var(--color-border-input);
+	border-radius: 2px;
+	cursor: pointer;
+	font: 700 0.75rem Arial, sans-serif;
+}
+
 .fieldLabel input {
 	width: 100%;
 	padding: 14px 15px;
-	color: oklch(0.38 0.065 53);
-	background: oklch(0.995 0.008 80);
-	border: 1px solid oklch(0.83 0.034 74);
+	color: var(--color-primary);
+	background: var(--color-surface-bright);
+	border: 1px solid var(--color-border-input);
 	border-radius: 2px;
 	outline: none;
 }
 
 .fieldLabel input:focus {
-	border-color: oklch(0.61 0.053 66);
+	border-color: var(--color-border-accent);
 	box-shadow: 0 0 0 3px oklch(0.68 0.092 83 / 0.12);
 }
 
@@ -193,16 +200,16 @@
 .fieldLabel textarea {
 	width: 100%;
 	padding: 14px 15px;
-	color: oklch(0.38 0.065 53);
-	background: oklch(0.995 0.008 80);
-	border: 1px solid oklch(0.83 0.034 74);
+	color: var(--color-primary);
+	background: var(--color-surface-bright);
+	border: 1px solid var(--color-border-input);
 	border-radius: 2px;
 	outline: none;
 }
 
 .fieldLabel select:focus,
 .fieldLabel textarea:focus {
-	border-color: oklch(0.61 0.053 66);
+	border-color: var(--color-border-accent);
 	box-shadow: 0 0 0 3px oklch(0.68 0.092 83 / 0.12);
 }
 
@@ -212,7 +219,7 @@
 }
 
 .optional {
-	color: oklch(0.55 0.027 62);
+	color: var(--color-text-label);
 	font-size: 0.68rem;
 	font-weight: 400;
 }
@@ -227,14 +234,14 @@
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	color: oklch(0.43 0.034 61);
+	color: var(--color-text-secondary);
 	font: 0.78rem/1.3 Arial, sans-serif;
 }
 
 .checkboxLabel input {
 	width: 16px;
 	height: 16px;
-	accent-color: oklch(0.38 0.065 53);
+	accent-color: var(--color-primary);
 }
 
 .passwordField {
@@ -251,7 +258,7 @@
 	top: 50%;
 	right: 12px;
 	padding: 3px;
-	color: oklch(0.55 0.1 58);
+	color: var(--color-text-accent);
 	background: transparent;
 	border: 0;
 	cursor: pointer;
@@ -259,7 +266,7 @@
 }
 
 .errorMessage {
-	color: oklch(0.49 0.12 28);
+	color: var(--color-danger);
 	font-size: 0.7rem;
 	font-weight: 400;
 }
@@ -272,8 +279,8 @@
 	width: 100%;
 	margin-top: 30px;
 	padding: 16px;
-	color: oklch(0.982 0.012 82);
-	background: oklch(0.38 0.065 53);
+	color: var(--color-on-primary);
+	background: var(--color-primary);
 	border: 0;
 	border-radius: 2px;
 	cursor: pointer;
@@ -282,7 +289,7 @@
 }
 
 .primaryButton:hover {
-	background: oklch(0.32 0.06 52);
+	background: var(--color-primary-hover);
 	transform: translateY(-1px);
 }
 
@@ -292,7 +299,7 @@
 	justify-content: center;
 	gap: 6px;
 	margin: 19px 0 0;
-	color: oklch(0.55 0.027 62);
+	color: var(--color-text-label);
 	font: 0.68rem/1.5 Arial, sans-serif;
 	text-align: center;
 }

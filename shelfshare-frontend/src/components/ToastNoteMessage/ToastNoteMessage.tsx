@@ -1,21 +1,24 @@
-import { Check, X } from "lucide-react";
+import { AlertTriangle, Check, X } from "lucide-react";
 //styles
 import styles from "./ToastNoteMessage.module.css";
 
-//props type definition
+/** Message content, dismissal callback, and visual/accessibility severity. */
 type Props = {
 	message: string;
 	onClose: () => void;
+	actionType?: "confirm" | "error";
 };
 
-/* ToastNoteMessage component displays a temporary notification message with a check icon and a close button.
- * Props:
- * - message: The notification message to display.
- * - onClose: A callback function to handle closing the notification. */
-export default function ToastNoteMessage({ message, onClose }: Props) {
+/**
+ * Displays a compact notification for a completed action or an error.
+ * It is used by ToastViewport for app-wide events and directly by local flows that
+ * need to own their notification lifecycle.
+ */
+export default function ToastNoteMessage({ message, onClose, actionType = "confirm" }: Props) {
+	const isError = actionType === "error";
 	return (
-		<div className={styles.message} role="status" aria-live="polite">
-			<span className={styles.icon}><Check size={15} /></span>
+		<div className={`${styles.message} ${isError ? styles.error : ""}`} role={isError ? "alert" : "status"} aria-live={isError ? "assertive" : "polite"}>
+			<span className={styles.icon}>{isError ? <AlertTriangle size={15} /> : <Check size={15} />}</span>
 			<span>{message}</span>
 			<button type="button" className={styles.closeButton} onClick={onClose} aria-label="Dismiss message">
 				<X size={15} />
