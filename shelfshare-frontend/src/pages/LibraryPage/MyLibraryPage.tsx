@@ -35,7 +35,7 @@ export default function MyLibraryPage() {
         bookCount={bookCount}
         image={currentUser?.image}
         onAddBook={openAddBook}
-        onViewProfile={() => navigate("/profile")}
+        onViewProfile={() => navigate(`/profile/${encodeURIComponent(currentUser?.username ?? "")}`)}
         onCreateShelf={() => setIsAddingShelf(true)}
       />
 

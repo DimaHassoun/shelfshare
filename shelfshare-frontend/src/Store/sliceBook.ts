@@ -10,7 +10,7 @@ const initialState = { mockBooks };
 function createBookRecord(book: NewBook, ownerId: UserIdBrand): Book {
     const id = `book-${crypto.randomUUID()}` as BookIdBrand;
     if (book.status === "sale") {
-        return { ...book, id, ownerId, status: "sale", price: book.price ?? "$0" };
+        return { ...book, id, ownerId, status: "sale", price: book.price ?? "₪0" };
     }
     const { price, ...bookDetails } = book;
     void price;

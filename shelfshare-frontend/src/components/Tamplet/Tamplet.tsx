@@ -16,7 +16,9 @@ export default function TampletPage() {
   return (
     <section>
       {/*Nav Bar */}
-      <Navbar />
+      <header>
+        <Navbar />
+      </header>
       {/*Sidebar */}
       <div className={`${styles.gridContainer} ${isCollapsed ? styles.collapsed : ""}`}>
         <Sidebar isCollapsed={isCollapsed} />
