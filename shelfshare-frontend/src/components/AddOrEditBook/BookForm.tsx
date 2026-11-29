@@ -27,19 +27,19 @@ type Props = {
   onPhotoChange: (photo: string) => void;
   onErrorClear: () => void;
 } & (
-  | {
+    | {
       actionType: "add";
       shelves: Shelf[];
       shelfId?: ShelfIdBrand;
       onShelfChange: (shelfId?: ShelfIdBrand) => void;
     }
-  | {
+    | {
       actionType: "edit";
       shelves?: never;
       shelfId?: never;
       onShelfChange?: never;
     }
-);
+  );
 
 /** Renders the book details form and reports edits through callbacks supplied by its parent. */
 export default function BookForm({
@@ -69,6 +69,11 @@ export default function BookForm({
     onGenreToggle(genre);
     if (isAddingGenre) onErrorClear();
   }
+  /** Keeps the NIS symbol in the price field and replaces any dollar signs. */
+  function withNisSymbol(price: string | undefined) {
+    const amount = (price ?? "").replace(/^[₪$]\s*/, "").replace(/[₪$]/g, "");
+    return `₪${amount}`;
+  }
 
   return (
     <form className={styles.form} onSubmit={onSubmit}>
@@ -79,8 +84,8 @@ export default function BookForm({
         </div>
         <button type="button" className={styles.closeButton} onClick={onCancel} aria-label="Close edit form">X</button>
       </div>
-      <label>Title<input placeholder="The book's title" value={draft.title} onChange={(event) => onFieldChange("title", event.target.value)} required /></label>
-      <label>Author<input placeholder="Who wrote it?" value={draft.author} onChange={(event) => onFieldChange("author", event.target.value)} required /></label>
+      <label>Title<input placeholder="The book's title" value={draft.title} maxLength={150} onChange={(event) => onFieldChange("title", event.target.value)} required /></label>
+      <label>Author<input placeholder="Who wrote it?" value={draft.author} maxLength={100} onChange={(event) => onFieldChange("author", event.target.value)} required /></label>
 
       <div className={styles.twoFields}>
         <label>Genre
@@ -124,10 +129,10 @@ export default function BookForm({
           <button type="button" className={draft.status === "free" ? styles.selected : ""} onClick={() => onStatusChange("free")}>Free / giveaway</button>
           <button type="button" className={draft.status === "display" ? styles.selected : ""} onClick={() => onStatusChange("display")}>Display only</button>
         </div>
-        {draft.status === "sale" && <label className={styles.priceField}>Price<input value={draft.price} onChange={(event) => onPriceChange(event.target.value)} placeholder="$0" required /></label>}
+        {draft.status === "sale" && <label className={styles.priceField}>Price<input value={withNisSymbol(draft.price)} onChange={(event) => onPriceChange(withNisSymbol(event.target.value))} placeholder="₪0" required /></label>}
       </div>
 
-      <label>A little note<textarea placeholder="What should its next reader know?" value={draft.description} onChange={(event) => onFieldChange("description", event.target.value)} rows={3} /></label>
+      <label>A little note<textarea placeholder="What should its next reader know?" value={draft.description} maxLength={1000} onChange={(event) => { onFieldChange("description", event.target.value); if (event.target.value.trim()) onErrorClear(); }} rows={3} required /></label>
 
       <div className={styles.imageSection}>
         <img src={draft.photo || DEFAULT_BOOK_IMAGE} alt="Book preview" className={styles.imagePreview} />

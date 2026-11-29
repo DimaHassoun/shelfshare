@@ -41,13 +41,21 @@ const shelfsbooksSlice = createSlice({
       newShelfId: ShelfIdBrand;
     }>) => {
       const { bookId, oldShelfId, newShelfId } = action.payload;
+      // Same rules as the backend move: same shelf, missing source link
+      // (404) and existing target link (409) all change nothing.
+      if (oldShelfId === newShelfId) return;
+      const hasSource = state.mockBookShelf.some(
+        (link) => link.bookId === bookId && link.shelfId === oldShelfId,
+      );
+      const hasTarget = state.mockBookShelf.some(
+        (link) => link.bookId === bookId && link.shelfId === newShelfId,
+      );
+      if (!hasSource || hasTarget) return;
+      // Insert the new link first, then remove the old one (same order as the backend).
+      state.mockBookShelf.push({ bookId, shelfId: newShelfId });
       state.mockBookShelf = state.mockBookShelf.filter(
         (link) => !(link.bookId === bookId && link.shelfId === oldShelfId),
       );
-      const existing = state.mockBookShelf.find(
-        (link) => link.bookId === bookId && link.shelfId === newShelfId,
-      );
-      if (!existing) state.mockBookShelf.push({ bookId, shelfId: newShelfId });
     },
 
   },
@@ -91,6 +99,15 @@ export const selectShelfCountByBookId = createSelector(
   ],
   (links: shelfBookLink[], bookId: Book["id"]) =>
     links.filter((link) => link.bookId === bookId).length,
+);
+
+export const selectShelfIdsByBookId = createSelector(
+  [
+    (state: RootState) => state.linkBookSelf.mockBookShelf,
+    (_state: RootState, bookId: Book["id"]) => bookId,
+  ],
+  (links: shelfBookLink[], bookId: Book["id"]) =>
+    links.filter((link) => link.bookId === bookId).map((link) => link.shelfId),
 );
 
 export const selectBookCountsByShelfId = createSelector(

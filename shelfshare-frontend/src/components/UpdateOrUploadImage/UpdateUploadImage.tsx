@@ -10,6 +10,13 @@ const CROP_WIDTH = 512;
 const INITIAL_FRAME_WIDTH = 180;
 const MIN_FRAME_WIDTH = 80;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_IMAGE_PIXELS = 25_000_000; // 25 megapixels
+
+const ALLOWED_IMAGE_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+];
 const STAGE_WIDTH = 360;
 const STAGE_HEIGHT = 300;
 const CORNERS = ["nw", "ne", "sw", "se"] as const;
@@ -125,8 +132,13 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
     // Validates the selected file and creates a temporary URL for preview.
     function selectImage(file: File | undefined) {
         if (!file) return;
-        if (!file.type.startsWith("image/")) return setError("Choose an image file.");
-        if (file.size > MAX_FILE_SIZE) return setError("Images must be smaller than 10 MB.");
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+            return setError("Only JPG, PNG, and WEBP images are supported.");
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            return setError("Images must be smaller than 10 MB.");
+        }
         setError("");
         setFrame(getDefaultFrame(cropAspectRatio));
         setImageSize({ width: 0, height: 0 });
@@ -238,73 +250,86 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
 
     return (
         <Modal onClose={onCancel} size="compact" layer="nested" panelClassName={styles.dialog} ariaLabelledBy="image-dialog-title">
-                <div className={styles.heading}>
-                    <div>
-                        <p className={styles.kicker}>{imageLabel} image</p>
-                        <h2 id="image-dialog-title">Choose your frame</h2>
-                    </div>
-                    <button className={styles.iconButton} type="button" onClick={onCancel} aria-label="Close">
-                        <X size={18} />
-                    </button>
+            <div className={styles.heading}>
+                <div>
+                    <p className={styles.kicker}>{imageLabel} image</p>
+                    <h2 id="image-dialog-title">Choose your frame</h2>
                 </div>
+                <button className={styles.iconButton} type="button" onClick={onCancel} aria-label="Close">
+                    <X size={18} />
+                </button>
+            </div>
 
-                {!source ? (
-                    <label className={styles.uploadBox}>
-                        <ImagePlus size={28} />
-                        <strong>Upload a {imageLabel} photo</strong>
-                        <span>JPG, PNG, or WEBP up to 10 MB</span>
-                        <input type="file" accept="image/*" onChange={(event) => selectImage(event.target.files?.[0])} />
-                    </label>
-                ) : (
-                    <>
-                        <div ref={stageRef} className={styles.cropArea}>
-                            <img
-                                ref={imageRef}
-                                src={source}
-                                alt={`Uploaded ${imageLabel} image`}
-                                onLoad={(event) => {
-                                    const image = event.currentTarget;
-                                    const size = { width: image.naturalWidth, height: image.naturalHeight };
-                                    const stage = stageRef.current;
-                                    const stageDimensions = stage
-                                        ? { width: stage.clientWidth, height: stage.clientHeight }
-                                        : stageSize;
-                                    setImageSize(size);
-                                    setStageSize(stageDimensions);
-                                    setFrame((current) => centerFrame(current, size, stageDimensions));
-                                }}
-                                style={loaded ? { width: geometry.width, height: geometry.height, left: geometry.left, top: geometry.top } : undefined}
-                            />
-                            <div
-                                className={styles.cropGuide}
-                                style={{ width: frame.width, height: frame.height, left: frame.x, top: frame.y }}
-                                onPointerDown={startDrag}
-                            >
-                                {CORNERS.map((corner) => (
-                                    <span
-                                        key={corner}
-                                        className={`${styles.resizeHandle} ${styles[corner]}`}
-                                        onPointerDown={(event) => startResize(event, corner)}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-                        <div className={styles.cropHint}>
-                            <Move size={14} /> Drag the frame to move it, or drag a corner to resize it
-                        </div>
-                        <div className={styles.actions}>
-                            <button type="button" className={styles.secondaryButton} onClick={() => { setSource(undefined); setError(""); }}>
-                                <RotateCcw size={15} /> Choose another
-                            </button>
-                            <button type="button" className={styles.primaryButton} onClick={saveCrop} disabled={!loaded}>
-                                <Check size={15} /> Save photo
-                            </button>
-                        </div>
-                    </>
-                )}
+            {!source ? (
+                <label className={styles.uploadBox}>
+                    <ImagePlus size={28} />
+                    <strong>Upload a {imageLabel} photo</strong>
+                    <span>JPG, PNG, or WEBP up to 10 MB</span>
+                    <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onChange={(event) => selectImage(event.target.files?.[0])} />
+                </label>
+            ) : (
+                <>
+                    <div ref={stageRef} className={styles.cropArea}>
+                        <img
+                            ref={imageRef}
+                            src={source}
+                            alt={`Uploaded ${imageLabel} image`}
+                            onLoad={(event) => {
+                                const image = event.currentTarget;
+                                const size = { width: image.naturalWidth, height: image.naturalHeight };
 
-                {error && <p className={styles.error} role="alert">{error}</p>}
-                <button type="button" className={styles.cancelButton} onClick={onCancel}>Cancel</button>
+                                // Reject images with excessive pixel dimensions.
+                                if (size.width * size.height > MAX_IMAGE_PIXELS) {
+                                    setImageSize({ width: 0, height: 0 });
+                                    setError("Image dimensions are too large. Please choose a smaller image.");
+                                    return;
+                                }
+
+                                const stage = stageRef.current;
+                                const stageDimensions = stage
+                                    ? { width: stage.clientWidth, height: stage.clientHeight }
+                                    : stageSize;
+                                setError("");
+                                setImageSize(size);
+                                setStageSize(stageDimensions);
+                                setFrame((current) => centerFrame(current, size, stageDimensions));
+                            }}
+                            onError={() => {
+                                setImageSize({ width: 0, height: 0 });
+                                setError("Unable to load this image. Please choose another file.");
+                            }}
+                            style={loaded ? { width: geometry.width, height: geometry.height, left: geometry.left, top: geometry.top } : undefined}
+                        />
+                        <div
+                            className={styles.cropGuide}
+                            style={{ width: frame.width, height: frame.height, left: frame.x, top: frame.y }}
+                            onPointerDown={startDrag}
+                        >
+                            {CORNERS.map((corner) => (
+                                <span
+                                    key={corner}
+                                    className={`${styles.resizeHandle} ${styles[corner]}`}
+                                    onPointerDown={(event) => startResize(event, corner)}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                    <div className={styles.cropHint}>
+                        <Move size={14} /> Drag the frame to move it, or drag a corner to resize it
+                    </div>
+                    <div className={styles.actions}>
+                        <button type="button" className={styles.secondaryButton} onClick={() => { setSource(undefined); setError(""); }}>
+                            <RotateCcw size={15} /> Choose another
+                        </button>
+                        <button type="button" className={styles.primaryButton} onClick={saveCrop} disabled={!loaded}>
+                            <Check size={15} /> Save photo
+                        </button>
+                    </div>
+                </>
+            )}
+
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <button type="button" className={styles.cancelButton} onClick={onCancel}>Cancel</button>
         </Modal>
     );
 }

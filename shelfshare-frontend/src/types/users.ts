@@ -17,24 +17,43 @@ export type User = {
   bio?: string;
 };
 
-const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;
 
-// Password validation function
+// Password must contain at least 8 characters,
+// including uppercase, lowercase, a number, and a special character.
+// Only printable ASCII characters are allowed.
 export const validatePassword = (password: string): boolean => {
   return getPasswordError(password) === null;
 };
 
-// Get password validation error message
 export const getPasswordError = (password: string): string | null => {
   if (password.length < MIN_PASSWORD_LENGTH) {
     return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
   }
+
   if (password.length > MAX_PASSWORD_LENGTH) {
     return `Password must not exceed ${MAX_PASSWORD_LENGTH} characters`;
   }
-  if (!/^[\x20-\x7E]+$/.test(password)) {
-    return "Password contains unsupported characters";
+
+  if (!/^[\x21-\x7E]+$/.test(password)) {
+    return "Password can only contain English letters, numbers, and printable symbols (no spaces)";
+  }
+
+  if (!/[A-Z]/.test(password)) {
+    return "Password must contain at least one uppercase letter";
+  }
+
+  if (!/[a-z]/.test(password)) {
+    return "Password must contain at least one lowercase letter";
+  }
+
+  if (!/[0-9]/.test(password)) {
+    return "Password must contain at least one number";
+  }
+
+  if (!/[^A-Za-z0-9\s]/.test(password)) {
+    return "Password must contain at least one special character";
   }
 
   return null;

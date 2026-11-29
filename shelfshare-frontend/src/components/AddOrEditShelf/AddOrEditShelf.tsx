@@ -33,7 +33,7 @@ export default function AddOrEditShelf({ shelf, onSave, onCancel }: Props) {
 			</div>
 			{/*Shelf */}
 			<label className={styles.label} htmlFor="shelf-name">Shelf name</label>
-			<input id="shelf-name" className={styles.input} value={name} onChange={(event) => setName(event.target.value)} autoFocus required />
+			<input id="shelf-name" className={styles.input} value={name} maxLength={50} onChange={(event) => setName(event.target.value)} autoFocus required />
 			{/*Buttons/Actions */}
 			<div className={styles.actions}>
 				<button type="button" className={styles.cancelButton} onClick={onCancel}>Cancel</button>

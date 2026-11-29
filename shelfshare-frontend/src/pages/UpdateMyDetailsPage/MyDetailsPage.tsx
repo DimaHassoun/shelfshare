@@ -5,6 +5,8 @@ import { selectUserById, updateUser } from "../../Store/sliceUsers.ts";
 import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
 import styles from "./MyDetailsPage.module.css";
 import Modal from "../../components/Modal/Modal.tsx";
+import { getUsernameError } from "../../types/users.ts";
+import { notifyToast } from "../../utils/toastEvents.ts";
 
 type EditableField = "Fname" | "Lname" | "mail" | "username";
 
@@ -34,14 +36,27 @@ export default function MyDetailsPage() {
     // Ignore blank values and save a trimmed field value to the user's account.
     function saveField(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!editingField || !draftValue.trim()) return;
+        if (!editingField) return;
+        const value = draftValue.trim();
+        if (!value) {
+            notifyToast(`${fieldLabels[editingField]} is required`, "error");
+            return;
+        }
+        if (editingField === "username") {
+            const error = getUsernameError(value);
+
+            if (error) {
+                notifyToast(error, "error");
+                return;
+            }
+        }
         dispatch(updateUser({ userId: currentUserId, changes: { [editingField]: draftValue.trim() } }));
         closeEditor();
     }
 
     return (
         <main className={styles.page}>
-            <button type="button" className={styles.backButton} onClick={() => navigate("/")}><ArrowLeft size={16} /> Back to my library</button>
+            <button type="button" className={styles.backButton} onClick={() => navigate("/library")}><ArrowLeft size={16} /> Back to my library</button>
             <section className={styles.card}>
                 <p className={styles.eyebrow}>Account details</p>
                 <h1>My details</h1>
@@ -63,18 +78,22 @@ export default function MyDetailsPage() {
             </section>
             {/* Render the dialog only while a field is selected for editing. */}
             {editingField && <Modal onClose={closeEditor} size="compact" panelClassName={styles.dialog} ariaLabelledBy="edit-detail-title">
-                    <div className={styles.dialogHeading}>
-                        <div><p className={styles.eyebrow}>Account details</p><h2 id="edit-detail-title">Edit {fieldLabels[editingField]}</h2></div>
-                        <button type="button" className={styles.closeButton} onClick={closeEditor} aria-label="Close"><X size={17} /></button>
+                <div className={styles.dialogHeading}>
+                    <div><p className={styles.eyebrow}>Account details</p><h2 id="edit-detail-title">Edit {fieldLabels[editingField]}</h2></div>
+                    <button type="button" className={styles.closeButton} onClick={closeEditor} aria-label="Close"><X size={17} /></button>
+                </div>
+                <form onSubmit={saveField}>
+                    <label className={styles.dialogLabel} htmlFor="detail-value">{fieldLabels[editingField]}</label>
+                    <input id="detail-value" className={styles.dialogInput} type={editingField === "mail" ? "email" : "text"} value={draftValue}
+                        maxLength={
+                            editingField === "username" ? 30
+                                : editingField === "mail" ? 254 : 50
+                        } onChange={(event) => setDraftValue(event.target.value)} required autoFocus />
+                    <div className={styles.dialogActions}>
+                        <button type="button" className={styles.cancelButton} onClick={closeEditor}>Cancel</button>
+                        <button type="submit" className={styles.saveButton}>Save</button>
                     </div>
-                    <form onSubmit={saveField}>
-                        <label className={styles.dialogLabel} htmlFor="detail-value">{fieldLabels[editingField]}</label>
-                        <input id="detail-value" className={styles.dialogInput} type={editingField === "mail" ? "email" : "text"} value={draftValue} onChange={(event) => setDraftValue(event.target.value)} required autoFocus />
-                        <div className={styles.dialogActions}>
-                            <button type="button" className={styles.cancelButton} onClick={closeEditor}>Cancel</button>
-                            <button type="submit" className={styles.saveButton}>Save</button>
-                        </div>
-                    </form>
+                </form>
             </Modal>}
         </main>
     );

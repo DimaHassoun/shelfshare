@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, BookOpen, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { getPasswordError, getUsernameError } from "../../types/users";
 import styles from "./LoginSignup.module.css";
 import { useNavigate } from 'react-router-dom';
@@ -29,17 +29,17 @@ function LoginSignUp() {
 		const formData = new FormData(event.currentTarget);
 		const password = String(formData.get("password") ?? "");
 		const error = isSignup ? getPasswordError(password) : null;
-		const username = String(formData.get("username")?? "");
-		const usernameError = isSignup ?getUsernameError(username): null;
+		const username = String(formData.get("username") ?? "");
+		const usernameError = isSignup ? getUsernameError(username) : null;
 
 		setPasswordError(error);
 		setUsernameError(usernameError)
 		if (!error && !usernameError) {
 			event.currentTarget.reset();
-			navigate("/");
+			navigate("/library");
 		}
-		if(error) notifyToast(String(passwordError), "error");
-		if(usernameError) notifyToast(String(usernameError), "error");
+		if (error) notifyToast(error, "error");
+		if (usernameError) notifyToast(usernameError, "error");
 	};
 
 	/** Switch between login and signup fields and clear any prior validation error. */
@@ -85,28 +85,28 @@ function LoginSignUp() {
 							<div className={styles.fieldGrid}>
 								<label className={styles.fieldLabel}>
 									First name
-									<input name="firstName" required placeholder="First name" />
+									<input name="firstName" required placeholder="First name" maxLength={50}/>
 								</label>
 								<label className={styles.fieldLabel}>
 									Last name
-									<input name="lastName" required placeholder="Last name" />
+									<input name="lastName" required placeholder="Last name"maxLength={50} />
 								</label>
 							</div>
 							<label className={styles.fieldLabel}>
 								Username
-								<input name="username" required placeholder="Choose a library name" />
+								<input name="username" required placeholder="Choose a library name" maxLength={30}/>
 								{usernameError && <span className={styles.errorMessage}>{usernameError}</span>}
 							</label>
 						</>
 					)}
 					<label className={styles.fieldLabel}>
 						Email
-						<input name="email" required placeholder="you@example.com" type="email" />
+						<input name="email" required placeholder="you@example.com" type="email" autoComplete="email" maxLength={254}/>
 					</label>
 					<label className={styles.fieldLabel}>
 						Password
 						<span className={styles.passwordField}>
-							<input name="password" required placeholder="********" type={showPassword ? "text" : "password"} />
+							<input name="password" required placeholder="********" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} maxLength={128}/>
 							<button type="button" onClick={() => setShowPassword((visible) => !visible)}>
 								{showPassword ? "Hide" : "Show"}
 							</button>
@@ -138,7 +138,7 @@ function LoginSignUp() {
 							</label>
 							<label className={styles.fieldLabel}>
 								<span className={styles.fieldTitle}>WhatsApp number <span className={styles.optional}>(optional)</span></span>
-								<input name="whatsAppNumber" placeholder="Your WhatsApp number" type="tel" />
+								<input name="whatsAppNumber" placeholder="Your WhatsApp number" type="tel" maxLength={16}/>
 							</label>
 							<label className={styles.fieldLabel}>
 								<span className={styles.fieldTitle}>Bio <span className={styles.optional}>(optional)</span></span>
@@ -170,7 +170,7 @@ function LoginSignUp() {
 					{isSignup ? "Create my library" : "Open my library"}
 					<ArrowRight size={17} />
 				</button>
-				<p className={styles.authNote}><ShieldCheck size={14} /> For the prototype, this securely simulates authentication.</p>
+				
 			</form>
 			{isImageEditorOpen && (
 				<UpdateUploadImage

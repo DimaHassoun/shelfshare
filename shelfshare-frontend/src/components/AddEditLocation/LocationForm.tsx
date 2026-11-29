@@ -29,12 +29,12 @@ export default function LocationForm({
         <div><p className={styles.eyebrow}>Your saved places</p><h2>Add a location</h2></div>
       </div>
       <div className={styles.twoFields}>
-        <label>City<input value={draft.city} onChange={(event) => onFieldChange("city", event.target.value)} placeholder="City" autoComplete="address-level2" required /></label>
-        <label>Street<input value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)} placeholder="Street" autoComplete="address-line1" required /></label>
+        <label>City<input value={draft.city} onChange={(event) => onFieldChange("city", event.target.value)} placeholder="City" autoComplete="address-level2" maxLength={50} required /></label>
+        <label>Street<input value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)} placeholder="Street" autoComplete="address-line1" maxLength={100} required /></label>
       </div>
       <div className={styles.twoFields}>
-        <label>House number <span className={styles.optional}>(optional)</span><input value={draft.houseNum ?? ""} onChange={(event) => onFieldChange("houseNum", event.target.value)} placeholder="House number" /></label>
-        <label>Apartment number <span className={styles.optional}>(optional)</span><input value={draft.apartmentNum ?? ""} onChange={(event) => onFieldChange("apartmentNum", event.target.value)} placeholder="Apartment number" /></label>
+        <label>House number <span className={styles.optional}>(optional)</span><input value={draft.houseNum ?? ""} maxLength={10} onChange={(event) => onFieldChange("houseNum", event.target.value)} placeholder="House number" /></label>
+        <label>Apartment number <span className={styles.optional}>(optional)</span><input value={draft.apartmentNum ?? ""} maxLength={10} onChange={(event) => onFieldChange("apartmentNum", event.target.value)} placeholder="Apartment number" /></label>
       </div>
       {error && <p className={styles.formError} role="alert">{error}</p>}
       <div className={styles.actions}>

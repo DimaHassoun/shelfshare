@@ -61,7 +61,7 @@ export default function Navbar() {
         {/*My library */}
         <li>
           <NavLink
-            to="/"
+            to="/library"
             end
             className={({ isActive }) => `${styles.linkButton} ${isActive ? styles.active : ""}`}
           >
@@ -76,7 +76,7 @@ export default function Navbar() {
         <button
           type="button"
           className={styles.accountButton}
-          onClick={() => navigate("/profile")}
+          onClick={() => navigate(`/profile/${encodeURIComponent(currentUser?.username ?? "")}`)}
           aria-label="Open profile"
         >
           <img src={currentUser?.image || DEFAULT_PROFILE_IMAGE} alt={currentUser?.Fname ?? "Profile"} />

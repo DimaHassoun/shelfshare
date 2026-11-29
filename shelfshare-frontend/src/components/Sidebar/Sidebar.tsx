@@ -86,7 +86,7 @@ export default function Sidebar({ isCollapsed }: Props) {
         dispatch(deleteShelfThunk(shelf.id));
         notifyToast("Shelf deleted.");
         setEditDelMenu(null);
-        if (location.pathname === `/library/shelf/${encodeURIComponent(shelf.id)}`) navigate("/");
+        if (location.pathname === `/library/shelf/${encodeURIComponent(shelf.id)}`) navigate("/library");
     }
 
     function requestShelfDeletion(shelf: Shelf) {
@@ -118,7 +118,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                         <p className={styles.brandSubtitle}>Your shelves, your story</p>
                     </div>
                 </div>
-                <NavLink to="/profile" className={styles.userSummary} onClick={closeSidebarOnMobile}>
+                <NavLink to={`/profile/${encodeURIComponent(currentUser?.username ?? "")}`} className={styles.userSummary} onClick={closeSidebarOnMobile}>
                     <img
                         src={currentUser?.image || DEFAULT_PROFILE_IMAGE}
                         alt={currentUser ? `${currentUser.Fname} ${currentUser.Lname}` : "Profile"}
@@ -194,7 +194,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     )}
                 </div>
 
-                <NavLink to="/profile/details" className={styles.updateDetails} onClick={closeSidebarOnMobile}>
+                <NavLink to={`/profile/${encodeURIComponent(currentUser?.username ?? "")}/details`} className={styles.updateDetails} onClick={closeSidebarOnMobile}>
                     <Settings size={14} /><span>Update details</span>
                 </NavLink>
 

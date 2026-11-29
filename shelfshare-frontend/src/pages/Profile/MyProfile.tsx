@@ -64,7 +64,7 @@ export default function MyProfile() {
 
     return (
         <main className={styles.profilePage}>
-            <button type="button" className={styles.backButton} onClick={() => navigate("/")}>
+            <button type="button" className={styles.backButton} onClick={() => navigate("/library")}>
                 <ArrowLeft size={16} /> Back to my library
             </button>
 
@@ -169,7 +169,7 @@ export default function MyProfile() {
                         <button type="button" className={styles.closeButton} onClick={() => setIsProfileEditorOpen(false)} aria-label="Close"><X size={18} /></button>
                     </div>
                     <img className={styles.editImagePreview} src={draftImage} alt="Profile preview" />
-                    <label className={styles.fieldLabel}>Bio<textarea value={draftBio} onChange={(event) => setDraftBio(event.target.value)} placeholder="Tell readers a little about you" rows={5} /></label>
+                    <label className={styles.fieldLabel}>Bio<textarea value={draftBio} onChange={(event) => setDraftBio(event.target.value)} maxLength={500} placeholder="Tell readers a little about you" rows={5} /></label>
                     <div className={styles.editActions}>
                         <button type="button" className={styles.quietButton} onClick={() => { setIsProfileEditorOpen(false); setIsImageEditorOpen(true); }}><Pencil size={15} /> Change photo</button>
                         <button type="button" className={styles.deleteButton} onClick={() => setDraftImage(DEFAULT_PROFILE_IMAGE)}><Trash2 size={15} /> Delete photo</button>

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { DEFAULT_BOOK_IMAGE } from "../../constants/images.ts";
 //types
 import type { ShelfIdBrand } from "../../types/brand.ts";
+import { getPriceError } from "../../types/book.ts";
 import type { Book, NewBook } from "../../types/book.ts";
 import { useCurrentUserId, useAppSelector } from "../../Store/hooks.ts";
 //store
@@ -59,7 +60,7 @@ export default function AddOrEditBook(props: Props) {
     description: "",
     condition: "Very good",
     status: "sale",
-    price: "$0",
+    price: "₪0",
     createdAt: "Just now",
     photo: DEFAULT_BOOK_IMAGE,
   });
@@ -119,22 +120,35 @@ export default function AddOrEditBook(props: Props) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (actionType === "add" && !validateShelf("Select a shelf before adding a book.")) return;
+    const description = draft.description.trim();
+    if (!description) {
+      setFormError("Description is required.");
+      return;
+    }
+    const bookDraft = { ...draft, description };
     if (draft.genre.length === 0) {
       setFormError("Select at least one genre.");
       return;
     }
+    if (draft.status === "sale") {
+      const priceError = getPriceError(draft.price ?? "");
+      if (priceError) {
+        setFormError(priceError);
+        return;
+      }
+    }
     if (props.actionType === "edit") {
       if (!book) return;
       if (draft.status === "sale") {
-        props.onSave({ ...draft, id: book.id, ownerId: book.ownerId, status: "sale", price: draft.price ?? "$0" });
+        props.onSave({ ...bookDraft, id: book.id, ownerId: book.ownerId, status: "sale", price: draft.price ?? "₪0" });
       } else {
-        const { price, ...bookDetails } = draft;
+        const { price, ...bookDetails } = bookDraft;
         void price;
         props.onSave({ ...bookDetails, id: book.id, ownerId: book.ownerId, status: draft.status });
       }
     } else {
       if (!shelfId) return;
-      props.onCreateBook(draft, shelfId);
+      props.onCreateBook(bookDraft, shelfId);
     }
   }
 
@@ -142,7 +156,7 @@ export default function AddOrEditBook(props: Props) {
   function setStatus(status: Book["status"]) {
     setDraft((currentBook) => {
       if (status === "sale") {
-        return { ...currentBook, status, price: currentBook.price ?? "$0" };
+        return { ...currentBook, status, price: currentBook.price ?? "₪0" };
       }
       const nextBook = { ...currentBook, status };
       delete nextBook.price;

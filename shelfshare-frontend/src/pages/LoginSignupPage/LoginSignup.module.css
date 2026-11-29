@@ -293,17 +293,6 @@
 	transform: translateY(-1px);
 }
 
-.authNote {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	margin: 19px 0 0;
-	color: var(--color-text-label);
-	font: 0.68rem/1.5 Arial, sans-serif;
-	text-align: center;
-}
-
 @media (max-width: 800px) {
 	.page {
 		grid-template-columns: 1fr;

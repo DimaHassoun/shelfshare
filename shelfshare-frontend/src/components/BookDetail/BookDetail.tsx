@@ -1,7 +1,7 @@
 /**Created By Dima H App BookShelf*/
 
 //imports:
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
 
@@ -32,6 +32,7 @@ type Props = {
 };
 
 export default function BookDetail({ shelfId, book, onClose }: Props) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const userId = useCurrentUserId();
   // Get the book owner's information from the Redux store
   const bookOwner = useAppSelector((state) =>
@@ -47,6 +48,45 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const isAllBooks = shelfId === ALL_BOOKS_SHELF_ID;
+
+  useLayoutEffect(() => {
+    const title = titleRef.current;
+    const context = document.createElement("canvas").getContext("2d");
+    if (!title || !context) return;
+
+    const fitTitle = () => {
+      const currentTitle = titleRef.current;
+      if (!currentTitle) return;
+
+      currentTitle.style.removeProperty("font-size");
+      const titleStyle = window.getComputedStyle(currentTitle);
+      const availableWidth = currentTitle.clientWidth;
+      if (!availableWidth) return;
+
+      const baseFontSize = parseFloat(titleStyle.fontSize);
+      context.font = `${titleStyle.fontStyle} ${titleStyle.fontWeight} ${titleStyle.fontSize} ${titleStyle.fontFamily}`;
+      const letterSpacing = parseFloat(titleStyle.letterSpacing) || 0;
+      const text = currentTitle.textContent ?? "";
+      const textWidth = context.measureText(text).width
+        + Math.max(0, text.length - 1) * letterSpacing;
+      if (textWidth <= availableWidth) return;
+
+      const minFontSize = Math.min(24, baseFontSize);
+      const fontSize = Math.max(minFontSize, baseFontSize * availableWidth / textWidth);
+      currentTitle.style.fontSize = `${fontSize}px`;
+    };
+
+    fitTitle();
+    const observer = new ResizeObserver(fitTitle);
+    observer.observe(title);
+    window.addEventListener("resize", fitTitle);
+    document.fonts.ready.then(fitTitle);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fitTitle);
+    };
+  }, [book.title]);
 
 
   function onEdit(updatedBook: Book) {
@@ -124,7 +164,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
           {/* Genre */}
           <p className={styles.eyebrow}>{book.genre.join(", ")}</p>
           {/* Title */}
-          <h2 className={styles.title}>{book.title}</h2>
+          <h2 ref={titleRef} className={styles.title}>{book.title}</h2>
           {/* Author */}
           <h3 className={styles.author}>by {book.author}</h3>
 
