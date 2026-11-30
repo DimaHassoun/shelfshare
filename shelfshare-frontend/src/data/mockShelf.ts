@@ -3,8 +3,8 @@ import type { Shelf } from "../types/shelf";
 import type { ShelfIdBrand, UserIdBrand } from "../types/brand";
 
 export const mockShelves: Shelf[] = [
-  { id: "shelf-1" as ShelfIdBrand, name: "Letting go, gently", ownerId: "1" as UserIdBrand },
-  { id: "shelf-2" as ShelfIdBrand, name: "Stories for a rainy day", ownerId: "1" as UserIdBrand },
-  { id: "shelf-3" as ShelfIdBrand, name: "Pass these along", ownerId: "3" as UserIdBrand },
-  { id: "shelf-4" as ShelfIdBrand, name: "Mystery thriller", ownerId: "1" as UserIdBrand },
+  { id: "shelf-1" as ShelfIdBrand, name: "Shelf 1", ownerId: "1" as UserIdBrand },
+  { id: "shelf-2" as ShelfIdBrand, name: "shelf 2", ownerId: "1" as UserIdBrand },
+  { id: "shelf-3" as ShelfIdBrand, name: "User 3 shelf", ownerId: "3" as UserIdBrand },
+  { id: "shelf-4" as ShelfIdBrand, name: "shelf 3", ownerId: "1" as UserIdBrand },
 ];

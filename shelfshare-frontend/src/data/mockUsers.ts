@@ -10,7 +10,7 @@ export const mockUsers: User[] = [
     username: 'johndoe',
     mail: 'john.doe@example.com',
     passward: 'Secure@123', // Password1 format
-    image: "https://images3.penguinrandomhouse.com/author/2157592",
+    image: "/AvatarUser1.png",
     bio: "Hi, I'm John Doe, an avid reader and book collector. I love sharing my favorite reads with fellow book enthusiasts.",
     sharesEmail: true,
     PreferredHandOff: "Meet in person",

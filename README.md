@@ -1,174 +1,131 @@
-# ShelfShare 📚
-### A little corner of the internet for people who love books.
+# ShelfShare
 
----
+**A full-stack book-sharing platform where readers organize their physical books on digital shelves and discover other people's libraries.**
 
-## About the Project
+`Java` · `Spring Boot` · `MySQL` · `React` · `TypeScript` · `Redux Toolkit`
 
-ShelfShare started with a personal love for reading.
-
-I started reading regularly during COVID, initially as a way to improve my English. What began as a learning goal gradually turned into a hobby I can't imagine living without.
-
-Over the years, I've come across countless videos of book lovers discovering little community libraries: those charming, birdhouse-shaped wooden boxes filled with books, where people leave books for others to discover, take something they like, or leave something behind.
-
-I loved the idea behind these libraries. They represent something I find special about reading: books don't have to stay with one person. They can travel, find new readers, and connect people who might otherwise never meet.
-
-That inspired me to create ShelfShare.
-
-I wanted to bring some of that experience into a virtual space: a cozy place where readers can create their own digital libraries, organize their collections, discover other readers' books, and decide what they want to share.
-
-Not every book needs to be for sale or giveaway. Sometimes you simply want to show someone what's on your bookshelf.
-
-**ShelfShare is about making books discoverable and bringing readers a little closer together.**
-
-## What is ShelfShare?
-
-ShelfShare is a book-sharing and library-discovery web application where users can create and manage their own digital bookshelves.
-
-Users can upload their physical books, organize them into customizable shelves, and choose how each book is presented:
-
-- **Just displaying:** Share your collection without making books available to others.
-- **For sale:** List books you'd like to sell.
-- **Free to take:** Offer books to other readers for free.
-
-Other users can explore libraries, discover books, browse collections, and potentially connect with readers who share similar interests.
-
-ShelfShare acts as a platform for discovering books and connecting readers. The actual arrangements between users, such as purchasing, collecting, or handing over books, are handled directly between them through their preferred communication method.
-
-## Features
-
-### Personal Library Management
-- Create and customize personal bookshelves.
-- Upload photos of physical books.
-- Add and manage book information.
-- Organize books into multiple shelves.
-- Choose whether books are displayed, offered for free, or listed for sale.
-
-### Discover & Explore
-- Browse other users' libraries.
-- Explore bookshelves and their collections.
-- Search for books by title or author.
-- Discover new books and readers.
-
-### User Profiles
-- Create a personal reading space.
-- Display your book collection.
-- Manage profile information and privacy preferences.
-- Choose what information you share with other users.
+> **Status: work in progress.** The React frontend runs on mock data. The Spring Boot REST API is built and tested for shelves, books, book–shelf links and locations. Connecting the two, authentication and image upload are the next stages (see [Roadmap](#roadmap)).
 
 ## Screenshots
 
-*Screenshots of the application will be added here as development progresses.*
+### My Library
+![My Library](images/screenshots/library.png)
 
-## Technology Stack
+### Shelf View
+![Shelf View](images/screenshots/shelf.png)
 
-The project is being developed using the following technologies:
-
-| Category | Technology |
-|---|---|
-| Frontend | React |
-| Language | TypeScript |
-| Build Tool | Vite |
-| Styling | CSS Modules |
-| State Management | Redux |
-| Backend | Java & Spring Boot (planned) |
-| Database | To be determined |
-| Version Control | Git & GitHub |
-
-### Architecture
-
-ShelfShare is organized into two main parts:
-
-**Frontend:** A React and TypeScript application responsible for the user interface, interactive components, and client-side state management.
-
-**Backend (in development):** Planned as a Java Spring Boot application responsible for business logic, data persistence, user management, and communication with the frontend through REST APIs.
-
-The goal is to develop a structured full-stack application with a clear separation between presentation, business logic, and data management.
-
-## Project Structure
-
-```text
-ShelfShare/
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── data/
-│   │   ├── types/
-│   │   └── ...
-│   ├── public/
-│   └── package.json
-│
-├── backend/
-│   └── (Spring Boot application - planned)
-│
-└── README.md
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js
-- npm
-- Git
-
-### Installation
-
-1. Clone the repository:
-
-```bash
-git clone <repository-url>
-```
-
-2. Navigate to the frontend directory:
-
-```bash
-cd ShelfShare/frontend
-```
-
-3. Install dependencies:
-
-```bash
-npm install
-```
-
-4. Start the development server:
-
-```bash
-npm run dev
-```
-
-5. Open the local URL provided by Vite in your browser.
-
-*Backend setup instructions will be added once the Spring Boot application is implemented.*
-
-## Future Development
-
-ShelfShare is an ongoing project, and there is still plenty I'd like to explore and build.
-
-Some of the planned improvements include:
-
-- Developing the Java Spring Boot backend.
-- Integrating a relational database.
-- Connecting the frontend to real backend APIs.
-- Implementing user registration and authentication.
-- Adding secure image uploads and storage.
-- Expanding book discovery and search capabilities.
-- Developing more ways for readers to connect and communicate.
-- Improving the overall user experience and responsiveness.
-
-## Why I Built This
-
-Beyond the technical experience, ShelfShare is a project I genuinely care about.
-
-It gives me the opportunity to combine something I've loved doing for years with something I'm working towards professionally: software development.
-
-Building ShelfShare allows me to explore full-stack development, practice software architecture, work with different technologies, and turn an idea into a functioning application.
-
-More importantly, I hope it can eventually become a small community where books find new homes and readers find one another.
+### Discover
+![Discover](images/screenshots/discover.png)
 
 ---
 
-**Built with curiosity, a love for books, and plenty of coffee. ☕📖**
+## Overview
+
+Users list the real, physical books they own, arrange them on customizable shelves, and choose how each book is offered:
+
+| Status           | Meaning                                       |
+| ---------------- | --------------------------------------------- |
+| **Display only** | Visible on the shelf, not available to others |
+| **For sale**     | Listed with a price (ILS)                     |
+| **Free**         | Offered as a giveaway                         |
+
+Other users can browse libraries and shelves. ShelfShare only helps readers find each other; the hand-over itself is arranged directly between users.
+
+## What is implemented
+
+**Frontend (React + TypeScript, mock data)**
+- Personal library with multiple shelves; add, edit, delete and move books between shelves.
+- Discover page with library cards and title search; other users' libraries and profiles.
+- Profile with privacy controls (what contact details and address are shared) and saved locations.
+- Shelf page with search, sort, status/genre filters and responsive pagination.
+- Image upload with client-side crop, shared modal system (focus handling, nested dialogs), toast notifications.
+
+**Backend (Java + Spring Boot)**
+- REST API for shelves, books (with a closed set of genres), book–shelf links and user locations.
+- MySQL schema managed with Flyway migrations; JPA/Hibernate mapping.
+- Request validation and one consistent error format (400, 404, 409, 503).
+
+## Engineering highlights
+
+- **Data integrity in the database, not only in code.** Composite foreign keys guarantee a book can only sit on a shelf with the same owner; CHECK constraints enforce valid statuses and prices; cascade and restrict rules decide what happens on delete.
+- **Per-user ownership rules.** Every change is looked up by id *and* owner, so another user's resource and a missing one return the identical 404. The client can never supply an owner id.
+- **Concurrency.** Rules that no constraint can express (a book must stay on at least one shelf, a shelf must be empty to be deleted, a cap on locations per user) are protected with transactions and pessimistic row locks taken in one fixed order to avoid deadlocks. Lock timeouts return a 503 with `Retry-After`.
+- **Query performance and paging.** A shelf's books are read with a fixed number of SQL statements; an N+1 problem was measured and removed. Lists are paged on the server: size is capped (400 instead of silently clamping), the offset depth is limited, and sorting uses a whitelist of keys that always ends with the id, so pages never repeat or skip rows. Paging a collection fetch join is done in two steps (a page of ids, then one fetch join) instead of letting Hibernate slice in memory.
+- **Safe search and filters.** Search text has a length limit and `%`, `_` and `\` are escaped so they match literally; status and genre are enums, so an unknown value is a 400. The same filter is applied to the page query and the count query, and a book keeps all its genres when filtered by one.
+- **Tested against a real database.** Integration tests run on MySQL in a container (Testcontainers), including two-user ownership tests, concurrent-request race tests and deterministic lock-wait tests. Architecture rules (for example, which service may create books) are also checked by a test.
+
+## Tech stack
+
+| Layer    | Technology                                                                |
+| -------- | ------------------------------------------------------------------------- |
+| Frontend | React, TypeScript, Vite, Redux Toolkit, React Router, CSS Modules, Vitest |
+| Backend  | Java, Spring Boot, Spring Data JPA / Hibernate, Maven                     |
+| Database | MySQL 8, Flyway migrations                                                |
+| Testing  | JUnit 5, MockMvc, Testcontainers                                          |
+| Tooling  | Git, GitHub                                                               |
+
+## Architecture
+
+The backend is organized **by feature** (`shelf`, `book`, `bookshelf`, `location`, `user`, `common`), with controller → service → repository layers inside each feature. Controllers return DTOs, never entities; services own transactions and business rules; features talk to each other through services, not repositories.
+
+### API overview
+
+| Resource         | Endpoints                                                                                                                                                                                                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shelves          | `GET /api/shelves?page&size` (the caller's own shelves, paged), `GET/PUT /api/shelves/{id}`, `DELETE /api/shelves/{id}`, `POST /api/shelves`                                                                                                                                                                                  |
+| Books on a shelf | `GET /api/shelves/{shelfId}/books?page&size&sort&direction&status&genre&q` (`sort` = `TITLE`, `AUTHOR` or `ADDED`; `direction` = `ASC` or `DESC`; size 1 to 50; `q` 2 to 50 characters), `POST /api/shelves/{shelfId}/books`, `PUT` / `DELETE /api/shelves/{shelfId}/books/{bookId}`, `POST /api/shelves/books/{bookId}/move` |
+| Books            | `GET/PUT/DELETE /api/books/{id}`                                                                                                                                                                                                                                                                                              |
+| Locations        | `GET/POST /api/locations`, `DELETE /api/locations/{id}`, `PUT /api/locations/{id}/public`, `DELETE /api/locations/public`                                                                                                                                                                                                     |
+
+> **Security note:** real authentication is not implemented yet. During development the caller is a fixed demo user that only exists under the `dev` Spring profile; the application refuses to start without it.
+
+## Getting started
+
+### Frontend
+
+Prerequisites: Node.js and npm.
+
+```bash
+cd shelfshare-frontend
+npm install
+npm run dev        # open the URL printed by Vite
+npm test           # unit tests (Vitest)
+```
+
+### Backend
+
+Prerequisites: JDK `21`, Maven, MySQL 8, and Docker (only for the tests).
+
+```bash
+cd shelfshare-backend
+# Provide the database URL, user and password as environment variables
+# (see src/main/resources/application.properties for the property names).
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev # Flyway creates the schema on startup
+./mvnw test                                  # needs Docker running (Testcontainers)
+```
+
+## Roadmap
+
+- [x] React frontend on mock data
+- [x] Spring Boot API: shelves, books, genres, book–shelf links, locations
+- [x] Flyway migrations, validation, error handling
+- [x] Integration and concurrency tests on MySQL
+- [x] Server-side pagination and sorting (size cap, offset limit, sort whitelist)
+- [x] Server-side search and filters on a shelf (title/author, status, genre)
+- [ ] Discover across users
+- [ ] User profiles and privacy rules enforced on the server
+- [ ] Authentication and registration (Spring Security)
+- [ ] Connect the frontend to the real API
+- [ ] Secure image upload and storage
+
+## About this project
+
+I started reading regularly during COVID to improve my English, and it turned into a hobby I can't do without. I loved the idea of community libraries, the little wooden boxes where people leave and take books, and wanted to bring some of that into a virtual space where readers can show their collection and choose what to share.
+
+ShelfShare is also my main practice project for full-stack development. I write all the code myself; I learned Spring Boot through a structured series of lessons with an AI mentor that reviews my code and challenges my decisions.
+
+## Author
+
+**Dima Hassoun**, Information Systems graduate from the University of Haifa 2026.
+[LinkedIn](https://www.linkedin.com/in/dima-hassoun-37070b411/)
+[GitHub](https://github.com/DimaHassoun)
