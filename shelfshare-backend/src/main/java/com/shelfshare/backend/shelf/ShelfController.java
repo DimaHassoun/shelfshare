@@ -1,9 +1,9 @@
 package com.shelfshare.backend.shelf;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,8 +11,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.shelfshare.backend.common.PageResponse;
+import com.shelfshare.backend.common.PageRules;
 
 import jakarta.validation.Valid;
 
@@ -21,20 +24,22 @@ import jakarta.validation.Valid;
 public class ShelfController {
 
     private final ShelfService shelfService;
-    
 
     public ShelfController(ShelfService shelfService) {
         this.shelfService = shelfService;
     }
 
     @GetMapping
-    public List<ShelfResponse> getShelves() {
-        return shelfService.findAll().stream().map(this::toResponse).toList();
+    public PageResponse<ShelfResponse> getShelves(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = PageRules.DEFAULT_SIZE) int size) {
+        Page<Shelf> shelves = shelfService.findOwn(page, size);
+        return PageResponse.of(shelves.getContent().stream().map(this::toResponse).toList(), shelves);
     }
 
     @GetMapping("/{id}")
     public ShelfResponse getShelf(@PathVariable UUID id) {
-        return toResponse(shelfService.getById(id.toString())) ;
+        return toResponse(shelfService.getById(id.toString()));
     }
 
     @PostMapping
@@ -51,10 +56,9 @@ public class ShelfController {
     }
 
     private ShelfResponse toResponse(Shelf shelf) {
-    return new ShelfResponse(
-            shelf.getId(),
-            shelf.getName(),
-            shelf.getOwnerId()
-    );
-}
+        return new ShelfResponse(
+                shelf.getId(),
+                shelf.getName(),
+                shelf.getOwnerId());
+    }
 }

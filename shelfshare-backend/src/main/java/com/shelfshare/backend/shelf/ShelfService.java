@@ -1,7 +1,5 @@
 package com.shelfshare.backend.shelf;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,22 +9,26 @@ import com.shelfshare.backend.user.User;
 import com.shelfshare.backend.user.UserService;
 import org.springframework.transaction.annotation.Propagation;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import com.shelfshare.backend.common.PageRules;
+
 @Service
 public class ShelfService {
 
     private final ShelfRepository shelfRepository;
     private final UserService userService;
     private final CurrentUser currentUser;
+    /*
+     * Server-chosen sort for the shelf list. Field names must match Shelf (checked
+     * by the paging test).
+     */
+    private static final Sort OWN_SHELVES_SORT = Sort.by("name", "id");
 
     public ShelfService(ShelfRepository shelfRepository, UserService userService, CurrentUser currentUser) {
         this.shelfRepository = shelfRepository;
         this.userService = userService;
         this.currentUser = currentUser;
-    }
-
-    @Transactional(readOnly = true)
-    public List<Shelf> findAll() {
-        return shelfRepository.findAll();
     }
 
     @Transactional(readOnly = true)
@@ -71,5 +73,15 @@ public class ShelfService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void delete(Shelf shelf) {
         shelfRepository.delete(shelf);
+    }
+
+    /*
+     * The caller's own shelves, sorted by name then id (server-chosen sort, never
+     * from the client).
+     */
+    @Transactional(readOnly = true)
+    public Page<Shelf> findOwn(int page, int size) {
+        return shelfRepository.findByOwner_Id(currentUser.id(),
+                PageRules.of(page, size, OWN_SHELVES_SORT));
     }
 }

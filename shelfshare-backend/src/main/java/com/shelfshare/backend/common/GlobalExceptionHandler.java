@@ -92,6 +92,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "Conflict");
     }
 
+    @ExceptionHandler(InvalidRequestException.class)
+    public ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
+        log.warn("Invalid request: {}", ex.getMessage());
+        return createProblem(HttpStatus.BAD_REQUEST, ex.getMessage(), "Bad Request");
+    }
+
     @ExceptionHandler(PessimisticLockingFailureException.class)
     public ResponseEntity<ProblemDetail> handleLockFailure(PessimisticLockingFailureException ex) {
         log.warn("Locking failure ({}): {}", ex.getClass().getSimpleName(), ex.getMessage());

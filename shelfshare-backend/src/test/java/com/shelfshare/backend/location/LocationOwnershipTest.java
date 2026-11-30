@@ -2,13 +2,16 @@ package com.shelfshare.backend.location;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
-
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+
+import java.util.concurrent.TimeoutException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import com.shelfshare.backend.support.AbstractIntegrationTest;
 import com.shelfshare.backend.user.User;
@@ -30,6 +36,9 @@ import com.shelfshare.backend.user.User;
 class LocationOwnershipTest extends AbstractIntegrationTest {
 
     private static final int REPEATS = 20;
+
+    @Autowired
+    private PlatformTransactionManager txManager;
 
     private static final String LOCATION_JSON = """
             {"city":"Haifa","street":"Herzl","houseNum":"12","apartmentNum":"4"}
@@ -107,7 +116,10 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         assertThat(count("SELECT COUNT(*) FROM pickup_addresses WHERE id = ?", locA.getId())).isZero();
     }
 
-    /* The DB backstop on its own: no Java code runs, so only ON DELETE SET NULL can clear the pointer. */
+    /*
+     * The DB backstop on its own: no Java code runs, so only ON DELETE SET NULL can
+     * clear the pointer.
+     */
     @Test
     void rawSqlDeleteOfTheLocationClearsThePointer() throws Exception {
         assertThat(setPublic(locA.getId()).getResponse().getStatus()).isEqualTo(204);
@@ -215,7 +227,7 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     /*
      * statuses = [setPublic(L), delete(L)], same user.
      * Allowed: [404, 204] (delete first, set finds no row)
-     *      or  [204, 204] (set first, delete clears the pointer and removes the row).
+     * or [204, 204] (set first, delete clears the pointer and removes the row).
      * Never a 503 (deadlock) or a 500.
      */
     @RepeatedTest(REPEATS)
@@ -234,7 +246,10 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         assertThat(featuredOf(owner)).isNull();
     }
 
-    /* One slot left, two creates at once: exactly one 201 and one 409, never over the cap. */
+    /*
+     * One slot left, two creates at once: exactly one 201 and one 409, never over
+     * the cap.
+     */
     @RepeatedTest(REPEATS)
     void twoCreatesWithOneSlotLeftGiveOne201AndOne409() throws Exception {
         User owner = createUser("cap");
@@ -249,6 +264,33 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         assertThat(statuses).containsExactlyInAnyOrder(201, 409);
         assertThat(count("SELECT COUNT(*) FROM pickup_addresses WHERE owner_id = ?", owner.getId()))
                 .isEqualTo(LocationService.MAX_LOCATION);
+    }
+
+    /*
+     * Deterministic: while the user row is locked, delete must wait (it takes the
+     * user lock first).
+     */
+    @Test
+    void deleteWaitsForTheUserRowLockThenSucceeds() throws Exception {
+        User owner = createUser("w");
+        Location loc = saveLocation(owner, "Haifa", "Herzl");
+
+        TransactionStatus holder = txManager.getTransaction(new DefaultTransactionDefinition());
+        try {
+            jdbc.queryForObject("SELECT id FROM users WHERE id = ? FOR UPDATE", String.class, owner.getId());
+        } catch (RuntimeException e) {
+            txManager.rollback(holder);
+            throw e;
+        }
+        Future<MvcResult> pending = executor.submit(() -> asUser(owner, () -> deleteLocation(loc.getId())));
+        try {
+            assertThrows(TimeoutException.class, () -> pending.get(500, MILLISECONDS));
+        } finally {
+            txManager.commit(holder);
+        }
+
+        assertThat(pending.get(5, SECONDS).getResponse().getStatus()).isEqualTo(204);
+        assertThat(count("SELECT COUNT(*) FROM pickup_addresses WHERE id = ?", loc.getId())).isZero();
     }
 
     // ---------- helpers ----------
@@ -277,7 +319,8 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         String b = userB.getId();
         return jdbc.queryForList(
                 "SELECT id, owner_id, city, street, house_num, apartment_num "
-                        + "FROM pickup_addresses WHERE owner_id IN (?, ?) ORDER BY id", a, b)
+                        + "FROM pickup_addresses WHERE owner_id IN (?, ?) ORDER BY id",
+                a, b)
                 + "|"
                 + jdbc.queryForList(
                         "SELECT id, featured_address_id FROM users WHERE id IN (?, ?) ORDER BY id", a, b);
@@ -297,7 +340,10 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         return result.getResponse().getContentAsString();
     }
 
-    /* Two threads, both acting as the owner, released together by a barrier. Result order = argument order. */
+    /*
+     * Two threads, both acting as the owner, released together by a barrier. Result
+     * order = argument order.
+     */
     private List<Integer> race(User user, Call first, Call second) throws Exception {
         CyclicBarrier start = new CyclicBarrier(2);
         Future<Integer> f1 = executor.submit(() -> asUser(user, () -> {

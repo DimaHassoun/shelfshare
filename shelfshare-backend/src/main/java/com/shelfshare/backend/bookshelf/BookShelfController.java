@@ -1,25 +1,30 @@
 package com.shelfshare.backend.bookshelf;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.shelfshare.backend.book.BookRequest;
 import com.shelfshare.backend.book.BookResponse;
+import com.shelfshare.backend.book.BookStatus;
+import com.shelfshare.backend.book.Genre;
+import com.shelfshare.backend.common.PageResponse;
+import com.shelfshare.backend.common.PageRules;
 
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/api/shelves")
@@ -76,10 +81,19 @@ public class BookShelfController {
         bookShelfService.deleteShelf(id.toString());
     }
 
+    /*
+     * Public read, paged and filtered. Limits are checked in PageRules; an unknown
+     * sort, direction, status or genre gives 400; q must be 2 to 50 characters.
+     */
     @GetMapping("/{shelfId}/books")
-    public ResponseEntity<List<BookResponse>> getBooksFromShelf(@PathVariable UUID shelfId) {
-        List<BookResponse> books = bookShelfService.getBooksFromShelf(shelfId.toString());
-        return ResponseEntity.ok(books);
-    } 
-
+    public PageResponse<BookResponse> getBooksFromShelf(@PathVariable UUID shelfId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = PageRules.DEFAULT_SIZE) int size,
+            @RequestParam(defaultValue = "TITLE") BookSort sort,
+            @RequestParam(required = false) Sort.Direction direction,
+            @RequestParam(required = false) BookStatus status,
+            @RequestParam(required = false) Genre genre,
+            @RequestParam(required = false) String q) {
+        return bookShelfService.getBooksFromShelf(shelfId.toString(), page, size, sort, direction, status, genre, q);
+    }
 }
