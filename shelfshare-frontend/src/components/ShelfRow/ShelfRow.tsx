@@ -3,18 +3,15 @@
 //imports
 // React hooks
 import { useCallback, useLayoutEffect, useRef, useState, type RefCallback } from "react";
-import { useSelector } from "react-redux";
 //types
 import type { Shelf } from "../../types/shelf.ts";
 import type { Book } from "../../types/book";
-import type { RootState } from "../../Store/store.ts";
 //styles
 import styles from "./ShelfRow.module.css";
 //other components
 import BookCard from "../BookCard/BookCard.tsx";
 import SeeAllButton from "../SeeAllButton/SeeAllButten.tsx";
 //redux store
-import { selectUserById } from "../../Store/sliceUsers.ts";
 import { useCurrentUserId } from "../../Store/hooks.ts";
 import { measureShelfFit } from "../../utils/measureShelfFit.ts";
 
@@ -60,11 +57,7 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
 
   // Determines whether there are additional books that are not displayed.
   const hasMoreBooks = visibleBookCount < books.length;
-  /* Retrieves the shelf owner's username from the Redux store.
-  to display the owner's name in preview mode.*/
-  const username = useSelector((state: RootState) =>
-    selectUserById(state, bookshelf.ownerId)?.username,
-  );
+
 
   /**
    * Responsive Book Display
@@ -116,7 +109,6 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
         <div className={styles.heading}>
           <div>
             <h2 className={styles.title}>{bookshelf.name}</h2>
-            <h2 className={styles.titleuser}>{currentUserId === bookshelf.ownerId ? "Me" : username}</h2>
           </div>
         </div>
       )}
@@ -142,7 +134,7 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
           <SeeAllButton shelfId={bookshelf.id} buttonRef={seeAllRef} />
         )}
       </div>
-      
+
       {/* Decorative wooden shelf */}
       <div className={styles.woodShelf}>
         <span />

@@ -16,6 +16,10 @@ public interface LocationRepository extends JpaRepository<Location, String> {
 
         List<Location> findByOwner_IdOrderByCityAscStreetAscIdAsc(String ownerId);
 
+        /* Public tier: city only. Never select street, house or apartment here. */
+        @Query("SELECT l.city FROM Location l WHERE l.id = :id")
+        Optional<String> findCityById(@Param("id") String id);
+
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("""
                         SELECT l FROM Location l

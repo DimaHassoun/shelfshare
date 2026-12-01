@@ -1,6 +1,7 @@
 package com.shelfshare.backend.location;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,13 +36,22 @@ public class LocationService {
     }
 
     /*
+     * Caller must pass a user's featuredAddressId, never an id taken from the
+     * client.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> findCityById(String id) {
+        return locationRepository.findCityById(id);
+    }
+
+    /*
      * Lock order for every operation (one global order): the user row first,
      * then the location row. The user lock is the first statement, so the
      * count below reads data committed by any earlier create.
      */
     @Transactional
     public LocationResponse create(LocationRequest request) {
-        User owner = userService.getByIdForUpdate(currentUser.id());
+        User owner = userService.getByIdForUpdate();
         if (locationRepository.countByOwner_Id(owner.getId()) >= MAX_LOCATION) {
             throw new ConflictException(MSG_LOCATION_LIMIT);
         }
@@ -50,14 +60,17 @@ public class LocationService {
         return LocationResponse.from(locationRepository.save(created));
     }
 
-    /* User row first, then the location row. Clearing the pointer locks only the user row. */
+    /*
+     * User row first, then the location row. Clearing the pointer locks only the
+     * user row.
+     */
     @Transactional
     public void delete(String id) {
-        User owner = userService.getByIdForUpdate(currentUser.id());
+        User owner = userService.getByIdForUpdate();
         Location location = locationRepository.findByIdAndOwner_IdForUpdate(id, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Location", id));
         if (location.getId().equals(owner.getFeaturedAddressId())) {
-            userService.setFeaturedAddressId(owner.getId(), null);
+            userService.setFeaturedAddressId( null);
         }
         locationRepository.delete(location);
     }
@@ -65,15 +78,15 @@ public class LocationService {
     /* Same order as delete: user row first, then the location row. */
     @Transactional
     public void setPublicLocation(String id) {
-        userService.getByIdForUpdate(currentUser.id());
+        userService.getByIdForUpdate();
         Location location = locationRepository.findByIdAndOwner_IdForUpdate(id, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Location", id));
-        userService.setFeaturedAddressId(currentUser.id(), location.getId());
+        userService.setFeaturedAddressId( location.getId());
     }
 
     @Transactional
     public void clearPublicLocation() {
-        userService.getByIdForUpdate(currentUser.id());
-        userService.setFeaturedAddressId(currentUser.id(), null);
+        userService.getByIdForUpdate();
+        userService.setFeaturedAddressId(null);
     }
 }

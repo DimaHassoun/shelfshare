@@ -1,0 +1,270 @@
+package com.shelfshare.backend.user;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import com.shelfshare.backend.location.Location;
+import com.shelfshare.backend.location.LocationRepository;
+import com.shelfshare.backend.support.AbstractIntegrationTest;
+
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+
+@ExtendWith(OutputCaptureExtension.class)
+class UserProfileApiTest extends AbstractIntegrationTest {
+
+    private static final String NUMBER = "+972501234567";
+
+    @Autowired
+    LocationRepository locationRepository;
+
+    @Autowired
+    UserRepository usersRepository;
+    @Autowired
+    UserService userService;
+    @Autowired
+    TransactionTemplate tx;
+
+    private User userWithPrivacy(boolean sharesWhatsApp) {
+        User u = createUser("prof");
+        u.updatePrivacy(true,
+                HandoffMethod.MEET_NEARBY, NUMBER, sharesWhatsApp);
+        return userRepository.save(u);
+    }
+
+    @Test
+    void publicViewOmitsNumberWhenNotShared() throws Exception {
+        User u = userWithPrivacy(false);
+
+        mvc.perform(get("/api/users/{n}", u.getUsername()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(u.getUsername()))
+                .andExpect(jsonPath("$.whatsAppNumber").doesNotExist())
+                .andExpect(jsonPath("$.sharesWhatsApp").doesNotExist())
+                .andExpect(jsonPath("$.id").doesNotExist())
+                .andExpect(jsonPath("$.featuredAddressId").doesNotExist());
+    }
+
+    @Test
+    void publicViewShowsNumberWhenShared() throws Exception {
+        User u = userWithPrivacy(true);
+
+        mvc.perform(get("/api/users/{n}", u.getUsername()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsAppNumber").value(NUMBER))
+                .andExpect(jsonPath("$.sharesWhatsApp").doesNotExist());
+    }
+
+    @Test
+    void ownerViewHasNumberButPublicViewOfSameUserDoesNot() throws Exception {
+        User u = userWithPrivacy(false);
+
+        currentUser.set(u.getId());
+        mvc.perform(get("/api/users/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsAppNumber").value(NUMBER))
+                .andExpect(jsonPath("$.sharesWhatsApp").value(false));
+
+        mvc.perform(get("/api/users/{n}", u.getUsername()))
+                .andExpect(jsonPath("$.whatsAppNumber").doesNotExist());
+    }
+
+    @Test
+    void cityAppearsOnlyWhenPointerIsSet_andNoStreetEver() throws Exception {
+        User u = userWithPrivacy(false);
+        Location loc = locationRepository.save(new Location(u, "Haifa", "SecretStreet", "77", "9"));
+
+        // pointer not set: no city even though the address exists
+        mvc.perform(get("/api/users/{n}", u.getUsername()))
+                .andExpect(jsonPath("$.city").doesNotExist());
+
+        jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", loc.getId(), u.getId());
+
+        String body = mvc.perform(get("/api/users/{n}", u.getUsername()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.city").value("Haifa"))
+                .andExpect(jsonPath("$.street").doesNotExist())
+                .andExpect(jsonPath("$.houseNum").doesNotExist())
+                .andExpect(jsonPath("$.apartmentNum").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body).doesNotContain("SecretStreet").doesNotContain("77");
+    }
+
+    @Test
+    void unknownUserGives404_withoutEchoingTheName() throws Exception {
+        String name = "nobody_" + newId();
+        String body = mvc.perform(get("/api/users/{n}", name))
+                .andExpect(status().isNotFound())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain(name);
+    }
+
+    // -----------------------------------------------------
+    private User newUser() {
+        return usersRepository.save(new User("u_" + UUID.randomUUID().toString().substring(0, 8)));
+
+    }
+
+    @Test
+    void privacy_happyPath_andPublicShape() throws Exception {
+        User u = newUser();
+        currentUser.set(u.getId());
+
+        mvc.perform(put("/api/users/me/privacy").contentType("application/json")
+                .content(
+                        """
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","whatsAppNumber":"+972501234567","sharesWhatsApp":false}"""))
+                .andExpect(status().isOk());
+
+        mvc.perform(get("/api/users/" + u.getUsername()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.openLibrary").value(true))
+                .andExpect(jsonPath("$.whatsAppNumber").doesNotExist());
+    }
+
+    // ----------validation ----------
+    @ParameterizedTest
+    @MethodSource("badPrivacyBodies")
+    void badPrivacy_is400_writesNothing_noEcho(String body, String leakedFragment) throws Exception {
+        User u = newUser();
+        currentUser.set(u.getId());
+
+        String response = mvc.perform(put("/api/users/me/privacy")
+                .contentType("application/json").content(body))
+                .andExpect(status().isBadRequest())
+                .andReturn().getResponse().getContentAsString();
+
+        assertFalse(response.contains(leakedFragment), "response echoed input");
+        User reloaded = usersRepository.findById(u.getId()).orElseThrow();
+        assertNull(reloaded.getWhatsAppNumber());
+        assertFalse(reloaded.isOpenLibrary());
+    }
+
+    static Stream<Arguments> badPrivacyBodies() {
+        return Stream.of(
+                Arguments.of(
+                        """
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","whatsAppNumber":"050-123-4567","sharesWhatsApp":false}""",
+                        "050-123-4567"),
+                Arguments.of("""
+                        {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","sharesWhatsApp":true}""",
+                        "sharesWhatsApp\":true"),
+                Arguments.of("""
+                        {"preferredHandoff":"NO_PREFERENCE","sharesWhatsApp":false}""", "NO_PREFERENCE"),
+                Arguments.of("""
+                        {"openLibrary":true,"preferredHandoff":"TELEPATHY","sharesWhatsApp":false}""", "TELEPATHY"));
+    }
+
+    @Test
+    void profile_blank_tooLong_areRejected() throws Exception {
+        User u = newUser();
+        currentUser.set(u.getId());
+        for (String body : List.of(
+                "{\"firstName\":\"   \",\"lastName\":\"L\"}",
+                "{\"firstName\":\"" + "a".repeat(51) + "\",\"lastName\":\"L\"}",
+                "{\"firstName\":\"F\",\"lastName\":\"L\",\"bio\":\"" + "b".repeat(501) + "\"}")) {
+            mvc.perform(put("/api/users/me/profile").contentType("application/json").content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        assertNull(usersRepository.findById(u.getId()).orElseThrow().getFirstName());
+    }
+
+    // ---------- 3. added fileds ----------
+    @ParameterizedTest
+    @ValueSource(strings = { "id", "username", "featuredAddressId" })
+    void extraField_is400(String field) throws Exception {
+        User u = newUser();
+        currentUser.set(u.getId());
+        mvc.perform(put("/api/users/me/profile").contentType("application/json")
+                .content("{\"firstName\":\"F\",\"lastName\":\"L\",\"" + field + "\":\"x\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    // ---------- 4. @DynamicUpdate----------
+    @Test
+    void dynamicUpdate_keepsColumnsTheWriteNeverTouched() {
+        User u = newUser();
+        Location location = locationRepository.save(new Location(u, "Haifa", "Main Street", "1", null));
+
+        tx.executeWithoutResult(s -> {
+            User stale = usersRepository.findById(u.getId()).orElseThrow();
+            jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", location.getId(), u.getId());
+            stale.updateProfile("New", "Name", "bio");
+            usersRepository.flush();
+        });
+
+        assertEquals(location.getId(), jdbc.queryForObject(
+                "SELECT featured_address_id FROM users WHERE id = ?", String.class, u.getId()));
+    }
+
+    // ---------- 5. Race: setFeaturedShop vs updateProfile ----------
+    @RepeatedTest(20)
+    void race_featuredShop_vs_profileUpdate() throws Exception {
+        User u = newUser();
+        Location location = locationRepository.save(new Location(u, "Haifa", "Main Street", "1", null));
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+
+        Callable<Void> setPointer = () -> {
+            currentUser.set(u.getId());
+            barrier.await();
+            tx.executeWithoutResult(status -> userService.setFeaturedAddressId(location.getId()));
+            return null;
+        };
+        Callable<Void> editBio = () -> {
+            currentUser.set(u.getId());
+            barrier.await();
+            tx.executeWithoutResult(status -> userService.updateProfile(new ProfileUpdateRequest("F", "L", "new bio")));
+            return null;
+        };
+
+        for (Future<Void> f : pool.invokeAll(List.of(setPointer, editBio)))
+            f.get(10, TimeUnit.SECONDS);
+        pool.shutdown();
+
+        User after = usersRepository.findById(u.getId()).orElseThrow();
+        assertEquals(location.getId(), after.getFeaturedAddressId());
+        assertEquals("new bio", after.getBio()); // والـ bio تغيّر
+    }
+
+    @Test
+    void badNumber_isNotWrittenToTheLog(CapturedOutput output) throws Exception {
+        User u = newUser();
+        currentUser.set(u.getId());
+
+        mvc.perform(put("/api/users/me/privacy").contentType("application/json")
+                .content(
+                        """
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","whatsAppNumber":"BADNUMBER-98765","sharesWhatsApp":false}"""))
+                .andExpect(status().isBadRequest());
+
+        assertThat(output.getAll()).doesNotContain("BADNUMBER-98765");
+    }
+}

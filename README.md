@@ -4,7 +4,7 @@
 
 `Java` · `Spring Boot` · `MySQL` · `React` · `TypeScript` · `Redux Toolkit`
 
-> **Status: work in progress.** The React frontend runs on mock data. The Spring Boot REST API is built and tested for shelves, books, book–shelf links and locations. Connecting the two, authentication and image upload are the next stages (see [Roadmap](#roadmap)).
+> **Status: work in progress.**). Replace the sentence about the API with: "The Spring Boot REST API is built and tested for shelves, books, book–shelf links, locations, user profiles and a Discover list." authentication and image upload are the next stages (see [Roadmap](#roadmap)).
 
 ## Screenshots
 
@@ -41,7 +41,8 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 - Image upload with client-side crop, shared modal system (focus handling, nested dialogs), toast notifications.
 
 **Backend (Java + Spring Boot)**
-- REST API for shelves, books (with a closed set of genres), book–shelf links and user locations.
+- REST API for shelves, books (with a closed set of genres), book–shelf links, user locations, user profiles and Discover.
+- Public and owner profile views as separate DTOs; privacy settings (open library, hand-off, WhatsApp) that the server applies before anything is sent.
 - MySQL schema managed with Flyway migrations; JPA/Hibernate mapping.
 - Request validation and one consistent error format (400, 404, 409, 503).
 
@@ -49,6 +50,8 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 
 - **Data integrity in the database, not only in code.** Composite foreign keys guarantee a book can only sit on a shelf with the same owner; CHECK constraints enforce valid statuses and prices; cascade and restrict rules decide what happens on delete.
 - **Per-user ownership rules.** Every change is looked up by id *and* owner, so another user's resource and a missing one return the identical 404. The client can never supply an owner id.
+- **Privacy by response shape**. A field a user did not share is absent from the JSON, not null and not hidden by the UI. Public and owner views use different DTOs, and tests assert the raw JSON.
+Then add to the "Query performance and paging" bullet: "Discover builds a whole page of user cards (city and free-book count included) in one SQL statement."
 - **Concurrency.** Rules that no constraint can express (a book must stay on at least one shelf, a shelf must be empty to be deleted, a cap on locations per user) are protected with transactions and pessimistic row locks taken in one fixed order to avoid deadlocks. Lock timeouts return a 503 with `Retry-After`.
 - **Query performance and paging.** A shelf's books are read with a fixed number of SQL statements; an N+1 problem was measured and removed. Lists are paged on the server: size is capped (400 instead of silently clamping), the offset depth is limited, and sorting uses a whitelist of keys that always ends with the id, so pages never repeat or skip rows. Paging a collection fetch join is done in two steps (a page of ids, then one fetch join) instead of letting Hibernate slice in memory.
 - **Safe search and filters.** Search text has a length limit and `%`, `_` and `\` are escaped so they match literally; status and genre are enums, so an unknown value is a 400. The same filter is applied to the page query and the count query, and a book keeps all its genres when filtered by one.
@@ -76,6 +79,7 @@ The backend is organized **by feature** (`shelf`, `book`, `bookshelf`, `location
 | Books on a shelf | `GET /api/shelves/{shelfId}/books?page&size&sort&direction&status&genre&q` (`sort` = `TITLE`, `AUTHOR` or `ADDED`; `direction` = `ASC` or `DESC`; size 1 to 50; `q` 2 to 50 characters), `POST /api/shelves/{shelfId}/books`, `PUT` / `DELETE /api/shelves/{shelfId}/books/{bookId}`, `POST /api/shelves/books/{bookId}/move` |
 | Books            | `GET/PUT/DELETE /api/books/{id}`                                                                                                                                                                                                                                                                                              |
 | Locations        | `GET/POST /api/locations`, `DELETE /api/locations/{id}`, `PUT /api/locations/{id}/public`, `DELETE /api/locations/public`                                                                                                                                                                                                     |
+| Users | GET /api/users?page&size&sort&direction (Discover cards, open libraries only), GET /api/users/{username} (public profile), GET /api/users/me, PUT /api/users/me/profile, PUT /api/users/me/privacy |
 
 > **Security note:** real authentication is not implemented yet. During development the caller is a fixed demo user that only exists under the `dev` Spring profile; the application refuses to start without it.
 
@@ -112,8 +116,8 @@ cd shelfshare-backend
 - [x] Integration and concurrency tests on MySQL
 - [x] Server-side pagination and sorting (size cap, offset limit, sort whitelist)
 - [x] Server-side search and filters on a shelf (title/author, status, genre)
-- [ ] Discover across users
-- [ ] User profiles and privacy rules enforced on the server
+- [x] Discover across users
+- [x] User profiles and privacy rules enforced on the server
 - [ ] Authentication and registration (Spring Security)
 - [ ] Connect the frontend to the real API
 - [ ] Secure image upload and storage
