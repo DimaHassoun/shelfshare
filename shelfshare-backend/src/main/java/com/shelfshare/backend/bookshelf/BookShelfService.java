@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import java.util.Locale;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.JpaSort;
 
 import com.shelfshare.backend.book.BookStatus;
 import com.shelfshare.backend.book.Genre;
@@ -131,11 +132,13 @@ public class BookShelfService {
         shelfService.delete(toDelete);
     }
 
-        /*
+    /*
      * Public read, paged, filtered. Statements: shelf lookup, page of ids, count
      * (skipped by Spring Data when the first page is not full), books with genres =
-     * at most 4, whatever the shelf size. Parameters are checked first, so bad input
-     * never reaches the database. All statements run in one REPEATABLE READ snapshot.
+     * at most 4, whatever the shelf size. Parameters are checked first, so bad
+     * input
+     * never reaches the database. All statements run in one REPEATABLE READ
+     * snapshot.
      * A null direction, status, genre or search means "default" or "no filter".
      */
     @Transactional(readOnly = true)
@@ -179,5 +182,18 @@ public class BookShelfService {
         }
         String escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         return "%" + escaped + "%";
+    }
+
+    private static final Sort OWN_SHELVES_SORT = JpaSort.unsafe(Sort.Direction.ASC, "s.name", "s.id");
+
+    /*
+     * Caller's own shelves with book counts: 1 statement, or 2 when the page is
+     * full.
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<ShelfSummaryResponse> getOwnShelves(int page, int size) {
+        Pageable pageable = PageRules.of(page, size, OWN_SHELVES_SORT);
+        Page<ShelfSummaryResponse> result = bookShelfRepository.pageOwnSummaries(currentUser.id(), pageable);
+        return PageResponse.of(result.getContent(), result);
     }
 }

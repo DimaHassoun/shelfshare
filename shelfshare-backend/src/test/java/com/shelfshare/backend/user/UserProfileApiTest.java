@@ -113,7 +113,7 @@ class UserProfileApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.houseNum").doesNotExist())
                 .andExpect(jsonPath("$.apartmentNum").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-
+        System.out.println("PROFILE RESPONSE: " + body);
         assertThat(body).doesNotContain("SecretStreet").doesNotContain("77");
     }
 
@@ -233,21 +233,33 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         ExecutorService pool = Executors.newFixedThreadPool(2);
 
         Callable<Void> setPointer = () -> {
-            currentUser.set(u.getId());
-            barrier.await();
-            tx.executeWithoutResult(status -> userService.setFeaturedAddressId(location.getId()));
-            return null;
+            try {
+                currentUser.set(u.getId());
+                barrier.await();
+                tx.executeWithoutResult(status -> userService.setFeaturedAddressId(location.getId()));
+                return null;
+            } finally {
+                currentUser.clear();
+            }
         };
         Callable<Void> editBio = () -> {
-            currentUser.set(u.getId());
-            barrier.await();
-            tx.executeWithoutResult(status -> userService.updateProfile(new ProfileUpdateRequest("F", "L", "new bio")));
-            return null;
+            try {
+                currentUser.set(u.getId());
+                barrier.await();
+                tx.executeWithoutResult(
+                        status -> userService.updateProfile(new ProfileUpdateRequest("F", "L", "new bio")));
+                return null;
+            } finally {
+                currentUser.clear();
+            }
         };
 
-        for (Future<Void> f : pool.invokeAll(List.of(setPointer, editBio)))
-            f.get(10, TimeUnit.SECONDS);
-        pool.shutdown();
+        try {
+            for (Future<Void> f : pool.invokeAll(List.of(setPointer, editBio)))
+                f.get(10, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
 
         User after = usersRepository.findById(u.getId()).orElseThrow();
         assertEquals(location.getId(), after.getFeaturedAddressId());
