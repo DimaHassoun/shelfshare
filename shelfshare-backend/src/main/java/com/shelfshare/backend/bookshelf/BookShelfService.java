@@ -24,6 +24,7 @@ import com.shelfshare.backend.book.BookResponse;
 import com.shelfshare.backend.book.BookService;
 import com.shelfshare.backend.common.ConflictException;
 import com.shelfshare.backend.common.CurrentUser;
+import com.shelfshare.backend.common.ErrorCodes;
 import com.shelfshare.backend.common.PageResponse;
 import com.shelfshare.backend.common.PageRules;
 import com.shelfshare.backend.common.ResourceNotFoundException;
@@ -76,7 +77,7 @@ public class BookShelfService {
     public void moveBook(String fromShelfId, String toShelfId, String bookId) {
         // Backstop for non-HTTP callers. The controller already returns 400 for this.
         if (fromShelfId.equals(toShelfId)) {
-            throw new ConflictException(MSG_SAME_SHELF);
+            throw new ConflictException(MSG_SAME_SHELF, ErrorCodes.SAME_SHELF);
         }
         Book book = bookService.getOwnedByIdForUpdate(bookId);
 
@@ -91,7 +92,7 @@ public class BookShelfService {
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_LINK_MISSING));
 
         if (bookShelfRepository.existsById(new BookShelfId(bookId, toShelf.getId()))) {
-            throw new ConflictException(MSG_ALREADY_ON_TARGET);
+            throw new ConflictException(MSG_ALREADY_ON_TARGET, ErrorCodes.BOOK_ALREADY_ON_SHELF);
         }
 
         bookShelfRepository.saveAndFlush(new BookShelf(book, toShelf));
@@ -117,7 +118,7 @@ public class BookShelfService {
 
         long count = bookShelfRepository.countByBook(book);
         if (count <= 1) {
-            throw new ConflictException(MSG_LAST_SHELF);
+            throw new ConflictException(MSG_LAST_SHELF, ErrorCodes.LAST_SHELF);
         }
         bookShelfRepository.delete(link);
     }
@@ -127,7 +128,7 @@ public class BookShelfService {
     public void deleteShelf(String shelfId) {
         Shelf toDelete = shelfService.getOwnedByIdForUpdate(shelfId);
         if (bookShelfRepository.countByShelf(toDelete) > 0) {
-            throw new ConflictException(MSG_SHELF_NOT_EMPTY);
+            throw new ConflictException(MSG_SHELF_NOT_EMPTY, ErrorCodes.SHELF_NOT_EMPTY);
         }
         shelfService.delete(toDelete);
     }
@@ -146,7 +147,7 @@ public class BookShelfService {
             Sort.Direction direction, BookStatus status, Genre genre, String search) {
         Pageable pageable = PageRules.of(page, size, sort.toSort(direction));
         String pattern = toLikePattern(search);
-        Shelf shelf = shelfService.getById(shelfId);
+        Shelf shelf = shelfService.getVisibleById(shelfId);
 
         Page<String> ids = bookShelfRepository.pageBookIds(shelf.getId(), status, genre, pattern, pageable);
         if (ids.isEmpty()) {

@@ -65,10 +65,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             if (errorCode == 1062 ||
                     errorCode == 1451) {
                 log.warn("Database constraint conflict (MySQL error code: {})", errorCode);
-                return createProblem(
+                ProblemDetail problem = createProblem(
                         HttpStatus.CONFLICT,
                         "The request conflicts with existing data",
                         "Conflict");
+                problem.setProperty("code", ErrorCodes.DATA_CONFLICT);
+                return problem;
             }
             log.error("Unexpected database integrity violation (MySQL error code: {})",
                     errorCode);
@@ -84,12 +86,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException ex) {
-        log.warn("Business rule conflict: {}", ex.getMessage());
+        log.warn("Business rule conflict: {}", ex.getCode());
 
-        return createProblem(
+        ProblemDetail problem = createProblem(
                 HttpStatus.CONFLICT,
                 ex.getMessage(),
                 "Conflict");
+        problem.setProperty("code", ex.getCode());
+        return problem;
     }
 
     @ExceptionHandler(InvalidRequestException.class)

@@ -1,6 +1,5 @@
 package com.shelfshare.backend.book;
 
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,13 +29,15 @@ public class BookService {
         return bookRepository.save(book);
     }
 
-    /* @Transactional(readOnly = true)
-    public Book getOwnedById(String id) {
-        String currentUserId = currentUser.id();
-
-        return bookRepository.findByIdAndOwner_Id(id, currentUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
-    } */
+    /*
+     * @Transactional(readOnly = true)
+     * public Book getOwnedById(String id) {
+     * String currentUserId = currentUser.id();
+     * 
+     * return bookRepository.findByIdAndOwner_Id(id, currentUserId)
+     * .orElseThrow(() -> new ResourceNotFoundException("Book", id));
+     * }
+     */
 
     @Transactional(propagation = Propagation.MANDATORY)
     public Book getOwnedByIdForUpdate(String id) {
@@ -46,7 +47,8 @@ public class BookService {
 
     @Transactional(readOnly = true)
     public BookResponse getById(String id) {
-        return BookResponse.from(bookRepository.findWithGenresById(id).orElseThrow(() -> new ResourceNotFoundException("Book", id)));
+        return BookResponse.from(bookRepository.findVisibleWithGenresById(id, currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException("Book", id)));
     }
 
     @Transactional

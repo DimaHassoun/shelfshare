@@ -16,5 +16,8 @@ public interface UserRepository extends JpaRepository<User, String> {
             WHERE u.id =:id """)
     Optional<User> findUserById_ForUpdate(@Param("id") String id);
 
-    Optional<User> findByUsername(String username);
+    @Query("""
+            SELECT u FROM User u
+            WHERE u.username =:username and u.openLibrary = true""")
+    Optional<User> findByUsername(@Param("username") String username);
 }

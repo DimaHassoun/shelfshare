@@ -22,12 +22,13 @@ type Props = {
 export default function UserLibCard({ owner, books, location, onViewLibrary }: Props) {
   const navigate = useNavigate();
   const publicLocation = useSelector((state: RootState) =>
-    owner.publicLocationId
+    owner.isOpenLibrary && owner.publicLocationId
       ? selectFullLocation(state, owner.publicLocationId, owner.id)
       : null,
   );
-  const displayedLocation = location
-    ?? (owner.publicLocationId ? publicLocation ?? "Location shared" : "Location not shared");
+  const displayedLocation = owner.isOpenLibrary
+    ? location ?? (owner.publicLocationId ? publicLocation ?? "Location shared" : "Location not shared")
+    : "Location not shared";
 
   const freeBooks = books.filter((book) => book.status === "free").length;
   return (

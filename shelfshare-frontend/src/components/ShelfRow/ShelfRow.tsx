@@ -11,8 +11,6 @@ import styles from "./ShelfRow.module.css";
 //other components
 import BookCard from "../BookCard/BookCard.tsx";
 import SeeAllButton from "../SeeAllButton/SeeAllButten.tsx";
-//redux store
-import { useCurrentUserId } from "../../Store/hooks.ts";
 import { measureShelfFit } from "../../utils/measureShelfFit.ts";
 
 /**
@@ -37,7 +35,7 @@ type Props = {
 };
 
 export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: externalGridRef, firstCardRef }: Props) {
-  const currentUserId = useCurrentUserId();
+ 
   // Reference to the grid container.
   // Used to measure its available width and observe size changes.
   const gridRef = useRef<HTMLDivElement>(null);

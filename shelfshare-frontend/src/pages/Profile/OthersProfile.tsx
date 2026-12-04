@@ -24,19 +24,21 @@ export default function OthersProfile({ username }: Props) {
         selectUserByUsername(state, profileUsername),
     );
     const address = useSelector((state: RootState) =>
-        requestedUser?.publicLocationId ? selectFullLocation(state, requestedUser.publicLocationId, requestedUser.id) : null,
+        requestedUser?.isOpenLibrary && requestedUser.publicLocationId
+            ? selectFullLocation(state, requestedUser.publicLocationId, requestedUser.id)
+            : null,
     );
 
 
     const fullName = requestedUser ? `${requestedUser.Fname} ${requestedUser.Lname}` : "Your profile";
     const bio = requestedUser?.bio ?? "No bio available.";
     const isOpenLibrary = requestedUser?.isOpenLibrary ?? false;
-    const sharesEmailProfile = requestedUser?.sharesEmail ?? false;
-    const preferredHandoff = requestedUser?.PreferredHandOff;
+    const sharesEmailProfile = isOpenLibrary && (requestedUser?.sharesEmail ?? false);
+    const preferredHandoff = isOpenLibrary ? requestedUser?.PreferredHandOff : undefined;
     const hasPreferredHandoff = Boolean(preferredHandoff && preferredHandoff !== "No Preference");
-    const sharesAddressProfile = Boolean(requestedUser?.publicLocationId && address);
-    const sharesWhatsAppProfile = requestedUser?.sharesWhatsApp ?? false;
-    const whatsAppNumber = requestedUser?.whatsAppNumber ?? "";
+    const sharesAddressProfile = Boolean(isOpenLibrary && requestedUser?.publicLocationId && address);
+    const sharesWhatsAppProfile = isOpenLibrary && (requestedUser?.sharesWhatsApp ?? false);
+    const whatsAppNumber = sharesWhatsAppProfile ? requestedUser?.whatsAppNumber ?? "" : "";
 
     // Show a dedicated not-found state instead of rendering incomplete profile details.
     if (!requestedUser) {
@@ -104,7 +106,7 @@ export default function OthersProfile({ username }: Props) {
                     <SharedDetailRow
                         label={sharesEmailProfile ? "User email address is shared" : "User email address is private"}
                         isShared={sharesEmailProfile}
-                        value={requestedUser.mail}
+                        value={sharesEmailProfile ? requestedUser.mail : undefined}
                         valueLabel="Email"
                         description={sharesEmailProfile ? "Visitors can see the user's email address." : "People can still contact the user about a book."}
                     />

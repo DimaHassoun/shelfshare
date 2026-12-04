@@ -5,7 +5,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Set;
-
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -20,8 +22,12 @@ import com.shelfshare.backend.user.User;
 
 class ShelfSummaryTest extends AbstractIntegrationTest {
 
-    @Autowired ShelfRepository shelfRepository;
-    @Autowired BookShelfRepository bookShelfRepository;
+    @Autowired
+    ShelfRepository shelfRepository;
+    @Autowired
+    BookShelfRepository bookShelfRepository;
+    @Autowired
+    EntityManagerFactory entityManagerFactory;
 
     private Shelf shelf(User owner, String name) {
         return shelfRepository.save(new Shelf(name, owner));
@@ -44,8 +50,9 @@ class ShelfSummaryTest extends AbstractIntegrationTest {
         Shelf b = shelf(me, "B empty");
         Shelf c = shelf(me, "C one");
         Book b1 = book(me), b2 = book(me);
-        link(b1, a); link(b2, a);
-        link(b1, c);                       // b1 is on two shelves: counted on each
+        link(b1, a);
+        link(b2, a);
+        link(b1, c); // b1 is on two shelves: counted on each
         Shelf foreign = shelf(other, "Z foreign");
         link(book(other), foreign);
 
@@ -64,9 +71,10 @@ class ShelfSummaryTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void sameNameShelvesPageWithoutOverlap() throws Exception {
+    void fiveShelvesPageWithoutOverlap() throws Exception {
         User me = createUser("tie");
-        for (int i = 0; i < 5; i++) shelf(me, "Same");
+        for (int i = 0; i < 5; i++)
+            shelf(me, "Same " + i);
         currentUser.set(me.getId());
 
         var ids = new java.util.HashSet<String>();
@@ -75,8 +83,81 @@ class ShelfSummaryTest extends AbstractIntegrationTest {
                     .andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
             var m = java.util.regex.Pattern.compile("\"id\":\"([0-9a-f-]{36})\"").matcher(body);
-            while (m.find()) ids.add(m.group(1));
+            while (m.find())
+                ids.add(m.group(1));
         }
         org.junit.jupiter.api.Assertions.assertEquals(5, ids.size());
+    }
+
+    @Test
+    void statementCountForThreeAndThirtyShelves() throws Exception {
+        SessionFactory sessionFactory = entityManagerFactory.unwrap(SessionFactory.class);
+
+        Statistics statistics = sessionFactory.getStatistics();
+        statistics.setStatisticsEnabled(true);
+
+        // Experiment 1: three shelves
+        User threeUser = createUser("three");
+
+        for (int i = 0; i < 3; i++) {
+            shelf(threeUser, "Shelf " + i);
+        }
+
+        currentUser.set(threeUser.getId());
+
+        statistics.clear();
+
+        mvc.perform(get("/api/shelves").param("size", "12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(3));
+
+        long threeStatements = statistics.getPrepareStatementCount();
+
+        // Experiment 2: thirty shelves
+        User thirtyUser = createUser("thirty");
+
+        for (int i = 0; i < 30; i++) {
+            shelf(thirtyUser, "Shelf " + i);
+        }
+
+        currentUser.set(thirtyUser.getId());
+
+        statistics.clear();
+
+        mvc.perform(get("/api/shelves").param("size", "12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(30));
+
+        long thirtyStatements = statistics.getPrepareStatementCount();
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                1, threeStatements,
+                "A page with fewer shelves than its size should execute only one SQL statement");
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                2, thirtyStatements,
+                "A full page should execute one additional count query");
+    }
+
+    @Test
+    void bookCountUpdatesAfterBookIsAddedToEmptyShelf() throws Exception {
+        User me = createUser("mutation");
+        Shelf empty = shelf(me, "Empty shelf");
+
+        currentUser.set(me.getId());
+
+        // Initially, the shelf has no books.
+        mvc.perform(get("/api/shelves"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].bookCount").value(0));
+
+        // Add a book to the shelf.
+        Book newBook = book(me);
+        link(newBook, empty);
+
+        // The next request should return the updated count.
+        mvc.perform(get("/api/shelves"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].bookCount").value(1));
     }
 }

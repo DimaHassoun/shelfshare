@@ -5,6 +5,7 @@ import shelfsSliceReducer from "./sliceShelf"
 import locationsSliceReducer from "./sliceLocation"
 import usersSliceReducer from "./sliceUsers"
 import sidebarSliceReducer from "./sliceSideBar"
+import ownShelvesReducer from "./sliceOwnShelves.ts";
 
 export const store = configureStore({
     reducer:{
@@ -14,6 +15,7 @@ export const store = configureStore({
         locations: locationsSliceReducer,
         users:  usersSliceReducer,
         sidebar: sidebarSliceReducer,
+        ownShelves: ownShelvesReducer,
     },
     devTools: import.meta.env.DEV,
 });

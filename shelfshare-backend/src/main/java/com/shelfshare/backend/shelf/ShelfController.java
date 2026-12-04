@@ -27,7 +27,7 @@ public class ShelfController {
 
     @GetMapping("/{id}")
     public ShelfResponse getShelf(@PathVariable UUID id) {
-        return toResponse(shelfService.getById(id.toString()));
+                return toResponse(shelfService.getVisibleById(id.toString()));
     }
 
     @PostMapping

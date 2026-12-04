@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 
 import com.shelfshare.backend.support.AbstractIntegrationTest;
+import com.shelfshare.backend.user.User;
 
 class CorsTest extends AbstractIntegrationTest {
 
@@ -51,9 +52,21 @@ class CorsTest extends AbstractIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    /*
+     * Checks only the CORS response headers on a real (non-preflight) request.
+     * It does not assert the status: this test sends no current user, so the
+     * endpoint
+     * fails closed (HTTP 500) and the CORS headers are still present. Endpoint
+     * success
+     * is covered elsewhere.
+     */
     @Test
     void actualRequestExposesRetryAfterToAllowedOrigin() throws Exception {
+        User me = createUser("cors");
+        currentUser.set(me.getId());
+
         mvc.perform(get("/api/shelves").header("Origin", ALLOWED))
+                .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", ALLOWED))
                 .andExpect(header().string("Access-Control-Expose-Headers", "Retry-After"));
     }

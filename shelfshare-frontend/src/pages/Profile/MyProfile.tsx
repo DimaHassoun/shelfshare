@@ -93,7 +93,7 @@ export default function MyProfile() {
 
                     <PrivacyRow
                         title="I have an open library"
-                        description="Let people know they can collect books in person."
+                        description="Share your library with people."
                         value={isOpenLibrary}
                         onChange={setIsOpenLibrary}
                     />

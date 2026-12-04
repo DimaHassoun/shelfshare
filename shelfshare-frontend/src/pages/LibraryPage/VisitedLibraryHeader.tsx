@@ -11,6 +11,8 @@ type Props = {
 };
 
 export default function VisitedLibraryHeader({ profile, address, isAddressShared, onSeeAddress }: Props) {
+  const canShowAddress = profile.isOpenLibrary && isAddressShared;
+
   return (
     <section className={styles.otherLibraryHero}>
       <div className={styles.otherPerson}>
@@ -20,16 +22,16 @@ export default function VisitedLibraryHeader({ profile, address, isAddressShared
           <h1 className={styles.heading}>{profile.Fname} {profile.Lname}<br /><em> Library.</em></h1>
           <p className={styles.subtext}>{profile.bio ?? "A reader with a shelf ready to share."} Come say hello if a book calls to you.</p>
           <div className={styles.otherLibraryMeta}>
-            <span><MapPin size={15} /> {isAddressShared ? address : "Location kept private"}</span>
-            {isAddressShared && <span className={styles.publicAddress}><Check size={13} /> Address shared publicly</span>}
+            <span><MapPin size={15} /> {canShowAddress ? address : "Location kept private"}</span>
+            {canShowAddress && <span className={styles.publicAddress}><Check size={13} /> Address shared publicly</span>}
           </div>
         </div>
       </div>
       <aside className={styles.openLibraryNote}>
         <Store size={19} />
         <strong>{profile.isOpenLibrary ? "This is an open library" : "This library is currently closed"}</strong>
-        <p>{profile.isOpenLibrary ? "Visitors are welcome to collect free books in person." : "Contact the owner before arranging a visit."}</p>
-        {profile.isOpenLibrary && isAddressShared && <button type="button" onClick={onSeeAddress}>See address <ArrowRight size={15} /></button>}
+        <p>{profile.isOpenLibrary ? "Visitors are welcome to collect free books in person." : "User Library is closed"}</p>
+        {canShowAddress && <button type="button" onClick={onSeeAddress}>See address <ArrowRight size={15} /></button>}
       </aside>
     </section>
   );

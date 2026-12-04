@@ -37,6 +37,8 @@ class BookShelfOwnershipTest extends AbstractIntegrationTest {
     void createTwoUsers() {
         userA = createUser("a");
         userB = createUser("b");
+        // B has an open library, so A may read B's shelf (the "other side" test).
+        jdbc.update("UPDATE users SET is_open_library = TRUE WHERE id = ?", userB.getId());
         shelfA = createShelf(userA, "Shelf A");
         shelfA2 = createShelf(userA, "Shelf A2");
         shelfB = createShelf(userB, "Shelf B");
@@ -196,20 +198,25 @@ class BookShelfOwnershipTest extends AbstractIntegrationTest {
         assertThat(snapshot()).isEqualTo(before);
     }
 
-    /* Every row that belongs to A or B, as one string, so "nothing written" is one comparison. */
+    /*
+     * Every row that belongs to A or B, as one string, so "nothing written" is one
+     * comparison.
+     */
     private String snapshot() {
         String a = userA.getId();
         String b = userB.getId();
         return jdbc.queryForList(
                 "SELECT id, owner_id, title, author, description, book_condition, status, price "
-                        + "FROM books WHERE owner_id IN (?, ?) ORDER BY id", a, b)
+                        + "FROM books WHERE owner_id IN (?, ?) ORDER BY id",
+                a, b)
                 + "|"
                 + jdbc.queryForList(
                         "SELECT id, owner_id, name FROM shelves WHERE owner_id IN (?, ?) ORDER BY id", a, b)
                 + "|"
                 + jdbc.queryForList(
                         "SELECT book_id, shelf_id, owner_id FROM book_shelf WHERE owner_id IN (?, ?) "
-                                + "ORDER BY book_id, shelf_id", a, b)
+                                + "ORDER BY book_id, shelf_id",
+                        a, b)
                 + "|"
                 + jdbc.queryForList(
                         "SELECT bg.book_id, bg.genre FROM book_genres bg "

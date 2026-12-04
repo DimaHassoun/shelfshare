@@ -118,6 +118,20 @@ class UserProfileApiTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void closedLibraryOmitsContactAndLocationEvenWhenIndividualSharingIsEnabled() throws Exception {
+        User u = newUser();
+        u.updatePrivacy(false, HandoffMethod.MEET_NEARBY, NUMBER, true);
+        usersRepository.save(u);
+        Location loc = locationRepository.save(new Location(u, "Haifa", "SecretStreet", "77", "9"));
+        jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", loc.getId(), u.getId());
+
+        String response = mvc.perform(get("/api/users/{n}", u.getUsername()))
+                .andExpect(status().isNotFound())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(response).doesNotContain(NUMBER, "Haifa", "SecretStreet", "77");
+    }
+
+    @Test
     void unknownUserGives404_withoutEchoingTheName() throws Exception {
         String name = "nobody_" + newId();
         String body = mvc.perform(get("/api/users/{n}", name))

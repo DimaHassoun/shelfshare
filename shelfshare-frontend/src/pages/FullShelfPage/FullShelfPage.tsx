@@ -56,7 +56,9 @@ export default function FullShelfPage() {
     shelf ? selectUserById(state, shelf.ownerId) : null,
   );
   // A user's public profile location is shared across all of their shelves.
-  const shelfLocationId = shelfOwner?.publicLocationId;
+  const shelfLocationId = (isOwner || shelfOwner?.isOpenLibrary)
+    ? shelfOwner?.publicLocationId
+    : undefined;
   const shelfLocation = useSelector((state: RootState) =>
     shelfOwner && shelfLocationId
       ? selectFullLocation(state, shelfLocationId, shelfOwner.id)

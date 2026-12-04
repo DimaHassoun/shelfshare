@@ -22,7 +22,18 @@ public interface BookRepository extends JpaRepository<Book, String> {
             @Param("id") String id,
             @Param("ownerId") String ownerId);
 
-    /* Public read: loads the book and its genres in one statement. */
+    /*
+     * Public read with the closed-library rule: visible to the owner, and to
+     * everybody
+     * else only while the owner's library is open. Loads the genres in the same
+     * statement.
+     */
     @EntityGraph(attributePaths = "genres")
-    Optional<Book> findWithGenresById(String id);
+    @Query("""
+                SELECT b FROM Book b
+                JOIN b.owner o
+                WHERE b.id = :id
+                AND (o.id = :viewerId OR o.openLibrary = true)
+            """)
+    Optional<Book> findVisibleWithGenresById(@Param("id") String id, @Param("viewerId") String viewerId);
 }

@@ -12,9 +12,11 @@ export default function UserLibraryPage() {
   const navigate = useNavigate();
   const user = useSelector((state: RootState) => selectUserByUsername(state, username));
   const address = useSelector((state: RootState) =>
-    user?.publicLocationId ? selectFullLocation(state, user.publicLocationId, user.id) : null,
+    user?.isOpenLibrary && user.publicLocationId
+      ? selectFullLocation(state, user.publicLocationId, user.id)
+      : null,
   );
-  const isAddressShared = Boolean(user?.publicLocationId && address);
+  const isAddressShared = Boolean(user?.isOpenLibrary && user.publicLocationId && address);
 
   if (!user) {
     return (
@@ -35,7 +37,7 @@ export default function UserLibraryPage() {
         isAddressShared={isAddressShared}
         onSeeAddress={() => navigate(`/profile/${encodeURIComponent(user.username) }`)}
       />
-      <ShelfList userId={user.id} />
+      <ShelfList userId={user.id} isOpenLip={user.isOpenLibrary}/>
     </div>
   );
 }

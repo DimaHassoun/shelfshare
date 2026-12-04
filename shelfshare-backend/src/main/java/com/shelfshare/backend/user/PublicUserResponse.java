@@ -19,14 +19,15 @@ public record PublicUserResponse(
         String whatsAppNumber) {
 
     public static PublicUserResponse from(User user, String city) {
+        boolean openLibrary = user.isOpenLibrary();
         return new PublicUserResponse(
                 user.getUsername(),
                 user.getFirstName(),
                 user.getLastName(),
                 user.getBio(),
-                user.isOpenLibrary(),
-                user.getPreferredHandoff(),
-                city,
-                user.isSharesWhatsApp() ? user.getWhatsAppNumber() : null);
+                openLibrary,
+                openLibrary ? user.getPreferredHandoff() : null,
+                openLibrary ? city : null,
+                openLibrary && user.isSharesWhatsApp() ? user.getWhatsAppNumber() : null);
     }
 }

@@ -28,6 +28,7 @@ class BookShelfSearchTest extends AbstractIntegrationTest {
     void setUp() {
         owner = createUser("search");
         shelf = createShelf(owner, "S");
+        currentUser.set(owner.getId());
     }
 
     private Book add(String title, String author, BookStatus st, Genre... genres) {

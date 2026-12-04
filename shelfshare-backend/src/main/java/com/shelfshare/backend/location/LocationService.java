@@ -12,6 +12,8 @@ import com.shelfshare.backend.common.ResourceNotFoundException;
 import com.shelfshare.backend.user.User;
 import com.shelfshare.backend.user.UserService;
 
+import com.shelfshare.backend.common.ErrorCodes;
+
 @Service
 public class LocationService {
     public static final int MAX_LOCATION = 2;
@@ -53,7 +55,7 @@ public class LocationService {
     public LocationResponse create(LocationRequest request) {
         User owner = userService.getByIdForUpdate();
         if (locationRepository.countByOwner_Id(owner.getId()) >= MAX_LOCATION) {
-            throw new ConflictException(MSG_LOCATION_LIMIT);
+            throw new ConflictException(MSG_LOCATION_LIMIT, ErrorCodes.LOCATION_LIMIT);
         }
         Location created = new Location(owner, request.city(), request.street(),
                 request.houseNum(), request.apartmentNum());
