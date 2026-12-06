@@ -25,7 +25,10 @@ class SchemaConstraintsTest extends AbstractIntegrationTest {
         return n == null ? 0 : n;
     }
 
-    /* Book without genres, so the test depends only on the V9 cascade for book_shelf. */
+    /*
+     * Book without genres, so the test depends only on the V9 cascade for
+     * book_shelf.
+     */
     private Book bareBook(User owner) {
         return bookRepository.save(new Book(owner, "Title", "Author", "Description",
                 Set.of(Genre.FICTION), BookCondition.GOOD, BookStatus.DISPLAY, null));
@@ -76,8 +79,8 @@ class SchemaConstraintsTest extends AbstractIntegrationTest {
         Book book = bareBook(owner);
 
         for (Genre genre : Genre.values()) {
-            if(!genre.name().equals(Genre.FICTION.toString()))// to prevent dup error
-            jdbc.update("INSERT INTO book_genres (book_id, genre) VALUES (?, ?)", book.getId(), genre.name());
+            if (!genre.name().equals(Genre.FICTION.toString()))// to prevent dup error
+                jdbc.update("INSERT INTO book_genres (book_id, genre) VALUES (?, ?)", book.getId(), genre.name());
         }
 
         assertThat(count("SELECT COUNT(*) FROM book_genres WHERE book_id = ?", book.getId()))
@@ -91,6 +94,23 @@ class SchemaConstraintsTest extends AbstractIntegrationTest {
 
         assertThatThrownBy(() -> jdbc.update(
                 "INSERT INTO book_genres (book_id, genre) VALUES (?, ?)", book.getId(), "NOT_A_GENRE"))
+                .rootCause()
+                .isInstanceOfSatisfying(SQLException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(3819));
+    }
+
+    @Test
+    void instagramChecksRejectABadHandleAndSharingWithoutOne() {
+        User owner = createUser("ig");
+
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE users SET instagram_handle = ? WHERE id = ?", "bad/handle", owner.getId()))
+                .rootCause()
+                .isInstanceOfSatisfying(SQLException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(3819));
+
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE users SET shares_instagram = TRUE WHERE id = ?", owner.getId()))
                 .rootCause()
                 .isInstanceOfSatisfying(SQLException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(3819));

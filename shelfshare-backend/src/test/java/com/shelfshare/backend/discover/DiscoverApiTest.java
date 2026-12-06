@@ -66,7 +66,7 @@ class DiscoverApiTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[?(@.username=='" + u.getUsername() + "')].freeBookCount").value(2))
                 .andExpect(jsonPath("$.items[0].id").doesNotExist())
-                .andExpect(jsonPath("$.items[0].whatsAppNumber").doesNotExist())
+                .andExpect(jsonPath("$.items[0].instagramHandle").doesNotExist())
                 .andExpect(jsonPath("$.items[0].featuredAddressId").doesNotExist())
                 .andExpect(jsonPath("$.items[0].street").doesNotExist());
     }

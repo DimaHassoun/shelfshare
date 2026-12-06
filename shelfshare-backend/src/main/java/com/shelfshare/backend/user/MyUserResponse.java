@@ -9,8 +9,8 @@ public record MyUserResponse(
         String bio,
         boolean openLibrary,
         HandoffMethod preferredHandoff,
-        String whatsAppNumber,
-        boolean sharesWhatsApp) {
+        String instagramHandle,
+        boolean sharesInstagram) {
 
     public static MyUserResponse from(User user) {
         return new MyUserResponse(
@@ -21,7 +21,7 @@ public record MyUserResponse(
                 user.getBio(),
                 user.isOpenLibrary(),
                 user.getPreferredHandoff(),
-                user.getWhatsAppNumber(),
-                user.isSharesWhatsApp());
+                user.getInstagramHandle(),
+                user.isSharesInstagram());
     }
 }

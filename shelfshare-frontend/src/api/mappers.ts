@@ -1,9 +1,14 @@
 import type { ShelfIdBrand, UserIdBrand } from "../types/brand.ts";
+import type { Shelf } from "../types/shelf.ts";
 import type { ShelfSummary } from "../types/shelfSummary.ts";
-import type { BookConditionDto, BookStatusDto, ShelfSummaryDto } from "./dto.ts";
+import type { BookConditionDto, BookStatusDto, ShelfDto, ShelfSummaryDto } from "./dto.ts";
 
 export function toShelfSummary(dto: ShelfSummaryDto): ShelfSummary {
   return { id: dto.id as ShelfIdBrand, name: dto.name, ownerId: dto.ownerId as UserIdBrand, bookCount: dto.bookCount };
+}
+
+export function toShelf(dto: ShelfDto): Shelf {
+  return { id: dto.id as ShelfIdBrand, name: dto.name, ownerId: dto.ownerId as UserIdBrand };
 }
 
 // For the books slice later. Labels must match BookForm's options.

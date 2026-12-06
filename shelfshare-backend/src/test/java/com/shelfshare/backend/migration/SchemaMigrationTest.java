@@ -49,4 +49,16 @@ class SchemaMigrationTest extends AbstractIntegrationTest {
                 .isInstanceOfSatisfying(SQLException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(3819));
     }
+
+        @Test
+    void emailWithoutPasswordHashIsRejected() {
+        User owner = createUser("cred");
+
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE users SET email = ? WHERE id = ?", "only.email@example.com", owner.getId()))
+                .isInstanceOf(DataAccessException.class)
+                .rootCause()
+                .isInstanceOfSatisfying(SQLException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(3819));
+    }
 }

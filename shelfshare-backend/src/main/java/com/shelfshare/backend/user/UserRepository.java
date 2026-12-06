@@ -20,4 +20,9 @@ public interface UserRepository extends JpaRepository<User, String> {
             SELECT u FROM User u
             WHERE u.username =:username and u.openLibrary = true""")
     Optional<User> findByUsername(@Param("username") String username);
+
+    /* Exact comparison: the columns use utf8mb4_0900_as_cs and callers pass normalized values. */
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String email);
 }

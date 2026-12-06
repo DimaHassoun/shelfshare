@@ -35,7 +35,7 @@ export default function UserLibraryPage() {
         profile={user}
         address={address}
         isAddressShared={isAddressShared}
-        onSeeAddress={() => navigate(`/profile/${encodeURIComponent(user.username) }`)}
+        onSeeAddress={() => navigate(`/users/${encodeURIComponent(user.username)}/profile`)}
       />
       <ShelfList userId={user.id} isOpenLip={user.isOpenLibrary}/>
     </div>

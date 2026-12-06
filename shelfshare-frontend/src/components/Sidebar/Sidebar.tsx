@@ -4,13 +4,12 @@ import { BookOpen, ChevronRight, LogOut, Plus, Settings } from "lucide-react";
 import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
 import { NavLink, useNavigate } from "react-router-dom";
 //redux store
-import {
-    createShelf as createShelfThunk,
-    selectShelvesByUserId,
-} from "../../Store/sliceShelf.ts";
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
 import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
 import { selectUserById } from "../../Store/sliceUsers.ts";
+import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
+//hooks
+import useCreateShelf from "../../hooks/useCreateShelf.ts";
 //other components
 import AddOrEditShelf from "../AddOrEditShelf/AddOrEditShelf.tsx";
 import Modal from "../Modal/Modal.tsx";
@@ -37,7 +36,8 @@ export default function Sidebar({ isCollapsed }: Props) {
     const [shelvesOpen, setShelvesOpen] = useState(true);
     // Opens the form to create a shelf.
     const [isAddingShelf, setIsAddingShelf] = useState(false);
-    const myShelves = useAppSelector((state) => selectShelvesByUserId(state, currentUserId));
+    // Shelves come from the server (the real list), not from the mock slice.
+    const { items: ownShelves } = useAppSelector(selectOwnShelves);
     // Total books owned by the user, independent of shelf placement.
     const myBookCount = useAppSelector((state) => selectBookCountByUserID(state, currentUserId));
 
@@ -48,11 +48,8 @@ export default function Sidebar({ isCollapsed }: Props) {
         }
     }
 
-    /** Add a shelf for the current demo user and close the creation form. */
-    function createShelf(name: string) {
-        dispatch(createShelfThunk({ name, ownerId: currentUserId }));
-        setIsAddingShelf(false);
-    }
+    /** Creates the shelf on the server and closes the form only after success. */
+    const createShelf = useCreateShelf(() => setIsAddingShelf(false));
 
     return (
         <>
@@ -66,7 +63,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                         <p className={styles.brandSubtitle}>Your shelves, your story</p>
                     </div>
                 </div>
-                <NavLink to={`/profile/${encodeURIComponent(currentUser?.username ?? "")}`} className={styles.userSummary} onClick={closeSidebarOnMobile}>
+                <NavLink to={`/users/${encodeURIComponent(currentUser?.username ?? "")}/profile`} className={styles.userSummary} onClick={closeSidebarOnMobile}>
                     <img
                         src={currentUser?.image || DEFAULT_PROFILE_IMAGE}
                         alt={currentUser ? `${currentUser.Fname} ${currentUser.Lname}` : "Profile"}
@@ -81,7 +78,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     {/* Total books and shelf count for the current user. */}
                     <div className={styles.libraryStats}>
                         <div><strong>{myBookCount}</strong><span>books</span></div>
-                        <div><strong>{myShelves.length}</strong><span>shelves</span></div>
+                        <div><strong>{ownShelves.length}</strong><span>shelves</span></div>
                     </div>
 
                     <button type="button" className={styles.shelvesToggle} onClick={() => setShelvesOpen((open) => !open)}>
@@ -93,7 +90,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     {shelvesOpen && (
                         <div className={styles.shelfLinks}>
                             <NavLink
-                                to={`/library/shelf/${ALL_BOOKS_SHELF_ID}`}
+                                to={`/shelves/${ALL_BOOKS_SHELF_ID}`}
                                 className={({ isActive }) => `${styles.shelfLink} ${isActive ? styles.shelfActive : ""}`}
                                 onClick={closeSidebarOnMobile}
                             >
@@ -116,7 +113,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     )}
                 </div>
 
-                <NavLink to={`/profile/${encodeURIComponent(currentUser?.username ?? "")}/details`} className={styles.updateDetails} onClick={closeSidebarOnMobile}>
+                <NavLink to="/settings/profile" className={styles.updateDetails} onClick={closeSidebarOnMobile}>
                     <Settings size={14} /><span>Update details</span>
                 </NavLink>
 
@@ -125,7 +122,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     className={styles.sidebarLogout}
                     onClick={() => {
                         closeSidebarOnMobile();
-                        navigate("/login-signup");
+                        navigate("/login");
                     }}
                 >
                     <LogOut size={14} /><span>Log out</span>

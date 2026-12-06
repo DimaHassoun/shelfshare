@@ -1,5 +1,5 @@
 import type { LocationIdBrand, UserIdBrand } from "./brand";
-// Password must meet: minimum 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
+// Password: 12 to 128 printable ASCII characters, spaces allowed, no composition rules (same as the server).
 export type User = {
   id: UserIdBrand;
   Fname: string;
@@ -12,17 +12,16 @@ export type User = {
   PreferredHandOff?: string;
   isOpenLibrary?: boolean;
   publicLocationId?: LocationIdBrand; //location
-  sharesWhatsApp?: boolean;
-  whatsAppNumber?: string;
+  sharesInstagram?: boolean;
+  instagramHandle?: string; // stored lower-case without "@"
   bio?: string;
 };
 
-const MIN_PASSWORD_LENGTH = 8;
+const MIN_PASSWORD_LENGTH = 12;
 const MAX_PASSWORD_LENGTH = 128;
 
-// Password must contain at least 8 characters,
-// including uppercase, lowercase, a number, and a special character.
-// Only printable ASCII characters are allowed.
+// Same rules as the server (SignupRequest). The server also checks a blocklist of common passwords
+// and that the password differs from the username and email, and it stays the authority.
 export const validatePassword = (password: string): boolean => {
   return getPasswordError(password) === null;
 };
@@ -36,24 +35,8 @@ export const getPasswordError = (password: string): string | null => {
     return `Password must not exceed ${MAX_PASSWORD_LENGTH} characters`;
   }
 
-  if (!/^[\x21-\x7E]+$/.test(password)) {
-    return "Password can only contain English letters, numbers, and printable symbols (no spaces)";
-  }
-
-  if (!/[A-Z]/.test(password)) {
-    return "Password must contain at least one uppercase letter";
-  }
-
-  if (!/[a-z]/.test(password)) {
-    return "Password must contain at least one lowercase letter";
-  }
-
-  if (!/[0-9]/.test(password)) {
-    return "Password must contain at least one number";
-  }
-
-  if (!/[^A-Za-z0-9\s]/.test(password)) {
-    return "Password must contain at least one special character";
+  if (!/^[\x20-\x7E]+$/.test(password)) {
+    return "Password can only contain English letters, numbers, spaces and standard symbols";
   }
 
   return null;
@@ -77,3 +60,23 @@ export const getUsernameError = (username: string): string | null => {
 
   return null;
 };
+
+// Instagram username: same rule as the server (PrivacyUpdateRequest). The server stays the authority.
+const INSTAGRAM_HANDLE_PATTERN = /^(?!.*\.\.)(?!\.)(?!.*\.$)[a-z0-9._]{1,30}$/;
+
+/** Trim, drop one leading "@" and lower-case, exactly like the server. */
+export const normalizeInstagramHandle = (raw: string): string =>
+  raw.trim().replace(/^@/, "").toLowerCase();
+
+/** The handle is optional: an empty value is valid. Pass a normalized value. */
+export const getInstagramHandleError = (handle: string): string | null => {
+  if (!handle) return null;
+  if (!INSTAGRAM_HANDLE_PATTERN.test(handle)) {
+    return "Instagram username: up to 30 letters, numbers, periods or underscores (no leading, trailing or double periods)";
+  }
+  return null;
+};
+
+/** Builds the profile link. The pattern above guarantees no "/", "?" or "#" can reach the URL. */
+export const toInstagramUrl = (handle: string): string =>
+  `https://www.instagram.com/${encodeURIComponent(handle)}/`;

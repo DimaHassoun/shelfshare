@@ -132,4 +132,14 @@ class ArchitectureRulesTest {
         assertOnlyIn("setFeaturedAddressId(",
                 "location/LocationService.java", "user/UserService.java", "user/User.java");
     }
+
+    @Test
+    void onlyUserServiceSetsCredentials() throws IOException {
+        assertOnlyIn("setCredentials(", "user/UserService.java", "user/User.java");
+    }
+
+    @Test
+    void onlySignupServiceEncodesPasswords() throws IOException {
+        assertOnlyIn("passwordEncoder.encode(", "auth/SignupService.java");
+    }
 }

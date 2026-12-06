@@ -16,8 +16,8 @@ export const mockUsers: User[] = [
     PreferredHandOff: "Meet in person",
     isOpenLibrary: true,
     publicLocationId: "johndoeShelf" as LocationIdBrand,
-    sharesWhatsApp: true,
-    whatsAppNumber: "+1234567890",
+    sharesInstagram: true,
+    instagramHandle: "john.doe.reads",
   },
   {
     id: '2' as UserIdBrand,
@@ -32,7 +32,7 @@ export const mockUsers: User[] = [
     PreferredHandOff: "Meet in person",
     isOpenLibrary: true,
     publicLocationId: "sarahsmithShelf" as LocationIdBrand,
-    sharesWhatsApp: false,
+    sharesInstagram: false,
   },
   {
     id: '3' as UserIdBrand,
@@ -47,8 +47,8 @@ export const mockUsers: User[] = [
     PreferredHandOff: "Meet in person",
     isOpenLibrary: true,
     publicLocationId: "mjohnsonShelf" as LocationIdBrand,
-    sharesWhatsApp: true,
-    whatsAppNumber: "+1234567891",
+    sharesInstagram: true,
+    instagramHandle: "mike.reads",
   },
   {
     id: '4' as UserIdBrand,

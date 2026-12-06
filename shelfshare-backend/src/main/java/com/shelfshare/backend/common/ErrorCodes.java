@@ -12,6 +12,9 @@ public final class ErrorCodes {
     public static final String SAME_SHELF = "SAME_SHELF";
     public static final String BOOK_ALREADY_ON_SHELF = "BOOK_ALREADY_ON_SHELF";
     public static final String LOCATION_LIMIT = "LOCATION_LIMIT";
+    public static final String USERNAME_TAKEN = "USERNAME_TAKEN";
+    public static final String EMAIL_TAKEN = "EMAIL_TAKEN";
+    public static final String USERNAME_RESERVED = "USERNAME_RESERVED";
     /* A database constraint fired that no service translated. */
     public static final String DATA_CONFLICT = "DATA_CONFLICT";
 

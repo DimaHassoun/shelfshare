@@ -7,15 +7,16 @@ import App from './App.tsx'
 //redux store
 import { Provider } from 'react-redux'
 import { store } from "./Store/store.ts"
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 //pages
 import MyLibraryPage from './pages/LibraryPage/MyLibraryPage.tsx'
 import UserLibraryPage from './pages/LibraryPage/UserLibraryPage.tsx'
 import ComponentDiscover from './pages/DiscoverPage/DiscoverPage.tsx'
 import FullShelfPage from './pages/FullShelfPage/FullShelfPage.tsx'
 import LoginSignUp from './pages/LoginSignupPage/LoginSignup.tsx'
+import OthersProfile from './pages/Profile/OthersProfile.tsx'
 import MyDetailsPage from './pages/UpdateMyDetailsPage/MyDetailsPage.tsx'
-import ProfileRoute from './pages/Profile/ProfileRoute.tsx'
+import MyProfile from './pages/Profile/MyProfile.tsx'
 //frame component for pages
 import Tamplet from './components/Tamplet/Tamplet.tsx'
 
@@ -24,23 +25,25 @@ const Router = createBrowserRouter([
     path: "/",
     element: <App />,
     children: [
-      { index: true, element: <LoginSignUp /> },
-      { path: "login-signup", element: <LoginSignUp /> },
+      { index: true, element: <Navigate to="/login" replace /> },
+      { path: "login", element: <LoginSignUp /> },
+      { path: "signup", element: <LoginSignUp /> },
       {
         // Use the shared layout as a parent route so its navbar and sidebar stay mounted as child routes change.
         element: <Tamplet />,
         children: [
+          { path: "library", element: <MyLibraryPage /> },
+          { path: "shelves/:shelfId", element: <FullShelfPage /> },
+          { path: "users/:username", element: <UserLibraryPage /> },
+          { path: "users/:username/profile", element: <OthersProfile /> },
           {
-            path: "library",
+            path: "settings",
             children: [
-              { index: true, element: <MyLibraryPage /> },
-              { path: "shelf/:shelfId", element: <FullShelfPage /> },
-              { path: ":username", element: <UserLibraryPage /> },
+              { path: "profile", element: <MyDetailsPage /> },
+              { path: "privacy", element: <MyProfile /> },
             ],
           },
           { path: "discover", element: <ComponentDiscover /> },
-          { path: "profile/:username/details", element: <MyDetailsPage /> },
-          { path: "profile/:username", element: <ProfileRoute /> },
         ],
       },
     ],

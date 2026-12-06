@@ -51,7 +51,7 @@ export default function ComponentDiscover() {
         </div>
 
 
-        <div className={styles.filterGrid}>
+        <div className={styles.filterFlex}>
           <div className={styles.filterControl}>
             <span>Any author</span>
             <input type="text" placeholder="Author Name" />

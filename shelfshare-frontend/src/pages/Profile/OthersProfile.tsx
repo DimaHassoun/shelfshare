@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { ArrowLeft, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Globe, MapPin, ShieldCheck, Lock } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./Profile.module.css";
 import { selectUserByUsername } from "../../Store/sliceUsers.ts";
@@ -7,7 +7,8 @@ import { selectFullLocation } from "../../Store/sliceLocation.ts";
 import type { RootState } from "../../Store/store.ts";
 import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
-
+import { toInstagramUrl } from "../../types/users.ts";
+import { FaInstagram } from "react-icons/fa";
 /** An optional username override; otherwise the username is read from the route. */
 type Props = {
     username?: string;
@@ -37,8 +38,8 @@ export default function OthersProfile({ username }: Props) {
     const preferredHandoff = isOpenLibrary ? requestedUser?.PreferredHandOff : undefined;
     const hasPreferredHandoff = Boolean(preferredHandoff && preferredHandoff !== "No Preference");
     const sharesAddressProfile = Boolean(isOpenLibrary && requestedUser?.publicLocationId && address);
-    const sharesWhatsAppProfile = isOpenLibrary && (requestedUser?.sharesWhatsApp ?? false);
-    const whatsAppNumber = sharesWhatsAppProfile ? requestedUser?.whatsAppNumber ?? "" : "";
+    const instagramHandle = isOpenLibrary && requestedUser?.sharesInstagram ? requestedUser.instagramHandle ?? "" : "";
+    const sharesInstagramProfile = Boolean(instagramHandle);
 
     // Show a dedicated not-found state instead of rendering incomplete profile details.
     if (!requestedUser) {
@@ -86,36 +87,40 @@ export default function OthersProfile({ username }: Props) {
                         label={isOpenLibrary ? "User has an open library" : "User library is closed"}
                         isShared={isOpenLibrary}
                         showStatus={false}
-                        icon={<MapPin size={18} />}
+                         icon={isOpenLibrary ? <Globe size={18} /> : <Lock size={18} />}
                     />
                     <SharedDetailRow
                         label={sharesAddressProfile ? "User address is shared" : "User address is private"}
                         isShared={sharesAddressProfile}
                         value={address ?? "No address available."}
                         valueLabel="Address"
-                        description={sharesAddressProfile ? "Visitors can see the user's pickup address." : "People can still contact the user about a book."}
+                        description={sharesAddressProfile ? "Visitors can see the user's pickup address." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
                         icon={<MapPin size={18} />}
                     />
                     <SharedDetailRow
-                        label={sharesWhatsAppProfile ? "User WhatsApp number is shared" : "User WhatsApp number is private"}
-                        isShared={sharesWhatsAppProfile}
-                        value={whatsAppNumber.trim() ? whatsAppNumber : undefined}
-                        valueLabel="WhatsApp Number"
-                        description={sharesWhatsAppProfile ? "Visitors can see the user's WhatsApp number." : "People can still contact the user about a book."}
+                        label={sharesInstagramProfile ? "User Instagram username is shared" : "User Instagram username is private"}
+                        isShared={sharesInstagramProfile}
+                        value={sharesInstagramProfile ? `@${instagramHandle}` : undefined}
+                        valueLabel="Instagram (not verified)"
+                        description={sharesInstagramProfile ? "Visitors can message the user on Instagram." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
+                        action={sharesInstagramProfile ? (
+                            <a href={toInstagramUrl(instagramHandle)} target="_blank" rel="noopener noreferrer">Open</a>
+                        ) : undefined}
+                        icon={<FaInstagram />}
                     />
                     <SharedDetailRow
                         label={sharesEmailProfile ? "User email address is shared" : "User email address is private"}
                         isShared={sharesEmailProfile}
                         value={sharesEmailProfile ? requestedUser.mail : undefined}
                         valueLabel="Email"
-                        description={sharesEmailProfile ? "Visitors can see the user's email address." : "People can still contact the user about a book."}
+                        description={sharesEmailProfile ? "Visitors can see the user's email address." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
                     />
                     <SharedDetailRow
                         label={hasPreferredHandoff ? "User prefers hand-off" : "User does not prefer hand-off"}
                         isShared={hasPreferredHandoff}
                         value={preferredHandoff}
                         valueLabel="Preferred hand-off"
-                        description={hasPreferredHandoff ? "Visitors can see the user's preferred hand-off method." : "People can still contact the user about a book."}
+                        description={hasPreferredHandoff ? "Visitors can see the user's preferred hand-off method." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
                         showStatus={false}
                     />
 

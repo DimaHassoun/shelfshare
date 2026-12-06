@@ -1,11 +1,31 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { fetchOwnShelves } from "../api/shelvesApi.ts";
-import { toUiError, type UiError } from "../api/http.ts";
+import { deleteShelfById, fetchOwnShelves, postShelf, putShelfName } from "../api/shelvesApi.ts";
+import { ApiError, toUiError, type UiError } from "../api/http.ts";
 import type { ShelfSummary } from "../types/shelfSummary.ts";
 import type { RootState } from "./store.ts";
+import type { Shelf } from "../types/shelf.ts";
 
-type State = { items: ShelfSummary[]; status: "idle" | "loading" | "succeeded" | "failed"; error: UiError | null };
-const initialState: State = { items: [], status: "idle", error: null };
+type State = {
+  items: ShelfSummary[];
+  /** "loading" is used for the first load only; later refetches use `refreshing`. */
+  status: "idle" | "loading" | "succeeded" | "failed";
+  /** True while a refetch runs and the old items stay visible. */
+  refreshing: boolean;
+  error: UiError | null;
+  pending: { create: boolean; update: boolean; delete: boolean };
+  mutationError: UiError | null;
+};
+
+const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
+
+const initialState: State = {
+  items: [],
+  status: "idle",
+  refreshing: false,
+  error: null,
+  pending: { create: false, update: false, delete: false },
+  mutationError: null,
+};
 
 export const loadOwnShelves = createAsyncThunk<ShelfSummary[], void, { state: RootState; rejectValue: UiError }>(
   "ownShelves/load",
@@ -16,7 +36,65 @@ export const loadOwnShelves = createAsyncThunk<ShelfSummary[], void, { state: Ro
       return rejectWithValue(toUiError(error));
     }
   },
-  { condition: (_, { getState }) => getState().ownShelves.status !== "loading" },
+  {
+    condition: (_, { getState }) => {
+      const { status, refreshing } = getState().ownShelves;
+      return status !== "loading" && !refreshing;
+    },
+  },
+);
+
+export const deleteOwnShelf = createAsyncThunk<
+  void,
+  { id: string },
+  { state: RootState; rejectValue: UiError }
+>(
+  "ownShelves/delete",
+  async ({ id }, { dispatch, rejectWithValue }) => {
+    try {
+      await deleteShelfById(id);
+    } catch (error) {
+      // A 404 means the shelf is already gone, so the goal is reached: just refresh the list.
+      if (!(error instanceof ApiError && error.kind === "notFound")) {
+        return rejectWithValue(toUiError(error));
+      }
+    }
+    dispatch(loadOwnShelves());
+  },
+);
+
+export const updateOwnShelf = createAsyncThunk<
+  Shelf,
+  { id: string; name: string },
+  { state: RootState; rejectValue: UiError }
+>(
+  "ownShelves/update",
+  async ({ id, name }, { dispatch, rejectWithValue }) => {
+    try {
+      const updatedShelf = await putShelfName(id, name);
+      dispatch(loadOwnShelves());
+      return updatedShelf;
+    } catch (error) {
+      return rejectWithValue(toUiError(error));
+    }
+  },
+);
+
+export const createOwnShelf = createAsyncThunk<
+  Shelf,
+  { name: string },
+  { state: RootState; rejectValue: UiError }
+>(
+  "ownShelves/create",
+  async ({ name }, { dispatch, rejectWithValue }) => {
+    try {
+      const newShelf = await postShelf(name);
+      dispatch(loadOwnShelves());
+      return newShelf;
+    } catch (error) {
+      return rejectWithValue(toUiError(error));
+    }
+  },
 );
 
 const slice = createSlice({
@@ -25,12 +103,31 @@ const slice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(loadOwnShelves.pending, (s) => { s.status = "loading"; s.error = null; })
-      .addCase(loadOwnShelves.fulfilled, (s, a) => { s.status = "succeeded"; s.items = a.payload; })
+      .addCase(loadOwnShelves.pending, (s) => {
+        // Keep the old items on screen when the list was already loaded once.
+        if (s.status === "succeeded") s.refreshing = true;
+        else s.status = "loading";
+        s.error = null;
+      })
+      .addCase(loadOwnShelves.fulfilled, (s, a) => {
+        s.status = "succeeded";
+        s.refreshing = false;
+        s.items = a.payload;
+      })
       .addCase(loadOwnShelves.rejected, (s, a) => {
-        s.status = "failed";
-        s.error = a.payload ?? { kind: "server", message: "Something went wrong on our side." };
-      });
+        s.error = a.payload ?? SERVER_ERROR;
+        if (s.refreshing) s.refreshing = false; // keep showing the old items
+        else s.status = "failed";
+      })
+      .addCase(deleteOwnShelf.pending, (s) => { s.pending.delete = true; s.mutationError = null; })
+      .addCase(deleteOwnShelf.fulfilled, (s) => { s.pending.delete = false; })
+      .addCase(deleteOwnShelf.rejected, (s, a) => { s.pending.delete = false; s.mutationError = a.payload ?? SERVER_ERROR; })
+      .addCase(updateOwnShelf.pending, (s) => { s.pending.update = true; s.mutationError = null; })
+      .addCase(updateOwnShelf.fulfilled, (s) => { s.pending.update = false; })
+      .addCase(updateOwnShelf.rejected, (s, a) => { s.pending.update = false; s.mutationError = a.payload ?? SERVER_ERROR; })
+      .addCase(createOwnShelf.pending, (s) => { s.pending.create = true; s.mutationError = null; })
+      .addCase(createOwnShelf.fulfilled, (s) => { s.pending.create = false; })
+      .addCase(createOwnShelf.rejected, (s, a) => { s.pending.create = false; s.mutationError = a.payload ?? SERVER_ERROR; });
   },
 });
 

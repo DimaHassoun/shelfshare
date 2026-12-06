@@ -53,7 +53,7 @@ export default function UserLibCard({ owner, books, location, onViewLibrary }: P
       <div className={styles.discoveryCardBottom}>
         <div><span className={styles.availabilityDot} /> {freeBooks} free {freeBooks === 1 ? "book" : "books"}</div>
         {/*View User library */}
-        <button type="button" onClick={onViewLibrary ?? (() => navigate(`/library/${encodeURIComponent(owner.username) }`))}>View library <ArrowRight size={15} /></button>
+        <button type="button" onClick={onViewLibrary ?? (() => navigate(`/users/${encodeURIComponent(owner.username)}`))}>View library <ArrowRight size={15} /></button>
       </div>
     </article>
   );

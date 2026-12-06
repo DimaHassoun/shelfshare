@@ -1,18 +1,229 @@
-.page { padding: 32px 4.5% 58px; color: var(--color-text-primary); }
-.backButton { display: inline-flex; align-items: center; gap: 7px; padding: 8px 0; border: 0; background: transparent; color: oklch(0.43 0.05 58); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
-.card { width: min(100%, 620px); margin: 45px auto; padding: 34px; border: 1px solid oklch(0.84 0.04 75 / .8); border-radius: var(--radius-panel); background: oklch(0.985 0.009 80 / .78); box-shadow: 0 12px 30px oklch(0.32 0.04 56 / .06); }.eyebrow { color: var(--color-text-accent); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }.card h1 { margin-top: 8px; font-family: var(--font-display); font-size: 36px; }.card > p:nth-of-type(2) { margin-top: 14px; color: var(--color-text-muted); line-height: 1.6; }
-.fields { display: grid; gap: 18px; margin-top: 30px; }
-.fieldRow { display: grid; gap: 7px; }
-.fieldRow label, .dialogLabel { color: var(--color-text-secondary); font-size: 11px; font-weight: 700; }
-.inputAction { display: flex; gap: 8px; }
-.inputAction input, .dialogInput { min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); outline: 0; background: oklch(0.96 0.012 78); color: oklch(0.3 0.025 55); font: inherit; font-size: 12px; }
-.editButton, .cancelButton, .saveButton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 13px; border-radius: var(--radius-control); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
-.editButton { flex: 0 0 auto; border: 1px solid var(--color-border-muted); background: transparent; color: var(--color-text-secondary); }
-.editButton:hover { background: oklch(0.92 0.026 73); }
-.dialog { padding: 28px; }
-.dialogHeading { display: flex; align-items: start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }.dialogHeading h2 { margin-top: 6px; font-family: var(--font-display); font-size: 25px; }
-.closeButton { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
-.dialogLabel { display: block; margin-bottom: 7px; }.dialogInput { width: 100%; box-sizing: border-box; background: var(--color-surface); }.dialogInput:focus { border-color: var(--color-accent-border); }
-.dialogActions { display: flex; justify-content: end; gap: 8px; margin-top: 22px; }.cancelButton { border: 1px solid var(--color-border-muted); background: transparent; color: var(--color-text-secondary); }.saveButton { border: 1px solid var(--color-accent-border); background: var(--color-accent); color: white; }.saveButton:hover { background: var(--color-accent-hover); }
+.page {
+    padding: 32px 4.5% 58px;
+    color: var(--color-text-primary);
+}
 
-@media (max-width: 520px) { .card { padding: 24px 20px; } .inputAction { align-items: stretch; } .editButton { padding-inline: 10px; } }
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.card {
+    width: min(100%, 620px);
+    margin: 28px auto 0;
+    padding: 34px;
+    border: 1px solid var(--color-border-warm);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-warm);
+    box-shadow: 0 12px 30px var(--color-shadow-surface);
+}
+
+.card h1,
+.card h2 {
+    margin-top: 8px;
+    font-family: var(--font-display);
+}
+
+.card h1 {
+    font-size: 36px;
+}
+
+.card h2 {
+    font-size: 27px;
+}
+
+.eyebrow {
+    color: var(--color-text-accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.lead {
+    margin-top: 14px;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+}
+
+.fields {
+    display: grid;
+    gap: 18px;
+    margin-top: 26px;
+}
+
+.twoFields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.fieldRow {
+    display: grid;
+    gap: 7px;
+    margin-top: 18px;
+}
+
+.fields .fieldRow {
+    margin-top: 0;
+}
+
+.fieldRow label {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.input,
+.textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    outline: 0;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 12px;
+}
+
+.textarea {
+    resize: vertical;
+}
+
+.input:focus,
+.textarea:focus {
+    border-color: var(--color-accent-border);
+}
+
+.photoRow {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 22px;
+}
+
+.photo {
+    width: 110px;
+    height: 110px;
+    flex: 0 0 auto;
+    border: 3px solid var(--color-border-warm);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.photoActions {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+}
+
+.sectionActions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.saveButton,
+.secondaryButton,
+.dangerLink,
+.deleteAccountButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.saveButton {
+    padding: 10px 14px;
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: white;
+}
+
+.saveButton:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+}
+
+.saveButton:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+.secondaryButton {
+    padding: 9px 12px;
+    border: 1px solid var(--color-border-muted);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+
+.secondaryButton:hover {
+    background: var(--color-surface-hover);
+}
+
+.dangerLink {
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-danger);
+}
+
+.dangerLink:disabled {
+    cursor: not-allowed;
+    opacity: .4;
+}
+
+.formError {
+    margin: 0;
+    color: var(--color-danger-soft);
+    font-size: 11px;
+}
+
+.dangerCard {
+    border-color: var(--color-danger-soft);
+}
+
+.deleteAccountButton {
+    padding: 10px 14px;
+    border: 1px solid var(--color-danger-soft);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-danger);
+}
+
+.deleteAccountButton:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+@media (max-width: 520px) {
+    .card {
+        padding: 24px 20px;
+    }
+
+    .twoFields {
+        grid-template-columns: 1fr;
+    }
+
+    .photoRow {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -21,7 +21,7 @@ export default function SeeAllButton({ shelfId, buttonRef }: Props) {
   const navigate = useNavigate();
 
   return (
-     <button ref={buttonRef} type="button" className={styles.seeMore} onClick={() => navigate(`/library/shelf/${encodeURIComponent(shelfId)}`)}>
+     <button ref={buttonRef} type="button" className={styles.seeMore} onClick={() => navigate(`/shelves/${encodeURIComponent(shelfId)}`)}>
             See all <ArrowRight size={16} />
           </button>
   )

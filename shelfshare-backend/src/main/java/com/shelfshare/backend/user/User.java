@@ -33,6 +33,14 @@ public class User {
     @Column(unique = true, nullable = false, length = 50)
     private String username;
 
+    /* Stored normalized (NFKC, lower-case). Null only for accounts created before signup existed. */
+    @Column(name = "email", length = 254)
+    private String email;
+
+    /* Already encoded by the password encoder. No getter yet: login (11b) will add one. */
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
     @Column(length = 500)
     private String bio;
 
@@ -43,11 +51,12 @@ public class User {
     @Column(name = "preferred_handoff", nullable = false, length = 30)
     private HandoffMethod preferredHandoff = HandoffMethod.NO_PREFERENCE;
 
-    @Column(name = "whatsapp_number", length = 16)
-    private String whatsAppNumber;
+    /* Stored lower-case without "@". Never a URL: the client builds the link. */
+    @Column(name = "instagram_handle", length = 30)
+    private String instagramHandle;
 
-    @Column(name = "shares_whatsapp", nullable = false)
-    private boolean sharesWhatsApp = false;
+    @Column(name = "shares_instagram", nullable = false)
+    private boolean sharesInstagram = false;
 
     @Column(name = "featured_address_id", length = 36)
     private String featuredAddressId;
@@ -95,16 +104,22 @@ public class User {
         return preferredHandoff;
     }
 
-    public String getWhatsAppNumber() {
-        return whatsAppNumber;
+    public String getInstagramHandle() {
+        return instagramHandle;
     }
 
-    public boolean isSharesWhatsApp() {
-        return sharesWhatsApp;
+    public boolean isSharesInstagram() {
+        return sharesInstagram;
     }
 
     void setFeaturedAddressId(String featuredAddressId) {
         this.featuredAddressId = featuredAddressId;
+    }
+
+    /* Signup only. The hash is already encoded, never a plain password. */
+    void setCredentials(String email, String passwordHash) {
+        this.email = email;
+        this.passwordHash = passwordHash;
     }
 
     void updateProfile(String firstName, String lastName, String bio) {
@@ -113,13 +128,14 @@ public class User {
         this.bio = bio;
     }
 
-    void updatePrivacy(boolean openLibrary, HandoffMethod preferredHandoff, String whatsAppNumber, boolean sharesWhatsApp) {
-        if (sharesWhatsApp && whatsAppNumber == null) {
+    void updatePrivacy(boolean openLibrary, HandoffMethod preferredHandoff, String instagramHandle,
+            boolean sharesInstagram) {
+        if (sharesInstagram && instagramHandle == null) {
             throw new IllegalArgumentException("Invalid privacy settings");
         }
         this.openLibrary = openLibrary;
         this.preferredHandoff = preferredHandoff == null ? HandoffMethod.NO_PREFERENCE : preferredHandoff;
-        this.whatsAppNumber = whatsAppNumber;
-        this.sharesWhatsApp = sharesWhatsApp;
+        this.instagramHandle = instagramHandle;
+        this.sharesInstagram = sharesInstagram;
     }
 }
