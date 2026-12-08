@@ -4,11 +4,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-//redux store
 import { Provider } from 'react-redux'
 import { store } from "./Store/store.ts"
 import { checkSession, sessionEnded } from "./Store/sliceAuth.ts"
-import { setUnauthorizedHandler } from "./api/http.ts"
+import { setPendingDeletionHandler, setUnauthorizedHandler } from "./api/http.ts"
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 //pages
 import MyLibraryPage from './pages/LibraryPage/MyLibraryPage.tsx'
@@ -26,6 +25,7 @@ import RequireAuth, { RedirectIfAuthenticated } from './components/RequireAuth/R
 
 // A 401 from any protected request means the session is gone: wipe the store and show the login page.
 setUnauthorizedHandler(() => { store.dispatch(sessionEnded()); });
+setPendingDeletionHandler(() => { void store.dispatch(checkSession()); });
 // Ask the server once whether the browser already has a valid session.
 void store.dispatch(checkSession());
 

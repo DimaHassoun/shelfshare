@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, request, setUnauthorizedHandler, toUiError } from "../api/http.ts";
+import { ApiError, request, setPendingDeletionHandler, setUnauthorizedHandler, toUiError } from "../api/http.ts";
 
 function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
@@ -134,5 +134,16 @@ describe("http request errors", () => {
     expect(init?.credentials).toBe("include");
     expect(headers["X-XSRF-TOKEN"]).toBe("test-token");
     expect(init?.body).toBe('{"password":"pw"}');
+  });
+
+  it("calls the pending-deletion handler for a 403 ACCOUNT_PENDING_DELETION", async () => {
+    const handler = vi.fn();
+    setPendingDeletionHandler(handler);
+    fetchMock.mockResolvedValue(jsonResponse(403, { code: "ACCOUNT_PENDING_DELETION" }));
+
+    await failure("/api/shelves");
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    setPendingDeletionHandler(null);
   });
 });

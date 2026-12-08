@@ -6,22 +6,20 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { Compass, BookOpen, ChevronDown } from "lucide-react";
 //redux store
 import { selectIsSidbarCollapsed, setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
-import { selectUserById } from "../../Store/sliceUsers.ts";
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
 
 export default function Navbar() {
   //redux
   const dispatch = useAppDispatch();
-  const currentUserId = useCurrentUserId();
+  const authUser = useAppSelector(selectAuthUser);
   //sidebar
   const isCollapsed = useAppSelector(selectIsSidbarCollapsed);
   //navigate
   const navigate = useNavigate();
 
-  const currentUser = useAppSelector((state) =>
-    selectUserById(state, currentUserId),
-  );
+
 
   return (
     <nav className={styles.nav}>
@@ -79,8 +77,8 @@ export default function Navbar() {
           onClick={() => navigate(`/settings/privacy`)}
           aria-label="Open profile"
         >
-          <img src={currentUser?.image || DEFAULT_PROFILE_IMAGE} alt={currentUser?.Fname ?? "Profile"} />
-          <span>{currentUser?.username ?? "Profile"}</span>
+          <img src={DEFAULT_PROFILE_IMAGE} alt={authUser?.username ?? "Profile"} />
+          <span>{authUser?.username ?? "Profile"}</span>
           <ChevronDown size={15} />
         </button>
 

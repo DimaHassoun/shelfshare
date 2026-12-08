@@ -20,7 +20,7 @@ import { MOBILE_BREAKPOINT } from "../../constants/breakpoints.ts";
 //types
 import styles from "./Sidebar.module.css";
 import OwnShelvesNav from "./OwnShelvesNav.tsx";
-
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
 /** Props used to keep the sidebar's collapsed state in sync with the page layout. */
 type Props = {
     isCollapsed: boolean;
@@ -30,8 +30,11 @@ type Props = {
 export default function Sidebar({ isCollapsed }: Props) {
     const dispatch = useAppDispatch();
     const currentUserId = useCurrentUserId();
-    // This app currently uses a fixed demo user.
-    const currentUser = useAppSelector((state) => selectUserById(state, currentUserId));
+    // This showes logged in authenticated user, not a demo.
+    const authUser = useAppSelector(selectAuthUser);
+    const displayName = authUser
+        ? `${authUser.firstName ?? ""} ${authUser.lastName ?? ""}`.trim() || authUser.username
+        : "Your profile";
     // Controls whether the shelf links are shown.
     const [shelvesOpen, setShelvesOpen] = useState(true);
     // Opens the form to create a shelf.
@@ -63,14 +66,11 @@ export default function Sidebar({ isCollapsed }: Props) {
                         <p className={styles.brandSubtitle}>Your shelves, your story</p>
                     </div>
                 </div>
-                <NavLink to={`/users/${encodeURIComponent(currentUser?.username ?? "")}/profile`} className={styles.userSummary} onClick={closeSidebarOnMobile}>
-                    <img
-                        src={currentUser?.image || DEFAULT_PROFILE_IMAGE}
-                        alt={currentUser ? `${currentUser.Fname} ${currentUser.Lname}` : "Profile"}
-                    />
+                <NavLink to={`/users/${encodeURIComponent(authUser?.username ?? "")}/profile`} className={styles.userSummary} onClick={closeSidebarOnMobile}>
+                    <img src={DEFAULT_PROFILE_IMAGE} alt={authUser?.username ?? "Profile"} />
                     <span>
-                        <strong>{currentUser ? `${currentUser.Fname} ${currentUser.Lname}` : "Your profile"}</strong>
-                        <small>@{currentUser?.username ?? "reader"}</small>
+                        <strong>{displayName}</strong>
+                        <small>@{authUser?.username ?? "Profile"}</small>
                     </span>
                 </NavLink>
 

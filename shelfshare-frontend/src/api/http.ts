@@ -87,6 +87,13 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
     unauthorizedHandler = handler;
 }
 
+let pendingDeletionHandler: (() => void) | null = null;
+
+/** Registers what happens when the server says the account is pending deletion (for example, from another tab). */
+export function setPendingDeletionHandler(handler: (() => void) | null) {
+    pendingDeletionHandler = handler;
+}
+
 type RequestOptions = {
     method?: string;
     body?: unknown;
@@ -137,6 +144,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
                 }
             } catch { /* no JSON body (for example Spring's default CSRF 403): fine */ }
         }
+        if (code === "ACCOUNT_PENDING_DELETION") pendingDeletionHandler?.();
         throw new ApiError(kindFor(response.status), response.status,
             Number.isFinite(retry) && retry > 0 ? retry : undefined, fieldErrors, code);
     }

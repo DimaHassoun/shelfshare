@@ -7,7 +7,7 @@ import type { LoginRequestDto, MyUserDto, SignupRequestDto } from "../api/dto.ts
 import type { RootState } from "./store.ts";
 
 /** Authentication lifecycle states exposed to the rest of the application. */
-export type AuthStatus = "checking" | "authenticated" | "pendingDeletion" | "anonymous";
+export type AuthStatus = "checking" | "authenticated" | "pendingDeletion" | "anonymous" | "unavailable";
 
 /** Authentication data stored in Redux for the current browser session. */
 type State = { status: AuthStatus; user: MyUserDto | null };
@@ -121,10 +121,14 @@ const slice = createSlice({
         s.user = a.payload;
         s.status = getAuthStatus(a.payload);
       })
-      // A failed session check leaves the app in the anonymous state.
+      // A retry from the "unavailable" screen shows the loading state again.
+      .addCase(checkSession.pending, (s) => {
+        if (s.status === "unavailable") s.status = "checking";
+      })
+      // The server could not answer (network, 500): we do NOT know that the user is logged out.
       .addCase(checkSession.rejected, (s) => {
         s.user = null;
-        s.status = "anonymous";
+        s.status = "unavailable";
       })
       // Successful login and signup both establish the returned user as the current session.
       .addCase(loginUser.fulfilled, (s, a) => {

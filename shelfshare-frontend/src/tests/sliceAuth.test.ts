@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as authApi from "../api/authApi.ts";
 import { ApiError } from "../api/http.ts";
 import type { MyUserDto } from "../api/dto.ts";
-import authReducer, { cancelDeletion, requestDeletion, loginUser,logoutUser } from "../Store/sliceAuth.ts";
+import authReducer, { cancelDeletion, requestDeletion, loginUser, logoutUser, checkSession } from "../Store/sliceAuth.ts";
 
 // Replace HTTP-backed auth methods so each test controls its own response.
 vi.mock("../api/authApi.ts");
@@ -126,17 +126,35 @@ describe("account deletion thunks", () => {
 
   // Logging out clears the local user and marks the session anonymous.
   it("ends the session when the user keeps deletion scheduled", async () => {
-  const store = makeStore(makeUser({
-    accountStatus: "PENDING_DELETION",
-    deletionRequestedAt: "2026-12-07T10:00:00Z",
-  }));
+    const store = makeStore(makeUser({
+      accountStatus: "PENDING_DELETION",
+      deletionRequestedAt: "2026-12-07T10:00:00Z",
+    }));
 
-  vi.mocked(authApi.logoutRequest).mockResolvedValue(undefined);
+    vi.mocked(authApi.logoutRequest).mockResolvedValue(undefined);
 
-  await store.dispatch(logoutUser());
+    await store.dispatch(logoutUser());
 
-  expect(authApi.logoutRequest).toHaveBeenCalledOnce();
-  expect(store.getState().auth.user).toBeNull();
-  expect(store.getState().auth.status).toBe("anonymous");
-});
+    expect(authApi.logoutRequest).toHaveBeenCalledOnce();
+    expect(store.getState().auth.user).toBeNull();
+    expect(store.getState().auth.status).toBe("anonymous");
+  });
+
+  it("a network failure during the session check is 'unavailable', not 'anonymous'", async () => {
+    vi.mocked(authApi.fetchMe).mockRejectedValue(new ApiError("network", 0));
+    const store = configureStore({ reducer: { auth: authReducer } });
+
+    await store.dispatch(checkSession());
+
+    expect(store.getState().auth.status).toBe("unavailable");
+  });
+
+  it("a 401 during the session check is 'anonymous'", async () => {
+    vi.mocked(authApi.fetchMe).mockRejectedValue(new ApiError("unauthorized", 401));
+    const store = configureStore({ reducer: { auth: authReducer } });
+
+    await store.dispatch(checkSession());
+
+    expect(store.getState().auth.status).toBe("anonymous");
+  });
 });
