@@ -76,7 +76,7 @@ export default function Navbar() {
         <button
           type="button"
           className={styles.accountButton}
-          onClick={() => navigate(`/profile/${encodeURIComponent(currentUser?.username ?? "")}`)}
+          onClick={() => navigate(`/settings/privacy`)}
           aria-label="Open profile"
         >
           <img src={currentUser?.image || DEFAULT_PROFILE_IMAGE} alt={currentUser?.Fname ?? "Profile"} />

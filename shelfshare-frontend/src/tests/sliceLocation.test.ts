@@ -1,6 +1,6 @@
 // Runtime validation coverage for address formatting.
 import { describe, expect, it } from "vitest";
-import { formatAddress } from "./sliceLocation.ts";
+import { formatAddress } from "../Store/sliceLocation.ts";
 import type { Location } from "../types/location.ts";
 
 describe("formatAddress", () => {

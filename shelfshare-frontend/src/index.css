@@ -46,6 +46,7 @@
   --color-sidebar-mid: oklch(0.14 0.034 42);
   --color-sidebar-border: oklch(0.24 0.038 43);
   --color-sidebar-text: oklch(0.72 0.025 68);
+  --color-sidebar-TryAgain: oklch(20.001% 0.03972 38.607);
   --color-sidebar-danger: oklch(0.62 0.08 35);
   --color-sidebar-danger-hover: oklch(0.78 0.1 38);
   --color-primary-softer: oklch(0.55 0.13 55 / 0.12);
@@ -65,10 +66,10 @@
   --font-body: Georgia, "Times New Roman", serif;
   --font-display: "Playfair Display", Georgia, serif;
 }
-
+/* Reset */
 * {
-  margin: 0 px;
-  padding: 0px;
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 

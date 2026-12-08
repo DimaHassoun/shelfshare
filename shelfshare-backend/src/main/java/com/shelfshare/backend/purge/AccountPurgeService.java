@@ -1,0 +1,109 @@
+package com.shelfshare.backend.purge;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/*
+ * Deletes accounts whose grace period is over, in an explicit order, in small transactions.
+ * Order per account: books (their links and genres go with them through ON DELETE CASCADE),
+ * shelves, addresses, then the user row.
+ * Every chunk starts with a lock on the user row and re-checks "still pending and due" AFTER the lock,
+ * so a cancel that won the lock first stops the purge. The account is already hidden while pending,
+ * so partial progress between chunks is safe; the next run resumes.
+ * TransactionTemplate is used because a @Transactional self-call would skip the proxy.
+ * Images do not exist yet (SEC-40): when they do, this purge must delete their files too.
+ */
+@Service
+public class AccountPurgeService {
+
+    private static final Logger log = LoggerFactory.getLogger(AccountPurgeService.class);
+    private static final int USERS_PER_RUN = 100;
+
+    private final JdbcTemplate jdbc;
+    private final TransactionTemplate tx;
+    private final int chunkSize;
+
+    public AccountPurgeService(JdbcTemplate jdbc, PlatformTransactionManager transactionManager,
+            @Value("${app.purge.chunk-size:200}") int chunkSize) {
+        this.jdbc = jdbc;
+        this.tx = new TransactionTemplate(transactionManager);
+        this.chunkSize = chunkSize;
+    }
+
+    /*
+     * Purges up to USERS_PER_RUN accounts requested at or before the cutoff.
+     * Returns how many are gone.
+     */
+    public int purgeExpired(Instant cutoff) {
+        List<String> ids = jdbc.queryForList(
+                "SELECT id FROM users WHERE account_status = 'PENDING_DELETION' AND deletion_requested_at <= ? "
+                        + "ORDER BY deletion_requested_at, id LIMIT ?",
+                String.class, utc(cutoff), USERS_PER_RUN);
+
+        int purged = 0;
+        for (String id : ids) {
+            // Only the account id is logged (SEC-57): never a password, an email or other
+            // personal data.
+            log.info("Purge of account {} started", id);
+            try {
+                while (purgeChunk(id, cutoff)) {
+                    // more rows left: next chunk
+                }
+                Long left = jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE id = ?", Long.class, id);
+                if (left != null && left == 0) {
+                    purged++;
+                    log.info("Purge of account {} succeeded", id);
+                } else {
+                    log.info("Purge of account {} stopped: the account is no longer due", id);
+                }
+            } catch (RuntimeException e) {
+                // One failing account must not stop the others. The next run tries this account
+                // again.
+                log.warn("Purge of account {} failed ({})", id, e.getClass().getSimpleName());
+            }
+        }
+        return purged;
+    }
+
+    /* One transaction. Returns true when more work is left for this account. */
+    private boolean purgeChunk(String userId, Instant cutoff) {
+        Boolean more = tx.execute(status -> {
+            List<String> locked = jdbc.queryForList(
+                    "SELECT id FROM users WHERE id = ? AND account_status = 'PENDING_DELETION' "
+                            + "AND deletion_requested_at <= ? FOR UPDATE",
+                    String.class, userId, utc(cutoff));
+            if (locked.isEmpty()) {
+                return false; // cancelled, already gone, or not due
+            }
+            if (jdbc.update("DELETE FROM books WHERE owner_id = ? LIMIT ?", userId, chunkSize) > 0) {
+                return true;
+            }
+            if (jdbc.update("DELETE FROM shelves WHERE owner_id = ? LIMIT ?", userId, chunkSize) > 0) {
+                return true;
+            }
+            jdbc.update("UPDATE users SET featured_address_id = NULL WHERE id = ?", userId);
+            jdbc.update("DELETE FROM pickup_addresses WHERE owner_id = ?", userId);
+            jdbc.update("DELETE FROM users WHERE id = ?", userId);
+            return false;
+        });
+        return Boolean.TRUE.equals(more);
+    }
+
+    /*
+     * Stored values are UTC wall-clock times: bind them as LocalDateTime so no
+     * driver time zone is involved.
+     */
+    private static LocalDateTime utc(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
+    }
+}

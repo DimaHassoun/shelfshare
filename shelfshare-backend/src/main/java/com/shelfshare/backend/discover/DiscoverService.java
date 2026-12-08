@@ -38,7 +38,6 @@ public class DiscoverService {
 
     /*
      * Public single profile. City tier only, and only when featuredAddressId is set.
-     * No pending-deletion filter yet (SEC-16): every user is visible here.
      */
     @Transactional(readOnly = true)
     public PublicUserResponse getPublicProfile(String username) {

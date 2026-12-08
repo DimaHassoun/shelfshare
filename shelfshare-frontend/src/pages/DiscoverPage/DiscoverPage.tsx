@@ -5,8 +5,6 @@ import UserLibCard from "../../components/UserLibCard/UserLibCard.tsx";
 import { selectDiscoverLibraries } from "../../Store/sliceUsers.ts";
 import { useAppSelector } from "../../Store/hooks.ts";
 import {
- /*  ArrowRight,
-  Compass, */
   Search,
   SlidersHorizontal,
 } from "lucide-react";
@@ -51,7 +49,7 @@ export default function ComponentDiscover() {
         </div>
 
 
-        <div className={styles.filterGrid}>
+        <div className={styles.filterFlex}>
           <div className={styles.filterControl}>
             <span>Any author</span>
             <input type="text" placeholder="Author Name" />

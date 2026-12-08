@@ -39,7 +39,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith(OutputCaptureExtension.class)
 class UserProfileApiTest extends AbstractIntegrationTest {
 
-    private static final String NUMBER = "+972501234567";
+    private static final String HANDLE = "reader.one";
 
     @Autowired
     LocationRepository locationRepository;
@@ -51,48 +51,47 @@ class UserProfileApiTest extends AbstractIntegrationTest {
     @Autowired
     TransactionTemplate tx;
 
-    private User userWithPrivacy(boolean sharesWhatsApp) {
+    private User userWithPrivacy(boolean sharesInstagram) {
         User u = createUser("prof");
-        u.updatePrivacy(true,
-                HandoffMethod.MEET_NEARBY, NUMBER, sharesWhatsApp);
-        return userRepository.save(u);
+        u.updatePrivacy(true, HandoffMethod.MEET_NEARBY, HANDLE, sharesInstagram);
+        return usersRepository.save(u);
     }
 
     @Test
-    void publicViewOmitsNumberWhenNotShared() throws Exception {
+    void publicViewOmitsHandleWhenNotShared() throws Exception {
         User u = userWithPrivacy(false);
 
         mvc.perform(get("/api/users/{n}", u.getUsername()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value(u.getUsername()))
-                .andExpect(jsonPath("$.whatsAppNumber").doesNotExist())
-                .andExpect(jsonPath("$.sharesWhatsApp").doesNotExist())
+                .andExpect(jsonPath("$.instagramHandle").doesNotExist())
+                .andExpect(jsonPath("$.sharesInstagram").doesNotExist())
                 .andExpect(jsonPath("$.id").doesNotExist())
                 .andExpect(jsonPath("$.featuredAddressId").doesNotExist());
     }
 
     @Test
-    void publicViewShowsNumberWhenShared() throws Exception {
+    void publicViewShowsHandleWhenShared() throws Exception {
         User u = userWithPrivacy(true);
 
         mvc.perform(get("/api/users/{n}", u.getUsername()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.whatsAppNumber").value(NUMBER))
-                .andExpect(jsonPath("$.sharesWhatsApp").doesNotExist());
+                .andExpect(jsonPath("$.instagramHandle").value(HANDLE))
+                .andExpect(jsonPath("$.sharesInstagram").doesNotExist());
     }
 
     @Test
-    void ownerViewHasNumberButPublicViewOfSameUserDoesNot() throws Exception {
+    void ownerViewHasHandleButPublicViewOfSameUserDoesNot() throws Exception {
         User u = userWithPrivacy(false);
 
         currentUser.set(u.getId());
         mvc.perform(get("/api/users/me"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.whatsAppNumber").value(NUMBER))
-                .andExpect(jsonPath("$.sharesWhatsApp").value(false));
+                .andExpect(jsonPath("$.instagramHandle").value(HANDLE))
+                .andExpect(jsonPath("$.sharesInstagram").value(false));
 
         mvc.perform(get("/api/users/{n}", u.getUsername()))
-                .andExpect(jsonPath("$.whatsAppNumber").doesNotExist());
+                .andExpect(jsonPath("$.instagramHandle").doesNotExist());
     }
 
     @Test
@@ -113,8 +112,21 @@ class UserProfileApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.houseNum").doesNotExist())
                 .andExpect(jsonPath("$.apartmentNum").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-
         assertThat(body).doesNotContain("SecretStreet").doesNotContain("77");
+    }
+
+    @Test
+    void closedLibraryOmitsContactAndLocationEvenWhenIndividualSharingIsEnabled() throws Exception {
+        User u = newUser();
+        u.updatePrivacy(false, HandoffMethod.MEET_NEARBY, HANDLE, true);
+        usersRepository.save(u);
+        Location loc = locationRepository.save(new Location(u, "Haifa", "SecretStreet", "77", "9"));
+        jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", loc.getId(), u.getId());
+
+        String response = mvc.perform(get("/api/users/{n}", u.getUsername()))
+                .andExpect(status().isNotFound())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(response).doesNotContain(HANDLE, "Haifa", "SecretStreet", "77");
     }
 
     @Test
@@ -140,13 +152,40 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         mvc.perform(put("/api/users/me/privacy").contentType("application/json")
                 .content(
                         """
-                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","whatsAppNumber":"+972501234567","sharesWhatsApp":false}"""))
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","instagramHandle":"reader.one","sharesInstagram":false}"""))
                 .andExpect(status().isOk());
 
         mvc.perform(get("/api/users/" + u.getUsername()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.openLibrary").value(true))
-                .andExpect(jsonPath("$.whatsAppNumber").doesNotExist());
+                .andExpect(jsonPath("$.instagramHandle").doesNotExist());
+    }
+
+    @Test
+    void privacy_normalizesTheHandle() throws Exception {
+        User u = newUser();
+        currentUser.set(u.getId());
+
+        mvc.perform(put("/api/users/me/privacy").contentType("application/json")
+                .content(
+                        """
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","instagramHandle":"  @Reader.One ","sharesInstagram":true}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.instagramHandle").value("reader.one"));
+
+        assertEquals("reader.one", usersRepository.findById(u.getId()).orElseThrow().getInstagramHandle());
+    }
+
+    @Test
+    void oldWhatsAppFieldIs400() throws Exception {
+        User u = newUser();
+        currentUser.set(u.getId());
+
+        mvc.perform(put("/api/users/me/privacy").contentType("application/json")
+                .content(
+                        """
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","instagramHandle":null,"sharesInstagram":false,"whatsAppNumber":"+972501234567"}"""))
+                .andExpect(status().isBadRequest());
     }
 
     // ----------validation ----------
@@ -163,7 +202,7 @@ class UserProfileApiTest extends AbstractIntegrationTest {
 
         assertFalse(response.contains(leakedFragment), "response echoed input");
         User reloaded = usersRepository.findById(u.getId()).orElseThrow();
-        assertNull(reloaded.getWhatsAppNumber());
+        assertNull(reloaded.getInstagramHandle());
         assertFalse(reloaded.isOpenLibrary());
     }
 
@@ -171,15 +210,19 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         return Stream.of(
                 Arguments.of(
                         """
-                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","whatsAppNumber":"050-123-4567","sharesWhatsApp":false}""",
-                        "050-123-4567"),
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","instagramHandle":"evil.com/x","sharesInstagram":false}""",
+                        "evil.com/x"),
+                Arguments.of(
+                        """
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","instagramHandle":"a..b","sharesInstagram":false}""",
+                        "a..b"),
                 Arguments.of("""
-                        {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","sharesWhatsApp":true}""",
-                        "sharesWhatsApp\":true"),
+                        {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","sharesInstagram":true}""",
+                        "sharesInstagram\":true"),
                 Arguments.of("""
-                        {"preferredHandoff":"NO_PREFERENCE","sharesWhatsApp":false}""", "NO_PREFERENCE"),
+                        {"preferredHandoff":"NO_PREFERENCE","sharesInstagram":false}""", "NO_PREFERENCE"),
                 Arguments.of("""
-                        {"openLibrary":true,"preferredHandoff":"TELEPATHY","sharesWhatsApp":false}""", "TELEPATHY"));
+                        {"openLibrary":true,"preferredHandoff":"TELEPATHY","sharesInstagram":false}""", "TELEPATHY"));
     }
 
     @Test
@@ -196,7 +239,7 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         assertNull(usersRepository.findById(u.getId()).orElseThrow().getFirstName());
     }
 
-    // ---------- 3. added fileds ----------
+    // ---------- 3. added fields ----------
     @ParameterizedTest
     @ValueSource(strings = { "id", "username", "featuredAddressId" })
     void extraField_is400(String field) throws Exception {
@@ -233,38 +276,50 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         ExecutorService pool = Executors.newFixedThreadPool(2);
 
         Callable<Void> setPointer = () -> {
-            currentUser.set(u.getId());
-            barrier.await();
-            tx.executeWithoutResult(status -> userService.setFeaturedAddressId(location.getId()));
-            return null;
+            try {
+                currentUser.set(u.getId());
+                barrier.await();
+                tx.executeWithoutResult(status -> userService.setFeaturedAddressId(location.getId()));
+                return null;
+            } finally {
+                currentUser.clear();
+            }
         };
         Callable<Void> editBio = () -> {
-            currentUser.set(u.getId());
-            barrier.await();
-            tx.executeWithoutResult(status -> userService.updateProfile(new ProfileUpdateRequest("F", "L", "new bio")));
-            return null;
+            try {
+                currentUser.set(u.getId());
+                barrier.await();
+                tx.executeWithoutResult(
+                        status -> userService.updateProfile(new ProfileUpdateRequest("F", "L", "new bio")));
+                return null;
+            } finally {
+                currentUser.clear();
+            }
         };
 
-        for (Future<Void> f : pool.invokeAll(List.of(setPointer, editBio)))
-            f.get(10, TimeUnit.SECONDS);
-        pool.shutdown();
+        try {
+            for (Future<Void> f : pool.invokeAll(List.of(setPointer, editBio)))
+                f.get(10, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
 
         User after = usersRepository.findById(u.getId()).orElseThrow();
         assertEquals(location.getId(), after.getFeaturedAddressId());
-        assertEquals("new bio", after.getBio()); // والـ bio تغيّر
+        assertEquals("new bio", after.getBio()); // the bio change survived too
     }
 
     @Test
-    void badNumber_isNotWrittenToTheLog(CapturedOutput output) throws Exception {
+    void badHandle_isNotWrittenToTheLog(CapturedOutput output) throws Exception {
         User u = newUser();
         currentUser.set(u.getId());
 
         mvc.perform(put("/api/users/me/privacy").contentType("application/json")
                 .content(
                         """
-                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","whatsAppNumber":"BADNUMBER-98765","sharesWhatsApp":false}"""))
+                                {"openLibrary":true,"preferredHandoff":"NO_PREFERENCE","instagramHandle":"bad/handle-98765","sharesInstagram":false}"""))
                 .andExpect(status().isBadRequest());
 
-        assertThat(output.getAll()).doesNotContain("BADNUMBER-98765");
+        assertThat(output.getAll()).doesNotContain("bad/handle-98765");
     }
 }

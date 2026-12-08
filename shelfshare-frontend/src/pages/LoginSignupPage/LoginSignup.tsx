@@ -2,51 +2,79 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { getPasswordError, getUsernameError } from "../../types/users";
 import styles from "./LoginSignup.module.css";
-import { useNavigate } from 'react-router-dom';
-import { HAND_OFF_OPTIONS } from "../../constants/handOffOptions.ts";
-import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
+import { useLocation, useNavigate } from 'react-router-dom';
 import { notifyToast } from "../../utils/toastEvents.ts";
+import { getUiErrorMessage } from "../../api/http.ts";
+import { useAppDispatch } from "../../Store/hooks.ts";
+import { loginUser, signupUser } from "../../Store/sliceAuth.ts";
+import PendingDeletionDialog from "../../components/PendingDeletionDialog/PendingDeletionDialog.tsx";
 
 type AuthMode = "login" | "signup";
 
-/** Renders the login/signup form and its prototype authentication flow. */
+/** Renders the login/signup form. After success, the route guard redirects to the right page. */
 function LoginSignUp() {
 	const navigate = useNavigate();
+	const location = useLocation();
+	const dispatch = useAppDispatch();
 
-	const [mode, setMode] = useState<AuthMode>("signup");
 	const [showPassword, setShowPassword] = useState(false);
 	const [passwordError, setPasswordError] = useState<string | null>(null);
 	const [usernameError, setUsernameError] = useState<string | null>(null);
-	const [profileImage, setProfileImage] = useState("");
-	const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 
+	const mode: AuthMode = location.pathname === "/login" ? "login" : "signup";
 	const isSignup = mode === "signup";
 
-	/** Validate signup passwords, then reset the form and navigate to the library. */
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (isSubmitting) return;
 
-		const formData = new FormData(event.currentTarget);
+		const form = event.currentTarget;
+		const formData = new FormData(form);
+		const email = String(formData.get("email") ?? "");
 		const password = String(formData.get("password") ?? "");
-		const error = isSignup ? getPasswordError(password) : null;
-		const username = String(formData.get("username") ?? "");
-		const usernameError = isSignup ? getUsernameError(username) : null;
 
-		setPasswordError(error);
-		setUsernameError(usernameError)
-		if (!error && !usernameError) {
-			event.currentTarget.reset();
-			navigate("/library");
+		if (!isSignup) {
+			setIsSubmitting(true);
+			try {
+				await dispatch(loginUser({ email, password })).unwrap();
+				form.reset();
+			} catch (error) {
+				notifyToast(getUiErrorMessage(error), "error");
+			} finally {
+				setIsSubmitting(false);
+			}
+			return;
 		}
-		if (error) notifyToast(error, "error");
-		if (usernameError) notifyToast(usernameError, "error");
+
+		const username = String(formData.get("username") ?? "");
+		const firstName = String(formData.get("firstName") ?? "");
+		const lastName = String(formData.get("lastName") ?? "");
+		const nextPasswordError = getPasswordError(password);
+		const nextUsernameError = getUsernameError(username);
+
+		setPasswordError(nextPasswordError);
+		setUsernameError(nextUsernameError);
+		if (nextPasswordError) notifyToast(nextPasswordError, "error");
+		if (nextUsernameError) notifyToast(nextUsernameError, "error");
+		if (nextPasswordError || nextUsernameError) return;
+
+		setIsSubmitting(true);
+		try {
+			await dispatch(signupUser({ username, email, password, firstName, lastName })).unwrap();
+			form.reset();
+		} catch (error) {
+			notifyToast(getUiErrorMessage(error), "error");
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	/** Switch between login and signup fields and clear any prior validation error. */
 	const changeMode = (nextMode: AuthMode) => {
-		setMode(nextMode);
 		setPasswordError(null);
 		setUsernameError(null);
+		navigate(nextMode === "login" ? "/login" : "/signup");
 	};
 
 	return (
@@ -85,100 +113,43 @@ function LoginSignUp() {
 							<div className={styles.fieldGrid}>
 								<label className={styles.fieldLabel}>
 									First name
-									<input name="firstName" required placeholder="First name" maxLength={50}/>
+									<input name="firstName" required placeholder="First name" maxLength={50} />
 								</label>
 								<label className={styles.fieldLabel}>
 									Last name
-									<input name="lastName" required placeholder="Last name"maxLength={50} />
+									<input name="lastName" required placeholder="Last name" maxLength={50} />
 								</label>
 							</div>
 							<label className={styles.fieldLabel}>
 								Username
-								<input name="username" required placeholder="Choose a library name" maxLength={30}/>
+								<input name="username" required placeholder="Choose a library name" maxLength={30} autoComplete="username" />
 								{usernameError && <span className={styles.errorMessage}>{usernameError}</span>}
 							</label>
 						</>
 					)}
 					<label className={styles.fieldLabel}>
 						Email
-						<input name="email" required placeholder="you@example.com" type="email" autoComplete="email" maxLength={254}/>
+						<input name="email" required placeholder="you@example.com" type="email" autoComplete="email" maxLength={254} />
 					</label>
 					<label className={styles.fieldLabel}>
 						Password
 						<span className={styles.passwordField}>
-							<input name="password" required placeholder="********" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} maxLength={128}/>
+							<input name="password" required placeholder="********" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} maxLength={128} />
 							<button type="button" onClick={() => setShowPassword((visible) => !visible)}>
 								{showPassword ? "Hide" : "Show"}
 							</button>
 						</span>
 						{passwordError && <span className={styles.errorMessage}>{passwordError}</span>}
 					</label>
-					{isSignup && (
-						<>
-							<label className={styles.fieldLabel}>
-								<span className={styles.fieldTitle}>Profile image <span className={styles.optional}>(optional)</span></span>
-								<div className={styles.imageUpload}>
-									{profileImage && <img className={styles.imagePreview} src={profileImage} alt="Selected profile" />}
-									<button className={styles.imageButton} type="button" onClick={() => setIsImageEditorOpen(true)}>
-										{profileImage ? "Change photo" : "Choose photo"}
-									</button>
-									<input name="image" type="hidden" value={profileImage} />
-								</div>
-							</label>
-							<label className={styles.fieldLabel}>
-								<span className={styles.fieldTitle}>Preferred hand-off <span className={styles.optional}>(optional)</span></span>
-								<select name="preferredHandOff" defaultValue="">
-									<option value="">Choose an option</option>
-									{HAND_OFF_OPTIONS.map((option) => <option key={option}>{option}</option>)}
-								</select>
-							</label>
-							<label className={styles.fieldLabel}>
-								<span className={styles.fieldTitle}>Address <span className={styles.optional}>(optional)</span></span>
-								<input name="address" placeholder="Your pickup address" />
-							</label>
-							<label className={styles.fieldLabel}>
-								<span className={styles.fieldTitle}>WhatsApp number <span className={styles.optional}>(optional)</span></span>
-								<input name="whatsAppNumber" placeholder="Your WhatsApp number" type="tel" maxLength={16}/>
-							</label>
-							<label className={styles.fieldLabel}>
-								<span className={styles.fieldTitle}>Bio <span className={styles.optional}>(optional)</span></span>
-								<textarea name="bio" placeholder="Tell your future book neighbours a little about you" rows={3} />
-							</label>
-							<div className={styles.checkboxes}>
-								<label className={styles.checkboxLabel}>
-									<input name="sharesEmail" type="checkbox" />
-									<span>Share my email with other readers <span className={styles.optional}>(optional)</span></span>
-								</label>
-								<label className={styles.checkboxLabel}>
-									<input name="isOpenLibrary" type="checkbox" />
-									<span>Open my library <span className={styles.optional}>(optional)</span></span>
-								</label>
-								<label className={styles.checkboxLabel}>
-									<input name="sharesAddress" type="checkbox" />
-									<span>Share my address <span className={styles.optional}>(optional)</span></span>
-								</label>
-								<label className={styles.checkboxLabel}>
-									<input name="sharesWhatsApp" type="checkbox" />
-									<span>Share my WhatsApp number <span className={styles.optional}>(optional)</span></span>
-								</label>
-							</div>
-						</>
-					)}
 				</div>
 
-				<button className={styles.primaryButton} type="submit">
+				<button className={styles.primaryButton} type="submit" disabled={isSubmitting}>
 					{isSignup ? "Create my library" : "Open my library"}
 					<ArrowRight size={17} />
 				</button>
-				
+
 			</form>
-			{isImageEditorOpen && (
-				<UpdateUploadImage
-					imageType="profile"
-					onSave={(image) => { setProfileImage(image); setIsImageEditorOpen(false); }}
-					onCancel={() => setIsImageEditorOpen(false)}
-				/>
-			)}
+			<PendingDeletionDialog />
 		</main>
 	);
 }

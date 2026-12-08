@@ -83,15 +83,6 @@ export const moveBook = (payload: {
   dispatch(UpdateBookShelfLink(payload));
 };
 
-export const selectBookCountByShelfId = createSelector(
-  [
-    (state: RootState) => state.linkBookSelf.mockBookShelf,
-    (_state: RootState, shelfId: ShelfIdBrand) => shelfId,
-  ],
-  (links: shelfBookLink[], shelfId: ShelfIdBrand) =>
-    links.filter((link) => link.shelfId === shelfId).length,
-);
-
 export const selectShelfCountByBookId = createSelector(
   [
     (state: RootState) => state.linkBookSelf.mockBookShelf,
@@ -108,15 +99,6 @@ export const selectShelfIdsByBookId = createSelector(
   ],
   (links: shelfBookLink[], bookId: Book["id"]) =>
     links.filter((link) => link.bookId === bookId).map((link) => link.shelfId),
-);
-
-export const selectBookCountsByShelfId = createSelector(
-  [(state: RootState) => state.linkBookSelf.mockBookShelf],
-  (links: shelfBookLink[]) =>
-    links.reduce<Record<string, number>>((counts, link) => {
-      counts[link.shelfId] = (counts[link.shelfId] ?? 0) + 1;
-      return counts;
-    }, {}),
 );
 
 export const selectBooksFormShelf = createSelector(

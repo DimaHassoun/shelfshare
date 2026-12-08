@@ -23,7 +23,7 @@ class SchemaMigrationTest extends AbstractIntegrationTest {
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = 0", Integer.class);
 
         assertThat(failed).isZero();
-        assertThat(total).isGreaterThanOrEqualTo(10); // V1..V10; grows with new migrations
+        assertThat(total).isGreaterThanOrEqualTo(16); // grows with new migrations
     }
 
     @Test
@@ -44,6 +44,18 @@ class SchemaMigrationTest extends AbstractIntegrationTest {
                 VALUES (?, ?, ?, ?, ?, ?, ?, NULL)
                 """,
                 newId(), owner.getId(), "Title", "Author", "Description", "Good", "DISPLAY"))
+                .isInstanceOf(DataAccessException.class)
+                .rootCause()
+                .isInstanceOfSatisfying(SQLException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(3819));
+    }
+
+        @Test
+    void emailWithoutPasswordHashIsRejected() {
+        User owner = createUser("cred");
+
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE users SET email = ? WHERE id = ?", "only.email@example.com", owner.getId()))
                 .isInstanceOf(DataAccessException.class)
                 .rootCause()
                 .isInstanceOfSatisfying(SQLException.class,

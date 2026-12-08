@@ -16,5 +16,21 @@ public interface UserRepository extends JpaRepository<User, String> {
             WHERE u.id =:id """)
     Optional<User> findUserById_ForUpdate(@Param("id") String id);
 
-    Optional<User> findByUsername(String username);
+    /* Public read: visible = open library AND ACTIVE (allowlist, so a future status is hidden by default). */
+    @Query("""
+            SELECT u FROM User u
+            WHERE u.username =:username and u.openLibrary = true
+            AND u.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE""")
+    Optional<User> findByUsername(@Param("username") String username);
+
+    /* Only the status column, for the per-request check. Empty when the account is gone. */
+    @Query("SELECT u.accountStatus FROM User u WHERE u.id = :id")
+    Optional<AccountStatus> findAccountStatusById(@Param("id") String id);
+
+    /* Exact match on the normalized email (column collation utf8mb4_0900_as_cs). No open-library filter: login must work for closed libraries. */
+    Optional<User> findByEmail(String email);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String email);
 }

@@ -31,7 +31,8 @@ export default function useResponsiveShelfPages(
     if (!gridElement || !firstCardElement) return;
 
     const updateBooksPerRow = () => {
-      const fitCount = measureShelfFit(gridElement, firstCardElement, null, filteredBooks.length);
+      const measuredCount = measureShelfFit(gridElement, firstCardElement, null, filteredBooks.length);
+      const fitCount = Number.isFinite(measuredCount) && measuredCount > 0 ? measuredCount : 1;
       setBooksPerRow((currentCount) => currentCount === fitCount ? currentCount : fitCount);
     };
 
@@ -44,9 +45,12 @@ export default function useResponsiveShelfPages(
   }, [filteredBooks.length, gridElement, firstCardElement]);
 
   // Group books into rows, then show at most ROWS_PER_PAGE rows on the current page.
+  const safeBooksPerRow = Number.isFinite(booksPerRow) && booksPerRow >= 1
+    ? Math.floor(booksPerRow)
+    : 1;
   const bookRows = Array.from(
-    { length: Math.ceil(filteredBooks.length / booksPerRow) },
-    (_, i) => filteredBooks.slice(i * booksPerRow, (i + 1) * booksPerRow),
+    { length: Math.ceil(filteredBooks.length / safeBooksPerRow) },
+    (_, i) => filteredBooks.slice(i * safeBooksPerRow, (i + 1) * safeBooksPerRow),
   );
   const pageCount = Math.max(1, Math.ceil(bookRows.length / ROWS_PER_PAGE));
   const filtersChanged = pagination.resetKey !== resetKey;

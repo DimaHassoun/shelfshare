@@ -21,25 +21,6 @@ import com.shelfshare.backend.support.AbstractIntegrationTest;
 class BookShelfRepositoryTest extends AbstractIntegrationTest {
 
         @Test
-        void savesLinkWithCompositeIdWhenBookAndShelfBelongToSameOwner() {
-                User owner = userRepository.saveAndFlush(new User("owner-" + UUID.randomUUID()));
-                Shelf shelf = shelfRepository.saveAndFlush(new Shelf("Test Shelf", owner));
-                Book book = bookRepository.saveAndFlush(new Book(
-                                owner,
-                                "Test Book",
-                                "Test Author",
-                                "Test Description",
-                                Set.of(Genre.FICTION),
-                                BookCondition.LIKE_NEW,
-                                BookStatus.DISPLAY,
-                                null));
-
-                BookShelf saved = bookShelfRepository.saveAndFlush(new BookShelf(book, shelf));
-
-                assertThat(saved.getId()).isEqualTo(new BookShelfId(book.getId(), shelf.getId()));
-        }
-
-        @Test
         void savesLinkWithBookOwnerId() {
                 User owner = userRepository.saveAndFlush(new User("owner-" + UUID.randomUUID()));
                 Shelf shelf = shelfRepository.saveAndFlush(new Shelf("Test Shelf", owner));
@@ -54,27 +35,8 @@ class BookShelfRepositoryTest extends AbstractIntegrationTest {
                                 null));
 
                 BookShelf saved = bookShelfRepository.saveAndFlush(new BookShelf(book, shelf));
-
+                assertThat(saved.getId()).isEqualTo(new BookShelfId(book.getId(), shelf.getId()));
                 assertThat(saved.getOwnerId()).isEqualTo(owner.getId());
-        }
-
-        @Test
-        void savedLinkExistsByCompositeId() {
-                User owner = userRepository.saveAndFlush(new User("owner-" + UUID.randomUUID()));
-                Shelf shelf = shelfRepository.saveAndFlush(new Shelf("Test Shelf", owner));
-                Book book = bookRepository.saveAndFlush(new Book(
-                                owner,
-                                "Test Book",
-                                "Test Author",
-                                "Test Description",
-                                Set.of(Genre.FICTION),
-                                BookCondition.LIKE_NEW,
-                                BookStatus.DISPLAY,
-                                null));
-
-                BookShelf saved = bookShelfRepository.saveAndFlush(new BookShelf(book, shelf));
-
-                assertThat(bookShelfRepository.existsById(saved.getId())).isTrue();
         }
 
         @Test

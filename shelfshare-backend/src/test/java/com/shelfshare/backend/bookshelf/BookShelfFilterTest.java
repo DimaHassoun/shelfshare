@@ -79,6 +79,7 @@ class BookShelfFilterTest extends AbstractIntegrationTest {
 
         assertThat(titles(body(getWithSearch("b_c")))).containsExactly("ab_cd");
         assertThat(titles(body(getWithSearch("0%")))).containsExactly("100% Cotton");
+        assertThat(titles(body(getWithSearch("%%")))).isEmpty();
     }
 
     @Test
@@ -90,6 +91,7 @@ class BookShelfFilterTest extends AbstractIntegrationTest {
         MvcResult blank = getWithSearch("   ");
         assertThat(blank.getResponse().getStatus()).isEqualTo(200);
         assertThat(titles(body(blank))).containsExactly("A");
+        assertThat(getWithSearch("x".repeat(50)).getResponse().getStatus()).isEqualTo(200);
     }
 
     /* Sends q as a real request parameter: nothing is URL-encoded a second time. */
@@ -116,6 +118,7 @@ class BookShelfFilterTest extends AbstractIntegrationTest {
 
         assertThat(get(url + "?status=SOLD").getResponse().getStatus()).isEqualTo(400);
         assertThat(get(url + "?genre=NOT_A_GENRE").getResponse().getStatus()).isEqualTo(400);
+        assertThat(get(url + "?status=free").getResponse().getStatus()).isEqualTo(400);
     }
 
     @Test

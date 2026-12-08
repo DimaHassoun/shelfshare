@@ -354,7 +354,16 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
             start.await(10, SECONDS);
             return second.run().getResponse().getStatus();
         }));
-        return List.of(f1.get(30, SECONDS), f2.get(30, SECONDS));
+        try {
+            return List.of(
+                    f1.get(30, SECONDS),
+                    f2.get(30, SECONDS));
+        } finally {
+            if (!f1.isDone())
+                f1.cancel(true);
+            if (!f2.isDone())
+                f2.cancel(true);
+        }
     }
 
     private <T> T asUser(User user, Callable<T> call) throws Exception {

@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
 import { selectUserById } from "../../Store/sliceUsers.ts";
 import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
-import { createShelf } from "../../Store/sliceShelf.ts";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
 import Modal from "../../components/Modal/Modal.tsx";
 import useAddBookModal from "../../hooks/useAddBookModal.ts";
+import useCreateShelf from "../../hooks/useCreateShelf.ts";
 import MyLibraryHeader from "./MyLibraryHeader.tsx";
 import ShelfList from "./ShelfList.tsx";
 import styles from "./ComponentLibraryPage.module.css";
 
 export default function MyLibraryPage() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const userId = useCurrentUserId();
   const currentUser = useAppSelector((state) => selectUserById(state, userId));
@@ -22,10 +21,8 @@ export default function MyLibraryPage() {
   const { isAddBookOpen, openAddBook, closeAddBook, saveBookToShelf, saveExistingBooksToShelf } =
     useAddBookModal(userId);
 
-  function saveNewShelf(name: string) {
-    dispatch(createShelf({ name, ownerId: userId }));
-    setIsAddingShelf(false);
-  }
+  // Creates the shelf on the server and closes the form only after success.
+  const saveNewShelf = useCreateShelf(() => setIsAddingShelf(false));
 
   return (
     <div className={styles.libraryPage}>
@@ -35,7 +32,7 @@ export default function MyLibraryPage() {
         bookCount={bookCount}
         image={currentUser?.image}
         onAddBook={openAddBook}
-        onViewProfile={() => navigate(`/profile/${encodeURIComponent(currentUser?.username ?? "")}`)}
+        onViewProfile={() => navigate(`/users/${encodeURIComponent(currentUser?.username ?? "")}/profile`)}
         onCreateShelf={() => setIsAddingShelf(true)}
       />
 

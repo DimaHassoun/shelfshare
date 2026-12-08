@@ -22,12 +22,13 @@ type Props = {
 export default function UserLibCard({ owner, books, location, onViewLibrary }: Props) {
   const navigate = useNavigate();
   const publicLocation = useSelector((state: RootState) =>
-    owner.publicLocationId
+    owner.isOpenLibrary && owner.publicLocationId
       ? selectFullLocation(state, owner.publicLocationId, owner.id)
       : null,
   );
-  const displayedLocation = location
-    ?? (owner.publicLocationId ? publicLocation ?? "Location shared" : "Location not shared");
+  const displayedLocation = owner.isOpenLibrary
+    ? location ?? (owner.publicLocationId ? publicLocation ?? "Location shared" : "Location not shared")
+    : "Location not shared";
 
   const freeBooks = books.filter((book) => book.status === "free").length;
   return (
@@ -52,7 +53,7 @@ export default function UserLibCard({ owner, books, location, onViewLibrary }: P
       <div className={styles.discoveryCardBottom}>
         <div><span className={styles.availabilityDot} /> {freeBooks} free {freeBooks === 1 ? "book" : "books"}</div>
         {/*View User library */}
-        <button type="button" onClick={onViewLibrary ?? (() => navigate(`/library/${encodeURIComponent(owner.username) }`))}>View library <ArrowRight size={15} /></button>
+        <button type="button" onClick={onViewLibrary ?? (() => navigate(`/users/${encodeURIComponent(owner.username)}`))}>View library <ArrowRight size={15} /></button>
       </div>
     </article>
   );

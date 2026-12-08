@@ -136,13 +136,12 @@
     color: var(--color-text-primary);
 }
 
-.filterGrid {
-    display: grid;
-    justify-items: center;
-    justify-content: center;
-    grid-template-columns: 1.2fr 1fr 1fr 1fr;
+.filterFlex {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
     gap: 50px;
-    padding-top: 20px;
+    padding-top: 20px ;
 }
 
 .filterControl {
@@ -160,9 +159,9 @@
 
 .filterControl input,
 .filterControl select {
-    width: 150%;
+    width: 140%;
     height: 42px;
-    padding: 0 12px;
+    padding: 0 15px;
     border: 1px solid var(--color-border-input);
     border-radius: 8px;
     background: var(--color-surface-bright);
@@ -230,9 +229,11 @@
         grid-template-columns: minmax(0, 1fr) 190px;
     }
 
-    .filterGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        justify-items: stretch;
+    .filterFlex {
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: column;
+        justify-items: flex-start;
         gap: 18px 24px;
     }
 
@@ -289,7 +290,7 @@
         font-size: 22px;
     }
 
-    .filterGrid {
+    .filterFlex {
         gap: 14px;
     }
 
@@ -328,7 +329,7 @@
         font-size: 19px;
     }
 
-    .filterGrid {
+    .filterFlex {
         grid-template-columns: minmax(0, 1fr);
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.shelfshare.backend.auth.AuthRateLimiter;
 import com.shelfshare.backend.book.Book;
 import com.shelfshare.backend.book.BookCondition;
 import com.shelfshare.backend.book.BookRepository;
@@ -31,7 +32,9 @@ import com.shelfshare.backend.user.UserRepository;
  * their own random data. No @Transactional here on purpose.
  */
 //Short lock timeout in the base class
-@SpringBootTest(properties = "spring.datasource.hikari.connection-init-sql=SET SESSION innodb_lock_wait_timeout=2")
+@SpringBootTest(properties = {
+        "spring.datasource.hikari.connection-init-sql=SET SESSION innodb_lock_wait_timeout=2",
+        "app.purge.enabled=false" })
 @Import(TestInfrastructure.class)
 public abstract class AbstractIntegrationTest {
 
@@ -49,12 +52,20 @@ public abstract class AbstractIntegrationTest {
     protected BookRepository bookRepository;
     @Autowired
     protected BookShelfRepository bookShelfRepository;
+    @Autowired
+    protected AuthRateLimiter authRateLimiter;
 
     protected MockMvc mvc;
 
     @BeforeEach
     void buildMockMvc() {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
+    }
+
+    /* Every MockMvc request comes from 127.0.0.1, so each test starts with empty rate-limit buckets. */
+    @BeforeEach
+    void resetRateLimits() {
+        authRateLimiter.clear();
     }
 
     @AfterEach

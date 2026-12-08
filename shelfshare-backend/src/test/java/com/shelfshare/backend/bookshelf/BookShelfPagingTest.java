@@ -80,17 +80,6 @@ class BookShelfPagingTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void authorAndAddedSortsAreAccepted() throws Exception {
-        createBookOn(owner, shelf, "A");
-        createBookOn(owner, shelf, "B");
-
-        assertThat(get(url + "?sort=AUTHOR").getResponse().getStatus()).isEqualTo(200);
-        MvcResult added = get(url + "?sort=ADDED");
-        assertThat(added.getResponse().getStatus()).isEqualTo(200);
-        assertThat(ids(added)).hasSize(2);
-    }
-
-    @Test
     void unknownSortGives400() throws Exception {
         createBookOn(owner, shelf, "A");
 

@@ -8,7 +8,7 @@ import com.shelfshare.backend.common.CurrentUser;
  */
 public class SwitchableCurrentUser implements CurrentUser {
 
-    /* يعزل حالة المستخدم للThread */
+    /* Thread */
     private final ThreadLocal<String> current = new ThreadLocal<>();
 
     public void set(String userId) {

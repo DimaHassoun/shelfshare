@@ -96,4 +96,15 @@ public class BookShelfController {
             @RequestParam(required = false) String q) {
         return bookShelfService.getBooksFromShelf(shelfId.toString(), page, size, sort, direction, status, genre, q);
     }
+
+    /*
+     * Caller's own shelves with book counts, paged. Moved here from ShelfController
+     * (shelf/ must not import bookshelf/).
+     */
+    @GetMapping
+    public PageResponse<ShelfSummaryResponse> getOwnShelves(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = PageRules.DEFAULT_SIZE) int size) {
+        return bookShelfService.getOwnShelves(page, size);
+    }
 }

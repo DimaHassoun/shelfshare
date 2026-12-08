@@ -1,0 +1,66 @@
+.dialog {
+    padding: 26px;
+    color: var(--color-text-strong);
+    font-family: var(--font-display);
+}
+
+.icon {
+    display: grid;
+    width: 50px;
+    height: 50px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-danger-background);
+    color: var(--color-danger);
+}
+
+.dialog h2 {
+    margin-top: 20px;
+    font-size: 23px;
+}
+
+.dialog p {
+    margin-top: 9px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.keepButton,
+.cancelButton {
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.keepButton {
+    border: 1px solid var(--color-border-muted);
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+
+.cancelButton {
+    border: 1px solid var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.cancelButton:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.keepButton:disabled,
+.cancelButton:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}

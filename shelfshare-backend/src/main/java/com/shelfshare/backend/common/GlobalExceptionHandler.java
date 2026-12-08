@@ -19,18 +19,82 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.security.core.AuthenticationException;
 
+/*
+ * Converts application and framework exceptions into safe, consistent RFC 7807
+ * responses. It avoids exposing passwords, account lookup details, SQL messages,
+ * stack traces, and caller-specific rate-limit information.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    static final String MSG_BUSY = "The server is busy. Please retry your request.";
+    static final String MSG_TOO_MANY_REQUESTS = "Too many requests. Please try again later.";
+    static final String MSG_WRONG_PASSWORD = "The password is not correct";
+
+    /*
+     * Maps missing resources to 404 without changing or exposing the original
+     * not-found detail.
+     */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
         log.warn("Resource not found: {}", ex.getMessage());
         return createProblem(HttpStatus.NOT_FOUND, ex.getMessage(), "Resource not found");
     }
 
+    /*
+     * Unknown email, wrong password, locked or disabled account: one identical
+     * answer, no input echoed.
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthenticationFailure(AuthenticationException ex) {
+        log.warn("Authentication failed");
+        ProblemDetail problem = createProblem(HttpStatus.UNAUTHORIZED, "Invalid email or password", "Unauthorized");
+        problem.setProperty("code", ErrorCodes.INVALID_CREDENTIALS);
+        return problem;
+    }
+
+    /*
+     * Failed password confirmation of a logged-in user. 403, not 401: a 401 would
+     * log the user out in the client.
+     */
+    @ExceptionHandler(WrongPasswordException.class)
+    public ProblemDetail handleWrongPassword(WrongPasswordException ex) {
+        log.warn("Password confirmation failed");
+        ProblemDetail problem = createProblem(HttpStatus.FORBIDDEN, MSG_WRONG_PASSWORD, "Forbidden");
+        problem.setProperty("code", ErrorCodes.WRONG_PASSWORD);
+        return problem;
+    }
+
+    /*
+     * Rate limit exceeded. Nothing about the caller (email, IP) is logged or
+     * returned.
+     */
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ProblemDetail> handleTooManyRequests(TooManyRequestsException ex) {
+        log.warn("Rate limit exceeded");
+        ProblemDetail problem = createProblem(HttpStatus.TOO_MANY_REQUESTS, MSG_TOO_MANY_REQUESTS,
+                "Too Many Requests");
+        problem.setProperty("code", ErrorCodes.RATE_LIMITED);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(problem);
+    }
+
+    /* The hashing gate is full: same 503 answer as a database lock timeout. */
+    @ExceptionHandler(ServerBusyException.class)
+    public ResponseEntity<ProblemDetail> handleServerBusy(ServerBusyException ex) {
+        log.warn("Server busy (hashing gate full)");
+        return busyResponse();
+    }
+
+    /*
+     * Hides unexpected server failures behind a generic 500 response and logs the
+     * full exception.
+     */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception ex) {
         log.error("Unexpected error", ex);
@@ -40,6 +104,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "Internal Server Error");
     }
 
+    /*
+     * Converts bean-validation field errors into one 400 Problem Detail with a
+     * field-name to public-message map. Internal exception values are not returned.
+     */
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers,
@@ -55,6 +123,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(problem, headers, status);
     }
 
+    /*
+     * Translates known MySQL integrity conflicts to 409 and keeps unexpected
+     * database failures as generic 500 responses.
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolationConflict(DataIntegrityViolationException ex) {
         Throwable cause = ex.getMostSpecificCause();
@@ -65,10 +137,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             if (errorCode == 1062 ||
                     errorCode == 1451) {
                 log.warn("Database constraint conflict (MySQL error code: {})", errorCode);
-                return createProblem(
+                ProblemDetail problem = createProblem(
                         HttpStatus.CONFLICT,
                         "The request conflicts with existing data",
                         "Conflict");
+                problem.setProperty("code", ErrorCodes.DATA_CONFLICT);
+                return problem;
             }
             log.error("Unexpected database integrity violation (MySQL error code: {})",
                     errorCode);
@@ -82,34 +156,43 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "Internal Server Error");
     }
 
+    /*
+     * Returns explicit business-rule conflicts with their stable application error
+     * code.
+     */
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException ex) {
-        log.warn("Business rule conflict: {}", ex.getMessage());
+        log.warn("Business rule conflict: {}", ex.getCode());
 
-        return createProblem(
+        ProblemDetail problem = createProblem(
                 HttpStatus.CONFLICT,
                 ex.getMessage(),
                 "Conflict");
+        problem.setProperty("code", ex.getCode());
+        return problem;
     }
 
+    /* Converts invalid application requests into a public 400 response. */
     @ExceptionHandler(InvalidRequestException.class)
     public ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
         log.warn("Invalid request: {}", ex.getMessage());
         return createProblem(HttpStatus.BAD_REQUEST, ex.getMessage(), "Bad Request");
     }
 
+    /*
+     * Database lock failures use the same retryable 503 response as server
+     * saturation.
+     */
     @ExceptionHandler(PessimisticLockingFailureException.class)
     public ResponseEntity<ProblemDetail> handleLockFailure(PessimisticLockingFailureException ex) {
         log.warn("Locking failure ({}): {}", ex.getClass().getSimpleName(), ex.getMessage());
-        ProblemDetail problem = createProblem(
-                HttpStatus.SERVICE_UNAVAILABLE,
-                "The server is busy. Please retry your request.",
-                "Service Unavailable");
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                .header(HttpHeaders.RETRY_AFTER, "1")
-                .body(problem);
+        return busyResponse();
     }
 
+    /*
+     * Reports malformed path, query, or request parameter types as a generic 400
+     * response.
+     */
     @Override
     protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException ex, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
@@ -119,6 +202,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(problem, headers, status);
     }
 
+    /*
+     * One 503 answer for every "busy" cause: database lock timeout and full hashing
+     * gate.
+     */
+    private ResponseEntity<ProblemDetail> busyResponse() {
+        ProblemDetail problem = createProblem(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                MSG_BUSY,
+                "Service Unavailable");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, "1")
+                .body(problem);
+    }
+
+    /*
+     * Builds an RFC 7807 Problem Detail with a title, status, public detail, and
+     * neutral instance.
+     */
     private ProblemDetail createProblem(HttpStatusCode status, String detail, String title) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setTitle(title);

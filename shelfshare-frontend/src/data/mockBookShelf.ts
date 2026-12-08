@@ -33,4 +33,10 @@ export const mockBookShelf: shelfBookLink[] = [
     // shelf-4: display-only mysteries owned by user 1
     { shelfId: "shelf-4" as ShelfIdBrand, bookId: "b16" as BookIdBrand },
     { shelfId: "shelf-4" as ShelfIdBrand, bookId: "b17" as BookIdBrand },
+
+     // shelf-4: display-only mysteries owned by user 5
+    { shelfId: "shelf-5" as ShelfIdBrand, bookId: "b19" as BookIdBrand },
+    { shelfId: "shelf-5" as ShelfIdBrand, bookId: "b20" as BookIdBrand },
+    { shelfId: "shelf-5" as ShelfIdBrand, bookId: "b21" as BookIdBrand },
+    { shelfId: "shelf-5" as ShelfIdBrand, bookId: "b22" as BookIdBrand },
 ];

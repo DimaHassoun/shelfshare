@@ -1,5 +1,7 @@
 package com.shelfshare.backend.user;
 
+import java.time.Instant;
+
 import org.hibernate.annotations.DynamicUpdate;
 
 import jakarta.persistence.Column;
@@ -33,6 +35,20 @@ public class User {
     @Column(unique = true, nullable = false, length = 50)
     private String username;
 
+    /*
+     * Stored normalized (NFKC, lower-case). Null only for accounts created before
+     * signup existed.
+     */
+    @Column(name = "email", length = 254)
+    private String email;
+
+    /*
+     * Already encoded by the password encoder. No getter yet: login (11b) will add
+     * one.
+     */
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
     @Column(length = 500)
     private String bio;
 
@@ -43,14 +59,22 @@ public class User {
     @Column(name = "preferred_handoff", nullable = false, length = 30)
     private HandoffMethod preferredHandoff = HandoffMethod.NO_PREFERENCE;
 
-    @Column(name = "whatsapp_number", length = 16)
-    private String whatsAppNumber;
+    /* Stored lower-case without "@". Never a URL: the client builds the link. */
+    @Column(name = "instagram_handle", length = 30)
+    private String instagramHandle;
 
-    @Column(name = "shares_whatsapp", nullable = false)
-    private boolean sharesWhatsApp = false;
+    @Column(name = "shares_instagram", nullable = false)
+    private boolean sharesInstagram = false;
 
     @Column(name = "featured_address_id", length = 36)
     private String featuredAddressId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "account_status", nullable = false)
+    private AccountStatus accountStatus = AccountStatus.ACTIVE;
+
+    @Column(name = "deletion_requested_at")
+    private Instant deletionRequestedAt;
 
     protected User() {
     }
@@ -75,6 +99,18 @@ public class User {
         return featuredAddressId;
     }
 
+    /*
+     * Package-private on purpose: only UserService (login lookup) may read
+     * credentials.
+     */
+    String getEmail() {
+        return email;
+    }
+
+    String getPasswordHash() {
+        return passwordHash;
+    }
+
     public String getFirstName() {
         return firstName;
     }
@@ -95,16 +131,40 @@ public class User {
         return preferredHandoff;
     }
 
-    public String getWhatsAppNumber() {
-        return whatsAppNumber;
+    public String getInstagramHandle() {
+        return instagramHandle;
     }
 
-    public boolean isSharesWhatsApp() {
-        return sharesWhatsApp;
+    public boolean isSharesInstagram() {
+        return sharesInstagram;
+    }
+
+    AccountStatus getAccountStatus() {
+        return accountStatus;
+    }
+
+    public Instant getDeletionRequestedAt() {
+        return deletionRequestedAt;
+    }
+
+    /*
+     * True when the account is pending and was requested at or before the cutoff
+     * (grace period over).
+     */
+    boolean isDeletionDue(Instant cutoff) {
+        return accountStatus == AccountStatus.PENDING_DELETION
+                && deletionRequestedAt != null
+                && !deletionRequestedAt.isAfter(cutoff);
     }
 
     void setFeaturedAddressId(String featuredAddressId) {
         this.featuredAddressId = featuredAddressId;
+    }
+
+    /* Signup only. The hash is already encoded, never a plain password. */
+    void setCredentials(String email, String passwordHash) {
+        this.email = email;
+        this.passwordHash = passwordHash;
     }
 
     void updateProfile(String firstName, String lastName, String bio) {
@@ -113,13 +173,24 @@ public class User {
         this.bio = bio;
     }
 
-    void updatePrivacy(boolean openLibrary, HandoffMethod preferredHandoff, String whatsAppNumber, boolean sharesWhatsApp) {
-        if (sharesWhatsApp && whatsAppNumber == null) {
+    void requestDeletion(Instant now) {
+        this.accountStatus = AccountStatus.PENDING_DELETION;
+        this.deletionRequestedAt = now;
+    }
+
+    void cancelDeletion() {
+        this.accountStatus = AccountStatus.ACTIVE;
+        this.deletionRequestedAt = null;
+    }
+
+    void updatePrivacy(boolean openLibrary, HandoffMethod preferredHandoff, String instagramHandle,
+            boolean sharesInstagram) {
+        if (sharesInstagram && instagramHandle == null) {
             throw new IllegalArgumentException("Invalid privacy settings");
         }
         this.openLibrary = openLibrary;
         this.preferredHandoff = preferredHandoff == null ? HandoffMethod.NO_PREFERENCE : preferredHandoff;
-        this.whatsAppNumber = whatsAppNumber;
-        this.sharesWhatsApp = sharesWhatsApp;
+        this.instagramHandle = instagramHandle;
+        this.sharesInstagram = sharesInstagram;
     }
 }

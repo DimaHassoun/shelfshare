@@ -8,7 +8,6 @@ import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import com.shelfshare.backend.book.Book;
 import com.shelfshare.backend.book.BookCondition;
@@ -17,17 +16,7 @@ import com.shelfshare.backend.book.Genre;
 import com.shelfshare.backend.support.AbstractIntegrationTest;
 import com.shelfshare.backend.user.User;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.PersistenceContext;
-
 class DiscoverApiTest extends AbstractIntegrationTest {
-
-    @Autowired
-    EntityManagerFactory emf;
-    @PersistenceContext
-    EntityManager em;
-
     /*
      * Known starting point: only the demo user ('1') remains, so page contents are
      * predictable.
@@ -66,7 +55,7 @@ class DiscoverApiTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[?(@.username=='" + u.getUsername() + "')].freeBookCount").value(2))
                 .andExpect(jsonPath("$.items[0].id").doesNotExist())
-                .andExpect(jsonPath("$.items[0].whatsAppNumber").doesNotExist())
+                .andExpect(jsonPath("$.items[0].instagramHandle").doesNotExist())
                 .andExpect(jsonPath("$.items[0].featuredAddressId").doesNotExist())
                 .andExpect(jsonPath("$.items[0].street").doesNotExist());
     }
