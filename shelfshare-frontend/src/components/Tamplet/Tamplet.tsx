@@ -24,7 +24,7 @@ export default function TampletPage() {
         <Sidebar isCollapsed={isCollapsed} />
 
         {/**Main */}
-        <main className={`${styles.box} ${styles.content}`}>
+                <main className={`${styles.box} ${styles.content}`}>
           <Outlet />
         </main>
       </div>

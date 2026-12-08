@@ -1,5 +1,7 @@
 package com.shelfshare.backend.user;
 
+import java.time.Instant;
+
 import org.hibernate.annotations.DynamicUpdate;
 
 import jakarta.persistence.Column;
@@ -33,11 +35,17 @@ public class User {
     @Column(unique = true, nullable = false, length = 50)
     private String username;
 
-    /* Stored normalized (NFKC, lower-case). Null only for accounts created before signup existed. */
+    /*
+     * Stored normalized (NFKC, lower-case). Null only for accounts created before
+     * signup existed.
+     */
     @Column(name = "email", length = 254)
     private String email;
 
-    /* Already encoded by the password encoder. No getter yet: login (11b) will add one. */
+    /*
+     * Already encoded by the password encoder. No getter yet: login (11b) will add
+     * one.
+     */
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
 
@@ -61,6 +69,13 @@ public class User {
     @Column(name = "featured_address_id", length = 36)
     private String featuredAddressId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "account_status", nullable = false)
+    private AccountStatus accountStatus = AccountStatus.ACTIVE;
+
+    @Column(name = "deletion_requested_at")
+    private Instant deletionRequestedAt;
+
     protected User() {
     }
 
@@ -82,6 +97,18 @@ public class User {
 
     public String getFeaturedAddressId() {
         return featuredAddressId;
+    }
+
+    /*
+     * Package-private on purpose: only UserService (login lookup) may read
+     * credentials.
+     */
+    String getEmail() {
+        return email;
+    }
+
+    String getPasswordHash() {
+        return passwordHash;
     }
 
     public String getFirstName() {
@@ -112,6 +139,24 @@ public class User {
         return sharesInstagram;
     }
 
+    AccountStatus getAccountStatus() {
+        return accountStatus;
+    }
+
+    public Instant getDeletionRequestedAt() {
+        return deletionRequestedAt;
+    }
+
+    /*
+     * True when the account is pending and was requested at or before the cutoff
+     * (grace period over).
+     */
+    boolean isDeletionDue(Instant cutoff) {
+        return accountStatus == AccountStatus.PENDING_DELETION
+                && deletionRequestedAt != null
+                && !deletionRequestedAt.isAfter(cutoff);
+    }
+
     void setFeaturedAddressId(String featuredAddressId) {
         this.featuredAddressId = featuredAddressId;
     }
@@ -126,6 +171,16 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
         this.bio = bio;
+    }
+
+    void requestDeletion(Instant now) {
+        this.accountStatus = AccountStatus.PENDING_DELETION;
+        this.deletionRequestedAt = now;
+    }
+
+    void cancelDeletion() {
+        this.accountStatus = AccountStatus.ACTIVE;
+        this.deletionRequestedAt = null;
     }
 
     void updatePrivacy(boolean openLibrary, HandoffMethod preferredHandoff, String instagramHandle,

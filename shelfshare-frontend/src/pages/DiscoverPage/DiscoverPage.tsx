@@ -5,8 +5,6 @@ import UserLibCard from "../../components/UserLibCard/UserLibCard.tsx";
 import { selectDiscoverLibraries } from "../../Store/sliceUsers.ts";
 import { useAppSelector } from "../../Store/hooks.ts";
 import {
- /*  ArrowRight,
-  Compass, */
   Search,
   SlidersHorizontal,
 } from "lucide-react";

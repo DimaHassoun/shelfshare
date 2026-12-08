@@ -54,7 +54,7 @@ class UserProfileApiTest extends AbstractIntegrationTest {
     private User userWithPrivacy(boolean sharesInstagram) {
         User u = createUser("prof");
         u.updatePrivacy(true, HandoffMethod.MEET_NEARBY, HANDLE, sharesInstagram);
-        return userRepository.save(u);
+        return usersRepository.save(u);
     }
 
     @Test

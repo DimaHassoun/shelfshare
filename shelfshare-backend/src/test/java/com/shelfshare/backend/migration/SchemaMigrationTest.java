@@ -23,7 +23,7 @@ class SchemaMigrationTest extends AbstractIntegrationTest {
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = 0", Integer.class);
 
         assertThat(failed).isZero();
-        assertThat(total).isGreaterThanOrEqualTo(10); // V1..V10; grows with new migrations
+        assertThat(total).isGreaterThanOrEqualTo(16); // grows with new migrations
     }
 
     @Test

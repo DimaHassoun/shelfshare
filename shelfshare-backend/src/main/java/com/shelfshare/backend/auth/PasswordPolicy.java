@@ -26,10 +26,12 @@ final class PasswordPolicy {
     private PasswordPolicy() {
     }
 
+    /* Checks the inclusive 12-to-128-character signup length rule. */
     static boolean hasValidLength(String password) {
         return password.length() >= MIN_LENGTH && password.length() <= MAX_LENGTH;
     }
 
+    /* Accepts printable ASCII only: spaces and common symbols are allowed; Unicode is not. */
     static boolean hasOnlyAllowedCharacters(String password) {
         return PRINTABLE_ASCII.matcher(password).matches();
     }

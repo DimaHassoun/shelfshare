@@ -1,11 +1,10 @@
 import { useSelector } from "react-redux";
-import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import styles from "./Profile.module.css";
-import { updateUser, setPublicLocation, selectUserById } from "../../Store/sliceUsers.ts";
+import { setPublicLocation, selectUserById } from "../../Store/sliceUsers.ts";
 import { selectFullLocation } from "../../Store/sliceLocation.ts";
 import type { RootState } from "../../Store/store.ts";
-import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
 import AddEditLocation from "../../components/AddEditLocation/AddEditLocation.tsx";
 import { useState } from "react";
 import Modal from "../../components/Modal/Modal.tsx";

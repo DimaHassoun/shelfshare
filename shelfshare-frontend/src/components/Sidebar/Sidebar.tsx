@@ -2,12 +2,13 @@
 import { useState } from "react";
 import { BookOpen, ChevronRight, LogOut, Plus, Settings } from "lucide-react";
 import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 //redux store
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
 import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
 import { selectUserById } from "../../Store/sliceUsers.ts";
 import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
+import { logoutUser } from "../../Store/sliceAuth.ts";
 //hooks
 import useCreateShelf from "../../hooks/useCreateShelf.ts";
 //other components
@@ -27,7 +28,6 @@ type Props = {
 
 /** Renders the user's profile, shelf navigation, and shelf-management controls. */
 export default function Sidebar({ isCollapsed }: Props) {
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const currentUserId = useCurrentUserId();
     // This app currently uses a fixed demo user.
@@ -122,7 +122,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     className={styles.sidebarLogout}
                     onClick={() => {
                         closeSidebarOnMobile();
-                        navigate("/login");
+                        void dispatch(logoutUser());
                     }}
                 >
                     <LogOut size={14} /><span>Log out</span>

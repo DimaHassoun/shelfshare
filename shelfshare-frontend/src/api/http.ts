@@ -1,5 +1,6 @@
 export type ApiErrorKind =
-    | "validation" | "unauthorized" | "notFound" | "conflict" | "busy" | "network" | "server";
+    | "validation" | "unauthorized" | "forbidden" | "notFound" | "conflict"
+    | "rateLimited" | "busy" | "network" | "server";
 
 /** Carries no server text on purpose (SEC-32): the UI shows messages written here. */
 export class ApiError extends Error {
@@ -7,7 +8,7 @@ export class ApiError extends Error {
     readonly status: number;
     readonly retryAfterSeconds?: number;
     readonly fieldErrors?: Record<string, string>;
-    /** Stable machine-readable code of a 409 response (for example SHELF_NAME_TAKEN). */
+    /** Stable machine-readable code of a 401, 403, 409 or 429 response (for example SHELF_NAME_TAKEN). */
     readonly code?: string;
 
     constructor(
@@ -33,28 +34,86 @@ const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "h
 /** Only constant-looking codes are accepted, so nothing else from the body can reach the UI. */
 const CODE_PATTERN = /^[A-Z][A-Z0-9_]{0,49}$/;
 
+/** Statuses whose JSON body may carry a machine-readable "code" property. */
+const CODE_STATUSES = new Set([401, 403, 409, 429]);
+
+const CSRF_COOKIE = "XSRF-TOKEN";
+const CSRF_HEADER = "X-XSRF-TOKEN";
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
 function kindFor(status: number): ApiErrorKind {
     if (status === 400) return "validation";
-    if (status === 401 || status === 403) return "unauthorized";
+    if (status === 401) return "unauthorized";
+    if (status === 403) return "forbidden";
     if (status === 404) return "notFound";
     if (status === 409) return "conflict";
+    if (status === 429) return "rateLimited";
     if (status === 503) return "busy";
     return "server";
 }
 
-type RequestOptions = { method?: string; body?: unknown; signal?: AbortSignal };
+/** Reads the CSRF token the server stored in a script-readable cookie. */
+function readCsrfToken(): string | undefined {
+    const entry = document.cookie.split("; ").find((part) => part.startsWith(`${CSRF_COOKIE}=`));
+    return entry ? decodeURIComponent(entry.slice(CSRF_COOKIE.length + 1)) : undefined;
+}
+
+let csrfBootstrap: Promise<void> | null = null;
+
+/**
+ * Returns the CSRF token. If the cookie does not exist yet, one harmless GET makes the server
+ * set it (even its 401 answer carries the cookie), then the cookie is read again.
+ */
+async function ensureCsrfToken(): Promise<string | undefined> {
+    const existing = readCsrfToken();
+    if (existing) return existing;
+    if (!csrfBootstrap) {
+        csrfBootstrap = fetch(`${BASE_URL}/api/users/me`, {
+            credentials: "include",
+            headers: { Accept: "application/json" },
+        }).then(
+            () => undefined,
+            () => undefined,
+        ).finally(() => { csrfBootstrap = null; });
+    }
+    await csrfBootstrap;
+    return readCsrfToken();
+}
+
+let unauthorizedHandler: (() => void) | null = null;
+
+/** Registers what happens when a protected request answers 401 (the session expired). */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+    unauthorizedHandler = handler;
+}
+
+type RequestOptions = {
+    method?: string;
+    body?: unknown;
+    signal?: AbortSignal;
+    /** Set for the startup session check, where a 401 is a normal answer. */
+    suppressUnauthorizedHandler?: boolean;
+};
 
 /** The only place that calls fetch. JSON in and out; ProblemDetail errors become ApiError. */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const method = (options.method ?? "GET").toUpperCase();
     const hasBody = options.body !== undefined;
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (hasBody) headers["Content-Type"] = "application/json";
+    if (!SAFE_METHODS.has(method)) {
+        const csrfToken = await ensureCsrfToken();
+        if (csrfToken) headers[CSRF_HEADER] = csrfToken;
+    }
+
     let response: Response;
     try {
         response = await fetch(`${BASE_URL}${path}`, {
-            method: options.method ?? "GET",
-            headers: { Accept: "application/json", ...(hasBody ? { "Content-Type": "application/json" } : {}) },
+            method,
+            headers,
             body: hasBody ? JSON.stringify(options.body) : undefined,
             signal: options.signal,
-            // credentials: "include" arrives with sessions (Roadmap 7)
+            credentials: "include",
         });
     } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") throw error;
@@ -62,17 +121,21 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     }
 
     if (!response.ok) {
+        if (response.status === 401 && !options.suppressUnauthorizedHandler && !path.startsWith("/api/auth/")) {
+            unauthorizedHandler?.();
+        }
         const retry = Number(response.headers.get("Retry-After"));
         let fieldErrors: Record<string, string> | undefined;
         let code: string | undefined;
-        if (response.status === 400 || response.status === 409) {
+        const readsCode = CODE_STATUSES.has(response.status);
+        if (response.status === 400 || readsCode) {
             try {
                 const body = (await response.json()) as { errors?: Record<string, string>; code?: unknown };
                 if (response.status === 400) fieldErrors = body.errors;
-                if (response.status === 409 && typeof body.code === "string" && CODE_PATTERN.test(body.code)) {
+                if (readsCode && typeof body.code === "string" && CODE_PATTERN.test(body.code)) {
                     code = body.code;
                 }
-            } catch { /* no body: fine */ }
+            } catch { /* no JSON body (for example Spring's default CSRF 403): fine */ }
         }
         throw new ApiError(kindFor(response.status), response.status,
             Number.isFinite(retry) && retry > 0 ? retry : undefined, fieldErrors, code);
@@ -87,14 +150,19 @@ export type UiError = { kind: ApiErrorKind; message: string; retryAfterSeconds?:
 const MESSAGES: Record<ApiErrorKind, string> = {
     validation: "Some of the details are not valid.",
     unauthorized: "Please log in again.",
+    forbidden: "You are not allowed to do that.",
     notFound: "We could not find that.",
     conflict: "That change conflicts with the current state. Refresh and try again.",
+    rateLimited: "Too many attempts. Please try again later.",
     busy: "The server is busy. Please try again in a moment.",
     network: "Cannot reach the server. Check your connection.",
     server: "Something went wrong on our side.",
 };
 
-/** Messages chosen by the 409 code. Written here, never taken from the server (SEC-32). */
+/**
+ * Messages chosen by the 401/403/409 code. Written here, never taken from the server (SEC-32).
+ * RATE_LIMITED (429) is not listed: it is handled by its kind so the message can include the wait time.
+ */
 const CODE_MESSAGES: Record<string, string> = {
     SHELF_NAME_TAKEN: "You already have a shelf with this name.",
     SHELF_NOT_EMPTY: "Remove all books from this shelf before deleting it.",
@@ -105,12 +173,31 @@ const CODE_MESSAGES: Record<string, string> = {
     USERNAME_TAKEN: "This username is already taken.",
     EMAIL_TAKEN: "An account with this email already exists. Log in or use Forgot Password.",
     USERNAME_RESERVED: "This username is not allowed.",
+    INVALID_CREDENTIALS: "Invalid email or password.",
+    WRONG_PASSWORD: "The password is not correct.",
+    ACCOUNT_PENDING_DELETION: "This account is pending deletion. Cancel the deletion to keep using it.",
+    DELETION_ALREADY_DUE: "The grace period is over, so this account can no longer be restored.",
 };
+
+/** "30 seconds", "1 minute", "3 minutes" (rounded up, so the user never retries too early). */
+export function formatRetryAfter(seconds: number): string {
+    if (seconds < 60) return `${seconds} second${seconds === 1 ? "" : "s"}`;
+    const minutes = Math.ceil(seconds / 60);
+    return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+}
+
+function messageFor(error: ApiError): string {
+    if (error.kind === "rateLimited") {
+        return error.retryAfterSeconds
+            ? `Too many attempts. Try again in ${formatRetryAfter(error.retryAfterSeconds)}.`
+            : MESSAGES.rateLimited;
+    }
+    return (error.code && CODE_MESSAGES[error.code]) || MESSAGES[error.kind];
+}
 
 export function toUiError(error: unknown): UiError {
     if (error instanceof ApiError) {
-        const message = (error.code && CODE_MESSAGES[error.code]) || MESSAGES[error.kind];
-        return { kind: error.kind, message, retryAfterSeconds: error.retryAfterSeconds, code: error.code };
+        return { kind: error.kind, message: messageFor(error), retryAfterSeconds: error.retryAfterSeconds, code: error.code };
     }
     return { kind: "server", message: MESSAGES.server };
 }

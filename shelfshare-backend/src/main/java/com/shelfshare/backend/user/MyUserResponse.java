@@ -1,5 +1,7 @@
 package com.shelfshare.backend.user;
 
+import java.time.Instant;
+
 /* Owner view: only ever returned by GET /api/users/me. Never use it for another user. */
 public record MyUserResponse(
         String id,
@@ -10,7 +12,9 @@ public record MyUserResponse(
         boolean openLibrary,
         HandoffMethod preferredHandoff,
         String instagramHandle,
-        boolean sharesInstagram) {
+        boolean sharesInstagram,
+        AccountStatus accountStatus,
+        Instant deletionRequestedAt) {
 
     public static MyUserResponse from(User user) {
         return new MyUserResponse(
@@ -22,6 +26,8 @@ public record MyUserResponse(
                 user.isOpenLibrary(),
                 user.getPreferredHandoff(),
                 user.getInstagramHandle(),
-                user.isSharesInstagram());
+                user.isSharesInstagram(),
+                user.getAccountStatus(),
+                user.getDeletionRequestedAt());
     }
 }

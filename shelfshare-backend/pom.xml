@@ -100,10 +100,15 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
-				<!-- Password hashing only. NOT spring-boot-starter-security: it would lock every endpoint (11b). -->
+			<!-- Login, sessions and CSRF (11b). Every endpoint is closed unless SecurityConfig opens it. -->
 		<dependency>
-			<groupId>org.springframework.security</groupId>
-			<artifactId>spring-security-crypto</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<!-- Needed by Argon2PasswordEncoder. Pinned: check Maven Central for a newer release at least 14 days old. -->
 		<dependency>

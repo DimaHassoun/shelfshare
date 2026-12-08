@@ -63,9 +63,7 @@ export const deleteOwnShelf = createAsyncThunk<
   },
 );
 
-export const updateOwnShelf = createAsyncThunk<
-  Shelf,
-  { id: string; name: string },
+export const updateOwnShelf = createAsyncThunk<Shelf, { id: string; name: string },
   { state: RootState; rejectValue: UiError }
 >(
   "ownShelves/update",

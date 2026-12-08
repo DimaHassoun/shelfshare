@@ -19,6 +19,7 @@ final class ReservedUsernames {
     private ReservedUsernames() {
     }
 
+    /* Checks membership against the already-normalized reserved-name set. */
     static boolean contains(String normalizedUsername) {
         return RESERVED.contains(normalizedUsername);
     }

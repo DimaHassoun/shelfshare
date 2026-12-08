@@ -2,8 +2,6 @@ package com.shelfshare.backend.shelf;
 
 import java.util.Optional;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -14,8 +12,6 @@ import jakarta.persistence.LockModeType;
 public interface ShelfRepository extends JpaRepository<Shelf, String> {
         Optional<Shelf> findByIdAndOwner_Id(String id, String ownerId);
 
-        Page<Shelf> findByOwner_Id(String ownerId, Pageable pageable);
-
         /*
          * Public read with the closed-library rule: a shelf is visible to its owner,
          * and to everybody else only while the owner's library is open.
@@ -25,7 +21,8 @@ public interface ShelfRepository extends JpaRepository<Shelf, String> {
                         SELECT s FROM Shelf s
                         JOIN s.owner o
                         WHERE s.id = :id
-                        AND (o.id = :viewerId OR o.openLibrary = true)
+                        AND (o.id = :viewerId OR (o.openLibrary = true
+                             AND o.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE))
                         """)
         Optional<Shelf> findVisibleById(@Param("id") String id, @Param("viewerId") String viewerId);
 

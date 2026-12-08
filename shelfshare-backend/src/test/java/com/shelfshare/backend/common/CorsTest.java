@@ -24,7 +24,7 @@ class CorsTest extends AbstractIntegrationTest {
                 .header("Access-Control-Request-Headers", "content-type"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", ALLOWED))
-                .andExpect(header().doesNotExist("Access-Control-Allow-Credentials"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"))
                 .andExpect(r -> {
                     assertThat(r.getResponse().getHeader("Access-Control-Allow-Methods")).contains("POST");
                     assertThat(r.getResponse().getHeader("Access-Control-Allow-Headers"))
@@ -52,14 +52,6 @@ class CorsTest extends AbstractIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
-    /*
-     * Checks only the CORS response headers on a real (non-preflight) request.
-     * It does not assert the status: this test sends no current user, so the
-     * endpoint
-     * fails closed (HTTP 500) and the CORS headers are still present. Endpoint
-     * success
-     * is covered elsewhere.
-     */
     @Test
     void actualRequestExposesRetryAfterToAllowedOrigin() throws Exception {
         User me = createUser("cors");

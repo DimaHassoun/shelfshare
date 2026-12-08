@@ -34,11 +34,15 @@ public record SignupRequest(
         email = normalizeIdentifier(email);
         firstName = firstName == null ? null : firstName.strip();
         lastName = lastName == null ? null : lastName.strip();
-        // The password is never trimmed, normalized or altered: a trailing space is part of it.
+        // The password is never trimmed, normalized or altered: a trailing space is
+        // part of it.
     }
 
-    /* NFKC first (fullwidth look-alikes become plain characters), then strip, then lower-case with a fixed locale. */
-    private static String normalizeIdentifier(String raw) {
+    /*
+     * NFKC first (fullwidth look-alikes become plain characters), then strip, then
+     * lower-case with a fixed locale.
+     */
+    static String normalizeIdentifier(String raw) {
         if (raw == null) {
             return null;
         }
@@ -57,7 +61,10 @@ public record SignupRequest(
         return password == null || PasswordPolicy.hasOnlyAllowedCharacters(password);
     }
 
-    /* Only reported when the length is fine, so a short password gets one clear message. */
+    /*
+     * Only reported when the length is fine, so a short password gets one clear
+     * message.
+     */
     @JsonIgnore
     @AssertTrue(message = "This password is too common or too easy to guess")
     public boolean isPasswordNotCommon() {
@@ -70,7 +77,10 @@ public record SignupRequest(
         return password == null || !(password.equalsIgnoreCase(username) || password.equalsIgnoreCase(email));
     }
 
-    /* A record prints every component by default: never print the password or the email. */
+    /*
+     * A record prints every component by default: never print the password or the
+     * email.
+     */
     @Override
     public String toString() {
         return "SignupRequest[username=" + username + "]";

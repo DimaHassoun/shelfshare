@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 
 public interface BookRepository extends JpaRepository<Book, String> {
-    Optional<Book> findByIdAndOwner_Id(String id, String ownerId);
+    
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -33,7 +33,8 @@ public interface BookRepository extends JpaRepository<Book, String> {
                 SELECT b FROM Book b
                 JOIN b.owner o
                 WHERE b.id = :id
-                AND (o.id = :viewerId OR o.openLibrary = true)
+                AND (o.id = :viewerId OR (o.openLibrary = true
+                     AND o.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE))
             """)
     Optional<Book> findVisibleWithGenresById(@Param("id") String id, @Param("viewerId") String viewerId);
 }

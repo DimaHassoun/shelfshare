@@ -31,7 +31,7 @@ public class DiscoverController {
         return discoverService.getCards(page, size, sort, direction);
     }
 
-    /* "/api/users/me" (UserProfileController) is a literal, so it wins over {username}. */
+    /* "/api/users/me" (UserController) is a literal, so it wins over {username}. */
     @GetMapping("/{username}")
     public PublicUserResponse byUsername(@PathVariable String username) {
         return discoverService.getPublicProfile(username);

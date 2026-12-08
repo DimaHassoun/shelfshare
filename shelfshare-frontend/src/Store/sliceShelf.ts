@@ -12,42 +12,20 @@ const shelfsSlice = createSlice({
     name: "shelfs",
     initialState,
     reducers: {
-        addShelf: {
-            prepare: (shelf: Omit<Shelf, "id">) => ({
-                payload: { ...shelf, id: `shelf-${crypto.randomUUID()}` as ShelfIdBrand },
-            }),
-            reducer: (state, action: PayloadAction<Shelf>) => {
-                const existing = state.mockShelves.find((entry) => entry.id === action.payload.id);
-                const shelfToAdd = action.payload;
-                if (!existing && shelfToAdd.id && shelfToAdd.name && shelfToAdd.ownerId) {
-                    state.mockShelves.push(shelfToAdd);
-                }
-            },
-        },
         updateShelf: (state, action: PayloadAction<Pick<Shelf, "id" | "name">>) => {
             const shelf = state.mockShelves.find((entry) => entry.id === action.payload.id);
             if (shelf) shelf.name = action.payload.name;
         },
-        removeShelf: (state, action: PayloadAction<ShelfIdBrand>) => {
-            const shelfIdToRemove = action.payload;
-            state.mockShelves = state.mockShelves.filter((shelf) => shelf.id !== shelfIdToRemove);
-        },
     },
 });
 
-export const { addShelf, updateShelf, removeShelf } = shelfsSlice.actions;
+export const { updateShelf } = shelfsSlice.actions;
 export default shelfsSlice.reducer;
 
-export const createShelf = (shelf: Omit<Shelf, "id">): AppThunk => (dispatch) => {
-    dispatch(addShelf(shelf));
-};
+
 
 export const renameShelf = (shelf: Pick<Shelf, "id" | "name">): AppThunk => (dispatch) => {
     dispatch(updateShelf(shelf));
-};
-
-export const deleteShelf = (shelfId: ShelfIdBrand): AppThunk => (dispatch) => {
-    dispatch(removeShelf(shelfId));
 };
 
 //selectors

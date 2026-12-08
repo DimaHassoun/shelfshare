@@ -64,13 +64,6 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    void bookShelfServiceExists() throws IOException {
-        Path file = MAIN.resolve("com/shelfshare/backend/bookshelf/BookShelfService.java");
-        assertTrue(Files.exists(file),
-                "BookShelfService.java not found at " + norm(file) + " (renamed or moved? update this test)");
-    }
-
-    @Test
     void bookShelfServiceUsesOtherFeaturesOnlyThroughServices() throws IOException {
         Path file = MAIN.resolve("com/shelfshare/backend/bookshelf/BookShelfService.java");
         assertTrue(Files.exists(file),
@@ -141,5 +134,24 @@ class ArchitectureRulesTest {
     @Test
     void onlySignupServiceEncodesPasswords() throws IOException {
         assertOnlyIn("passwordEncoder.encode(", "auth/SignupService.java");
+    }
+
+        @Test
+    void publicReadQueriesFilterOnActiveAccountStatus() throws IOException {
+        for (String file : new String[] { "user/UserRepository.java", "shelf/ShelfRepository.java",
+                "book/BookRepository.java", "discover/DiscoverRepository.java" }) {
+            Path path = MAIN.resolve("com/shelfshare/backend/" + file);
+            assertTrue(Files.exists(path), file + " not found (renamed or moved? update this test)");
+            assertTrue(read(path).contains("AccountStatus.ACTIVE"),
+                    file + " must filter public reads on AccountStatus.ACTIVE");
+        }
+    }
+
+    @Test
+    void discoverFiltersTheStatusInBothThePageAndTheCountQuery() throws IOException {
+        Path path = MAIN.resolve("com/shelfshare/backend/discover/DiscoverRepository.java");
+        String text = read(path);
+        int occurrences = text.split(java.util.regex.Pattern.quote("AccountStatus.ACTIVE"), -1).length - 1;
+        assertTrue(occurrences >= 2, "DiscoverRepository must filter on AccountStatus.ACTIVE in page AND count query");
     }
 }

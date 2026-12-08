@@ -29,6 +29,10 @@ public class PasswordConfig {
     private static final int MEMORY_KIB = 65536; // 64 MiB, measured about 0.5 s on the dev machine (lesson 11a)
     private static final int ITERATIONS = 3;
 
+    /*
+     * Builds the password encoder with the configured Argon2 parameters and
+     * keeps the encoding id in front of stored hashes.
+     */
     @Bean
     PasswordEncoder passwordEncoder() {
         PasswordEncoder argon2 = new Argon2PasswordEncoder(SALT_BYTES, HASH_BYTES, PARALLELISM, MEMORY_KIB,

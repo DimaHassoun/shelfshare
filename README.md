@@ -4,7 +4,7 @@
 
 `Java` · `Spring Boot` · `MySQL` · `React` · `TypeScript` · `Redux Toolkit`
 
-> **Status: work in progress.**). Replace the sentence about the API with: "The Spring Boot REST API is built and tested for shelves, books, book–shelf links, locations, user profiles and a Discover list." authentication and image upload are the next stages (see [Roadmap](#roadmap)).
+> **Status: work in progress.** The Spring Boot REST API is built and tested (authentication, shelves, books, book-shelf links, locations, user profiles, Discover and account deletion). The frontend uses the real API for login/signup and shelves; books, users and locations are still on mock data. Image upload and email features are next (see [Roadmap](#roadmap)).
 
 ## Screenshots
 
@@ -39,30 +39,34 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 - Profile with privacy controls (what contact details and address are shared) and saved locations.
 - Shelf page with search, sort, status/genre filters and responsive pagination.
 - Image upload with client-side crop, shared modal system (focus handling, nested dialogs), toast notifications.
+- Real login/signup, route guards, shelves list and shelf writes connected to the API; pending-deletion banner and delete-account dialog.
 
 **Backend (Java + Spring Boot)**
 - REST API for shelves, books (with a closed set of genres), book–shelf links, user locations, user profiles and Discover.
-- Public and owner profile views as separate DTOs; privacy settings (open library, hand-off, WhatsApp) that the server applies before anything is sent.
+- Public and owner profile views as separate DTOs; privacy settings (open library, hand-off, Instagram handle) that the server applies before anything is sent.
 - MySQL schema managed with Flyway migrations; JPA/Hibernate mapping.
 - Request validation and one consistent error format (400, 404, 409, 503).
+- Session-cookie authentication (Spring Security): signup, login, logout, Argon2id hashing, password policy, CSRF protection, rate limiting.
+- Account deletion with a 15-day grace period; a scheduled job permanently removes expired accounts in small transactions.
 
 ## Engineering highlights
 
 - **Data integrity in the database, not only in code.** Composite foreign keys guarantee a book can only sit on a shelf with the same owner; CHECK constraints enforce valid statuses and prices; cascade and restrict rules decide what happens on delete.
 - **Per-user ownership rules.** Every change is looked up by id *and* owner, so another user's resource and a missing one return the identical 404. The client can never supply an owner id.
 - **Privacy by response shape**. A field a user did not share is absent from the JSON, not null and not hidden by the UI. Public and owner views use different DTOs, and tests assert the raw JSON.
-Then add to the "Query performance and paging" bullet: "Discover builds a whole page of user cards (city and free-book count included) in one SQL statement."
 - **Concurrency.** Rules that no constraint can express (a book must stay on at least one shelf, a shelf must be empty to be deleted, a cap on locations per user) are protected with transactions and pessimistic row locks taken in one fixed order to avoid deadlocks. Lock timeouts return a 503 with `Retry-After`.
-- **Query performance and paging.** A shelf's books are read with a fixed number of SQL statements; an N+1 problem was measured and removed. Lists are paged on the server: size is capped (400 instead of silently clamping), the offset depth is limited, and sorting uses a whitelist of keys that always ends with the id, so pages never repeat or skip rows. Paging a collection fetch join is done in two steps (a page of ids, then one fetch join) instead of letting Hibernate slice in memory.
+- **Query performance and paging.** A shelf's books are read with a fixed number of SQL statements; an N+1 problem was measured and removed. Lists are paged on the server: size is capped (400 instead of silently clamping), the offset depth is limited, and sorting uses a whitelist of keys that always ends with the id, so pages never repeat or skip rows. Paging a collection fetch join is done in two steps (a page of ids, then one fetch join) instead of letting Hibernate slice in memory. Discover builds a whole page of user cards (city and free-book count included) in one SQL statement.
 - **Safe search and filters.** Search text has a length limit and `%`, `_` and `\` are escaped so they match literally; status and genre are enums, so an unknown value is a 400. The same filter is applied to the page query and the count query, and a book keeps all its genres when filtered by one.
-- **Tested against a real database.** Integration tests run on MySQL in a container (Testcontainers), including two-user ownership tests, concurrent-request race tests and deterministic lock-wait tests. Architecture rules (for example, which service may create books) are also checked by a test.
+- **Tested against a real database.** The test suite runs integration tests on MySQL in a container (Testcontainers), including two-user ownership tests, concurrent-request race tests and deterministic lock-wait tests. Architecture rules (for example, which service may create books) are also checked by tests.
+- **Authentication and abuse protection.** Server-side sessions (`HttpOnly`, `SameSite`, session id rotated on login), CSRF cookie flow for the SPA, identical errors for unknown email and wrong password, token-bucket rate limits, and a semaphore that caps concurrent Argon2 hashes (503 + `Retry-After` when full).
+- **Account lifecycle.** A pending-deletion account is hidden from every public read and restricted to three requests; the purge job locks and re-checks the account in each small transaction, so a late cancel cannot leave a half-deleted account.
 
 ## Tech stack
 
 | Layer    | Technology                                                                |
 | -------- | ------------------------------------------------------------------------- |
 | Frontend | React, TypeScript, Vite, Redux Toolkit, React Router, CSS Modules, Vitest |
-| Backend  | Java, Spring Boot, Spring Data JPA / Hibernate, Maven                     |
+| Backend  | Java, Spring Boot, Spring Security, Argon2id (spring-security-crypto + Bouncy Castle), Spring Data JPA / Hibernate, Maven |
 | Database | MySQL 8, Flyway migrations                                                |
 | Testing  | JUnit 5, MockMvc, Testcontainers                                          |
 | Tooling  | Git, GitHub                                                               |
@@ -79,9 +83,11 @@ The backend is organized **by feature** (`shelf`, `book`, `bookshelf`, `location
 | Books on a shelf | `GET /api/shelves/{shelfId}/books?page&size&sort&direction&status&genre&q` (`sort` = `TITLE`, `AUTHOR` or `ADDED`; `direction` = `ASC` or `DESC`; size 1 to 50; `q` 2 to 50 characters), `POST /api/shelves/{shelfId}/books`, `PUT` / `DELETE /api/shelves/{shelfId}/books/{bookId}`, `POST /api/shelves/books/{bookId}/move` |
 | Books            | `GET/PUT/DELETE /api/books/{id}`                                                                                                                                                                                                                                                                                              |
 | Locations        | `GET/POST /api/locations`, `DELETE /api/locations/{id}`, `PUT /api/locations/{id}/public`, `DELETE /api/locations/public`                                                                                                                                                                                                     |
-| Users | GET /api/users?page&size&sort&direction (Discover cards, open libraries only), GET /api/users/{username} (public profile), GET /api/users/me, PUT /api/users/me/profile, PUT /api/users/me/privacy |
+| Users            | `GET /api/users?page&size&sort&direction` (Discover cards, open libraries only), `GET /api/users/{username}` (public profile), `GET /api/users/me`, `PUT /api/users/me/profile`, `PUT /api/users/me/privacy`                                                                                                                  |
+| Auth             | `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`                                                                                                                                                                                                                                                      |
+| Account deletion | `POST /api/users/me/deletion-request` (needs current password), `DELETE /api/users/me/deletion-request` (cancel)                                                                                                                                                                                                              |
 
-> **Security note:** real authentication is not implemented yet. During development the caller is a fixed demo user that only exists under the `dev` Spring profile; the application refuses to start without it.
+> **Security note:** every endpoint except signup and login requires a session. State-changing requests need the CSRF header. In production set `server.forward-headers-strategy` and the trusted proxy so rate limits see the real client IP.
 
 ## Getting started
 
@@ -108,9 +114,12 @@ cd shelfshare-backend
 ./mvnw test                                  # needs Docker running (Testcontainers)
 ```
 
+The Argon2 tuning test is skipped by default; run `./mvnw test -Dtune=true` to include it.
+
 ## Roadmap
 
 - [x] React frontend on mock data
+- [x] Frontend authentication and shelves connected to the API
 - [x] Spring Boot API: shelves, books, genres, book–shelf links, locations
 - [x] Flyway migrations, validation, error handling
 - [x] Integration and concurrency tests on MySQL
@@ -118,8 +127,9 @@ cd shelfshare-backend
 - [x] Server-side search and filters on a shelf (title/author, status, genre)
 - [x] Discover across users
 - [x] User profiles and privacy rules enforced on the server
-- [ ] Authentication and registration (Spring Security)
-- [ ] Connect the frontend to the real API
+- [x] Authentication and registration (Spring Security)
+- [x] Account deletion with grace period and scheduled purge
+- [ ] Email verification and password reset
 - [ ] Secure image upload and storage
 
 ## About this project

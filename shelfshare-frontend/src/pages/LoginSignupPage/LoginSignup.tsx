@@ -1,50 +1,73 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
-import { getInstagramHandleError, getPasswordError, getUsernameError, normalizeInstagramHandle } from "../../types/users";
+import { getPasswordError, getUsernameError } from "../../types/users";
 import styles from "./LoginSignup.module.css";
 import { useLocation, useNavigate } from 'react-router-dom';
-import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
 import { notifyToast } from "../../utils/toastEvents.ts";
+import { getUiErrorMessage } from "../../api/http.ts";
+import { useAppDispatch } from "../../Store/hooks.ts";
+import { loginUser, signupUser } from "../../Store/sliceAuth.ts";
+import PendingDeletionDialog from "../../components/PendingDeletionDialog/PendingDeletionDialog.tsx";
 
 type AuthMode = "login" | "signup";
 
-/** Renders the login/signup form and its prototype authentication flow. */
+/** Renders the login/signup form. After success, the route guard redirects to the right page. */
 function LoginSignUp() {
 	const navigate = useNavigate();
 	const location = useLocation();
+	const dispatch = useAppDispatch();
 
 	const [showPassword, setShowPassword] = useState(false);
 	const [passwordError, setPasswordError] = useState<string | null>(null);
 	const [usernameError, setUsernameError] = useState<string | null>(null);
-	const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const mode: AuthMode = location.pathname === "/login" ? "login" : "signup";
 	const isSignup = mode === "signup";
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (isSubmitting) return;
 
-		const formData = new FormData(event.currentTarget);
+		const form = event.currentTarget;
+		const formData = new FormData(form);
+		const email = String(formData.get("email") ?? "");
 		const password = String(formData.get("password") ?? "");
-		const error = isSignup ? getPasswordError(password) : null;
-		const username = String(formData.get("username") ?? "");
-		const usernameError = isSignup ? getUsernameError(username) : null;
-		const instagramHandle = normalizeInstagramHandle(String(formData.get("instagramHandle") ?? ""));
-		const sharesInstagram = formData.get("sharesInstagram") === "on";
-		const instagramError = isSignup
-			? getInstagramHandleError(instagramHandle)
-			?? (sharesInstagram && !instagramHandle ? "Add your Instagram username before sharing it" : null)
-			: null;
 
-		setPasswordError(error);
-		setUsernameError(usernameError)
-		if (!error && !usernameError && !instagramError) {
-			event.currentTarget.reset();
-			navigate("/library");
+		if (!isSignup) {
+			setIsSubmitting(true);
+			try {
+				await dispatch(loginUser({ email, password })).unwrap();
+				form.reset();
+			} catch (error) {
+				notifyToast(getUiErrorMessage(error), "error");
+			} finally {
+				setIsSubmitting(false);
+			}
+			return;
 		}
-		if (error) notifyToast(error, "error");
-		if (usernameError) notifyToast(usernameError, "error");
-		if (instagramError) notifyToast(instagramError, "error");
+
+		const username = String(formData.get("username") ?? "");
+		const firstName = String(formData.get("firstName") ?? "");
+		const lastName = String(formData.get("lastName") ?? "");
+		const nextPasswordError = getPasswordError(password);
+		const nextUsernameError = getUsernameError(username);
+
+		setPasswordError(nextPasswordError);
+		setUsernameError(nextUsernameError);
+		if (nextPasswordError) notifyToast(nextPasswordError, "error");
+		if (nextUsernameError) notifyToast(nextUsernameError, "error");
+		if (nextPasswordError || nextUsernameError) return;
+
+		setIsSubmitting(true);
+		try {
+			await dispatch(signupUser({ username, email, password, firstName, lastName })).unwrap();
+			form.reset();
+		} catch (error) {
+			notifyToast(getUiErrorMessage(error), "error");
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	/** Switch between login and signup fields and clear any prior validation error. */
@@ -99,7 +122,7 @@ function LoginSignUp() {
 							</div>
 							<label className={styles.fieldLabel}>
 								Username
-								<input name="username" required placeholder="Choose a library name" maxLength={30} />
+								<input name="username" required placeholder="Choose a library name" maxLength={30} autoComplete="username" />
 								{usernameError && <span className={styles.errorMessage}>{usernameError}</span>}
 							</label>
 						</>
@@ -120,13 +143,13 @@ function LoginSignUp() {
 					</label>
 				</div>
 
-				<button className={styles.primaryButton} type="submit">
+				<button className={styles.primaryButton} type="submit" disabled={isSubmitting}>
 					{isSignup ? "Create my library" : "Open my library"}
 					<ArrowRight size={17} />
 				</button>
 
 			</form>
-			
+			<PendingDeletionDialog />
 		</main>
 	);
 }

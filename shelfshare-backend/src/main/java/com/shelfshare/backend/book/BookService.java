@@ -29,16 +29,6 @@ public class BookService {
         return bookRepository.save(book);
     }
 
-    /*
-     * @Transactional(readOnly = true)
-     * public Book getOwnedById(String id) {
-     * String currentUserId = currentUser.id();
-     * 
-     * return bookRepository.findByIdAndOwner_Id(id, currentUserId)
-     * .orElseThrow(() -> new ResourceNotFoundException("Book", id));
-     * }
-     */
-
     @Transactional(propagation = Propagation.MANDATORY)
     public Book getOwnedByIdForUpdate(String id) {
         return bookRepository.findByIdAndOwner_IdForUpdate(id, currentUser.id())
