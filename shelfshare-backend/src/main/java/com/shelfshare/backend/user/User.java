@@ -167,9 +167,12 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
-    void updateProfile(String firstName, String lastName, String bio) {
+    void updateProfileFirstnmaeLastname(String firstName, String lastName) {
         this.firstName = firstName;
         this.lastName = lastName;
+    }
+
+    public void setBio(String bio) {
         this.bio = bio;
     }
 

@@ -6,9 +6,11 @@ import './index.css'
 import App from './App.tsx'
 import { Provider } from 'react-redux'
 import { store } from "./Store/store.ts"
-import { checkSession, sessionEnded } from "./Store/sliceAuth.ts"
-import { setPendingDeletionHandler, setUnauthorizedHandler } from "./api/http.ts"
+import { checkSession, sessionEnded , } from "./Store/sliceAuth.ts"
+import { setPendingDeletionHandler, setUnauthorizedHandler ,setConnectionHandler} from "./api/http.ts"
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { connectionReported } from "./Store/sliceConnection.ts"
+import { notifyToast } from "./utils/toastEvents.ts"
 //pages
 import MyLibraryPage from './pages/LibraryPage/MyLibraryPage.tsx'
 import UserLibraryPage from './pages/LibraryPage/UserLibraryPage.tsx'
@@ -24,7 +26,18 @@ import Tamplet from './components/Tamplet/Tamplet.tsx'
 import RequireAuth, { RedirectIfAuthenticated } from './components/RequireAuth/RequireAuth.tsx'
 
 // A 401 from any protected request means the session is gone: wipe the store and show the login page.
-setUnauthorizedHandler(() => { store.dispatch(sessionEnded()); });
+// The toast says why, but only for a user who was really logged in (parallel 401s would repeat it).
+setUnauthorizedHandler(() => {
+  const wasLoggedIn = store.getState().auth.status === "authenticated";
+  store.dispatch(sessionEnded());
+  if (wasLoggedIn) notifyToast("Your session expired. Please log in again.", "error");
+});
+// Tell the connection slice whether the server answered; skip the no-op "still online" case.
+setConnectionHandler((isOnline) => {
+  if (isOnline && store.getState().connection.status === "online") return;
+  store.dispatch(connectionReported(isOnline));
+});
+
 setPendingDeletionHandler(() => { void store.dispatch(checkSession()); });
 // Ask the server once whether the browser already has a valid session.
 void store.dispatch(checkSession());

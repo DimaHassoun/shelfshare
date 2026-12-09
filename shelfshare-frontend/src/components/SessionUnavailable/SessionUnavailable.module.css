@@ -1,0 +1,68 @@
+.screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--color-page-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+}
+
+.card {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    width: min(100%, 420px);
+    padding: 32px;
+    border: 1px solid var(--color-border-warm);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-warm);
+    box-shadow: 0 12px 30px var(--color-shadow-surface);
+    text-align: center;
+}
+
+.icon {
+    color: var(--color-text-accent);
+}
+
+.card h1 {
+    font-family: var(--font-display);
+    font-size: 24px;
+}
+
+.card p {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 18px;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.retryButton {
+    padding: 10px 14px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.retryButton:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.retryButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}

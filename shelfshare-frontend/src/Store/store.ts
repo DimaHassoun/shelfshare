@@ -7,6 +7,8 @@ import usersSliceReducer from "./sliceUsers"
 import sidebarSliceReducer from "./sliceSideBar"
 import ownShelvesReducer from "./sliceOwnShelves.ts";
 import authReducer, { sessionEnded } from "./sliceAuth.ts";
+import usersProfileReducer from "./sliceUsersProfile.ts";
+import connectionReducer from "./sliceConnection.ts";
 
 const appReducer = combineReducers({
     linkBookSelf: shelfsbooksSliceReducer,
@@ -17,6 +19,8 @@ const appReducer = combineReducers({
     sidebar: sidebarSliceReducer,
     ownShelves: ownShelvesReducer,
     auth: authReducer,
+    usersProfile: usersProfileReducer,
+    connection: connectionReducer,
 });
 
 /**

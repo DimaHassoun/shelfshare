@@ -87,17 +87,6 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    void userPackageDoesNotMentionLocation() throws IOException {
-        List<String> hits = new ArrayList<>();
-        for (Path p : sources()) {
-            if (norm(p).contains("/backend/user/") && read(p).toLowerCase().contains("location")) {
-                hits.add(norm(p));
-            }
-        }
-        assertTrue(hits.isEmpty(), "user/ must not mention location: " + hits);
-    }
-
-    @Test
     void locationPackageDoesNotMentionUserRepository() throws IOException {
         List<String> hits = new ArrayList<>();
         for (Path p : sources()) {

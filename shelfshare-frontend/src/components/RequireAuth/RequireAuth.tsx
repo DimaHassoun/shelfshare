@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import {  useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
-import { checkSession, selectAuthStatus } from "../../Store/sliceAuth.ts";
+import { useAppSelector } from "../../Store/hooks.ts";
+import { selectAuthStatus } from "../../Store/sliceAuth.ts";
+import SessionUnavailable from "../SessionUnavailable/SessionUnavailable.tsx";
 
 /** Shown while the startup session check is running, so no page flashes before the answer. */
 function CheckingSession() {
@@ -13,6 +14,8 @@ export default function RequireAuth() {
   const location = useLocation();
 
   if (status === "checking") return <CheckingSession />;
+  // The server could not answer: we do not know whether the user is logged in, so show nothing protected.
+  if (status === "unavailable") return <SessionUnavailable />;
   if (status === "anonymous") {
     return <Navigate to="/login" replace state={{ from: { pathname: location.pathname, search: location.search } }} />;
   }
@@ -22,16 +25,6 @@ export default function RequireAuth() {
   return <Outlet />;
 }
 
-/** Shown when the startup session check could not reach the server. */
-function SessionUnavailable() {
-  const dispatch = useAppDispatch();
-  return (
-    <main role="alert">
-      <p>We can't reach ShelfShare right now. Check your connection and try again.</p>
-      <button type="button" onClick={() => void dispatch(checkSession())}>Try again</button>
-    </main>
-  );
-}
 type FromState = { from?: { pathname?: string; search?: string } } | null;
 
 /** Layout route for /login and /signup: a signed-in user goes back to where they came from, or to /library. */
@@ -49,4 +42,3 @@ export function RedirectIfAuthenticated() {
   }
   return <Outlet />;
 }
-

@@ -232,20 +232,21 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         for (String body : List.of(
                 "{\"firstName\":\"   \",\"lastName\":\"L\"}",
                 "{\"firstName\":\"" + "a".repeat(51) + "\",\"lastName\":\"L\"}",
-                "{\"firstName\":\"F\",\"lastName\":\"L\",\"bio\":\"" + "b".repeat(501) + "\"}")) {
-            mvc.perform(put("/api/users/me/profile").contentType("application/json").content(body))
+                "{\"firstName\":\"F\",\"lastName\":\"" + "l".repeat(51) + "\"}")) {
+            mvc.perform(put("/api/users/me/profile/firstlastname").contentType("application/json").content(body))
                     .andExpect(status().isBadRequest());
         }
         assertNull(usersRepository.findById(u.getId()).orElseThrow().getFirstName());
+        assertNull(usersRepository.findById(u.getId()).orElseThrow().getLastName());
     }
 
     // ---------- 3. added fields ----------
     @ParameterizedTest
-    @ValueSource(strings = { "id", "username", "featuredAddressId" })
+    @ValueSource(strings = { "id", "username", "featuredAddressId", "bio" })
     void extraField_is400(String field) throws Exception {
         User u = newUser();
         currentUser.set(u.getId());
-        mvc.perform(put("/api/users/me/profile").contentType("application/json")
+        mvc.perform(put("/api/users/me/profile/firstlastname").contentType("application/json")
                 .content("{\"firstName\":\"F\",\"lastName\":\"L\",\"" + field + "\":\"x\"}"))
                 .andExpect(status().isBadRequest());
     }
@@ -259,7 +260,7 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         tx.executeWithoutResult(s -> {
             User stale = usersRepository.findById(u.getId()).orElseThrow();
             jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", location.getId(), u.getId());
-            stale.updateProfile("New", "Name", "bio");
+            stale.updateProfileFirstnmaeLastname("New", "Name");
             usersRepository.flush();
         });
 
@@ -285,12 +286,13 @@ class UserProfileApiTest extends AbstractIntegrationTest {
                 currentUser.clear();
             }
         };
-        Callable<Void> editBio = () -> {
+        Callable<Void> editNames = () -> {
             try {
                 currentUser.set(u.getId());
                 barrier.await();
                 tx.executeWithoutResult(
-                        status -> userService.updateProfile(new ProfileUpdateRequest("F", "L", "new bio")));
+                        status -> userService.updateProfileFirstnmaeandlLastname(
+                                new ProfileFirstnameLastnameUpdateRequest("F", "L")));
                 return null;
             } finally {
                 currentUser.clear();
@@ -298,7 +300,7 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         };
 
         try {
-            for (Future<Void> f : pool.invokeAll(List.of(setPointer, editBio)))
+            for (Future<Void> f : pool.invokeAll(List.of(setPointer, editNames)))
                 f.get(10, TimeUnit.SECONDS);
         } finally {
             pool.shutdownNow();
@@ -306,7 +308,8 @@ class UserProfileApiTest extends AbstractIntegrationTest {
 
         User after = usersRepository.findById(u.getId()).orElseThrow();
         assertEquals(location.getId(), after.getFeaturedAddressId());
-        assertEquals("new bio", after.getBio()); // the bio change survived too
+        assertEquals("F", after.getFirstName());
+        assertEquals("L", after.getLastName());
     }
 
     @Test

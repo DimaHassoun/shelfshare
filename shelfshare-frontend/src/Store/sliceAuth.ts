@@ -5,6 +5,8 @@ import {
 import { toUiError, type UiError } from "../api/http.ts";
 import type { LoginRequestDto, MyUserDto, SignupRequestDto } from "../api/dto.ts";
 import type { RootState } from "./store.ts";
+import { updateUserFullName } from "./sliceUsersProfile.ts";
+import { notifyToast } from "../utils/toastEvents.ts";
 
 /** Authentication lifecycle states exposed to the rest of the application. */
 export type AuthStatus = "checking" | "authenticated" | "pendingDeletion" | "anonymous" | "unavailable";
@@ -17,6 +19,18 @@ const initialState: State = { status: "checking", user: null };
 
 /** Dispatched when the session ends (logout or a 401). The root reducer wipes the whole store on it. */
 export const sessionEnded = createAction("auth/sessionEnded");
+
+/**
+ * Rejection of signupUser. accountCreated is true when the account WAS created on the server
+ * but the automatic login that follows failed, so the user must go to the login page, not retry signup.
+ */
+export type SignupRejection = UiError & { accountCreated?: boolean };
+
+/** True when a rejected signupUser says the account exists although the login step failed. */
+export function isAccountCreated(error: unknown): boolean {
+  return typeof error === "object" && error !== null
+    && "accountCreated" in error && (error as SignupRejection).accountCreated === true;
+}
 
 /**
  * Checks whether the browser has a valid session.
@@ -47,30 +61,44 @@ export const loginUser = createAsyncThunk<MyUserDto, LoginRequestDto, { rejectVa
   },
 );
 
-/** Creates an account, then logs in with the same credentials and returns the signed-in user. */
-export const signupUser = createAsyncThunk<MyUserDto, SignupRequestDto, { rejectValue: UiError }>(
+/**
+ * Creates an account, then logs in with the same credentials and returns the signed-in user.
+ * If only the login step fails, the rejection is marked accountCreated so the form can send
+ * the user to /login instead of letting them retry a signup that would now say "username taken".
+ */
+export const signupUser = createAsyncThunk<MyUserDto, SignupRequestDto, { rejectValue: SignupRejection }>(
   "auth/signup",
   async (details, { rejectWithValue }) => {
     try {
       await signupRequest(details);
-      return await loginRequest({ email: details.email, password: details.password });
     } catch (error) {
       return rejectWithValue(toUiError(error));
+    }
+    try {
+      return await loginRequest({ email: details.email, password: details.password });
+    } catch (error) {
+      return rejectWithValue({ ...toUiError(error), accountCreated: true });
     }
   },
 );
 
 /**
  * Logs out remotely, then ends the local session regardless of whether the server request succeeds.
- * A failed server request is ignored because the user is leaving the session either way.
+ * If the server could not be told (the cookie may still be valid), the user is warned.
+ * A 401 means the session was already gone, so there is nothing to warn about.
  */
 export const logoutUser = createAsyncThunk<void, void>(
   "auth/logout",
   async (_, { dispatch }) => {
     try {
       await logoutRequest();
-    } catch {
-      // Nothing to show: the user is leaving anyway.
+    } catch (error) {
+      if (toUiError(error).kind !== "unauthorized") {
+        notifyToast(
+          "You were signed out here, but we could not reach the server to end your session. Please log out again when you are back online.",
+          "error",
+        );
+      }
     }
     dispatch(sessionEnded());
   },
@@ -121,11 +149,9 @@ const slice = createSlice({
         s.user = a.payload;
         s.status = getAuthStatus(a.payload);
       })
-      // A retry from the "unavailable" screen shows the loading state again.
-      .addCase(checkSession.pending, (s) => {
-        if (s.status === "unavailable") s.status = "checking";
-      })
       // The server could not answer (network, 500): we do NOT know that the user is logged out.
+      // There is deliberately no "pending" case: a retry from the "unavailable" screen keeps that
+      // screen mounted (it shows its own spinner) instead of flashing the "checking" state.
       .addCase(checkSession.rejected, (s) => {
         s.user = null;
         s.status = "unavailable";
@@ -146,6 +172,10 @@ const slice = createSlice({
       })
       // Store the restored user and derive the active authentication status after cancellation.
       .addCase(cancelDeletion.fulfilled, (s, a) => {
+        s.user = a.payload;
+        s.status = getAuthStatus(a.payload);
+      })
+      .addCase(updateUserFullName.fulfilled, (s, a) => {
         s.user = a.payload;
         s.status = getAuthStatus(a.payload);
       });

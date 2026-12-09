@@ -23,6 +23,11 @@ public final class ErrorCodes {
     /* Password confirmation failed (403). */
     public static final String WRONG_PASSWORD = "WRONG_PASSWORD";
     /*
+     * A request was rejected by Spring Security (for example a missing or wrong
+     * CSRF token) (403).
+     */
+    public static final String ACCESS_DENIED = "ACCESS_DENIED";
+    /*
      * The account is pending deletion and the request is not one of the allowed
      * three (403).
      */

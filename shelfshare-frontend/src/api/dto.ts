@@ -5,7 +5,7 @@ export type ShelfSummaryDto = { id: string; name: string; ownerId: string; bookC
 /** Response of POST and PUT /api/shelves (ShelfResponse). Plain strings: the server knows no brands. */
 export type ShelfDto = { id: string; name: string; ownerId: string };
 
-/** Request body of POST and PUT /api/shelves. Only client-editable fields (SEC-04). */
+/** Request body of POST and PUT /api/shelves. Only client-editable fields. */
 export type ShelfRequestDto = { name: string };
 
 export type BookStatusDto = "DISPLAY" | "FOR_SALE" | "GIVEAWAY";
@@ -48,3 +48,9 @@ export type SignupRequestDto = {
 
 /** Response of POST /api/auth/signup (SignupResponse). */
 export type SignupResponseDto = { username: string; firstName: string; lastName: string; openLibrary: boolean };
+
+/** request of PUT "/me/profile/firstlastname" */
+export type UpdateFullNameDto = {
+  firstName: string;
+  lastName: string;
+}

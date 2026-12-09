@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, request, setPendingDeletionHandler, setUnauthorizedHandler, toUiError } from "../api/http.ts";
+import { ApiError, getFieldErrorMessages, request, setConnectionHandler, setPendingDeletionHandler, setUnauthorizedHandler, toUiError } from "../api/http.ts";
 
 function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
@@ -145,5 +145,42 @@ describe("http request errors", () => {
 
     expect(handler).toHaveBeenCalledTimes(1);
     setPendingDeletionHandler(null);
+  });
+  
+    it("keeps the field errors of a 400 and maps known keys to frontend-owned messages", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(400, {
+      errors: { passwordNotCommon: "server text that must not be shown", unknownKey: "x" },
+    }));
+
+    const error = await failure("/api/auth/signup", { method: "POST", body: {} });
+    const ui = toUiError(error);
+
+    expect(ui.fieldErrors).toEqual({ passwordNotCommon: "server text that must not be shown", unknownKey: "x" });
+    expect(getFieldErrorMessages(ui)).toEqual({
+      passwordNotCommon: "This password is too common or too easy to guess.",
+    });
+  });
+
+  it("tells the connection handler false when fetch fails and true for any HTTP answer", async () => {
+    const handler = vi.fn();
+    setConnectionHandler(handler);
+
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await failure("/api/shelves");
+    expect(handler).toHaveBeenLastCalledWith(false);
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, {}));
+    await failure("/api/shelves");
+    expect(handler).toHaveBeenLastCalledWith(true);
+
+    setConnectionHandler(null);
+  });
+
+  it("maps ACCESS_DENIED (403) to its own message", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(403, { code: "ACCESS_DENIED" }));
+
+    const error = await failure("/api/shelves");
+
+    expect(toUiError(error).message).toBe("The request was rejected. Refresh the page and try again.");
   });
 });

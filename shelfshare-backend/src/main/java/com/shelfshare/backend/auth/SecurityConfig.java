@@ -32,69 +32,71 @@ import jakarta.servlet.DispatcherType;
 @Configuration
 public class SecurityConfig {
 
-    /*
-     * Creates a Spring bean that stores and retrieves the user's authentication
-     * information through the HTTP session
-     */
-    @Bean
-    SecurityContextRepository securityContextRepository() {
-        return new HttpSessionSecurityContextRepository();
-    }
+        /*
+         * Creates a Spring bean that stores and retrieves the user's authentication
+         * information through the HTTP session
+         */
+        @Bean
+        SecurityContextRepository securityContextRepository() {
+                return new HttpSessionSecurityContextRepository();
+        }
 
-    /*
-     * Gets the AuthenticationManager configured by Spring Security and makes it
-     * available to our services.
-     */
-    @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
-        return configuration.getAuthenticationManager();
-    }
+        /*
+         * Gets the AuthenticationManager configured by Spring Security and makes it
+         * available to our services.
+         */
+        @Bean
+        AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+                return configuration.getAuthenticationManager();
+        }
 
-    /*
-     * Defines the security rules applied to incoming HTTP requests. Spring injects
-     * HttpSecurity, our repository and the user service (for the status filter).
-     */
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository,
-            UserService userService) throws Exception {
-        http
-                // communication between React and Spring Boot.
-                .cors(Customizer.withDefaults())
-                // Allows internal error dispatches without authentication.
-                .authorizeHttpRequests(authorize -> authorize
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        // Allows anyone to send POST requests to signup and login.
-                        .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login")
-                        .permitAll()
-                        // All other requests require an authenticated user.
-                        .anyRequest().authenticated())
-                // Stores the CSRF token in a cookie that JavaScript can read
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
-                // helps ensure the CSRF cookie is generated and sent
-                .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
-                // Rejects pending-deletion accounts (except 3 requests) and ends sessions of purged accounts.
-                .addFilterAfter(new ActiveAccountFilter(userService), SecurityContextHolderFilter.class)
-                // Tells Spring Security to use our session-based repository to save and load
-                // authentication information.
-                .securityContext(context -> context.securityContextRepository(contextRepository))
-                // Disables saving previous requests. No required in shelfshare API.
-                .requestCache(cache -> cache.requestCache(new NullRequestCache()))
-                /*
-                 * Returns HTTP 401 when an unauthenticated user tries to access a protected
-                 * endpoint, instead of redirecting to a login page.
-                 */
-                .exceptionHandling(handling -> handling
-                        .authenticationEntryPoint(
-                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        /*
+         * Defines the security rules applied to incoming HTTP requests. Spring injects
+         * HttpSecurity, our repository and the user service (for the status filter).
+         */
+        @Bean
+        SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository,
+                        UserService userService) throws Exception {
+                http
+                                // communication between React and Spring Boot.
+                                .cors(Customizer.withDefaults())
+                                // Allows internal error dispatches without authentication.
+                                .authorizeHttpRequests(authorize -> authorize
+                                                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                                                // Allows anyone to send POST requests to signup and login.
+                                                .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login")
+                                                .permitAll()
+                                                // All other requests require an authenticated user.
+                                                .anyRequest().authenticated())
+                                // Stores the CSRF token in a cookie that JavaScript can read
+                                .csrf(csrf -> csrf
+                                                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                                                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+                                // helps ensure the CSRF cookie is generated and sent
+                                .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
+                                // Rejects pending-deletion accounts (except 3 requests) and ends sessions of
+                                // purged accounts.
+                                .addFilterAfter(new ActiveAccountFilter(userService), SecurityContextHolderFilter.class)
+                                // Tells Spring Security to use our session-based repository to save and load
+                                // authentication information.
+                                .securityContext(context -> context.securityContextRepository(contextRepository))
+                                // Disables saving previous requests. No required in shelfshare API.
+                                .requestCache(cache -> cache.requestCache(new NullRequestCache()))
+                                /*
+                                 * Returns HTTP 401 when an unauthenticated user tries to access a protected
+                                 * endpoint, instead of redirecting to a login page.
+                                 */
+                                .exceptionHandling(handling -> handling
+                                                .authenticationEntryPoint(
+                                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                                                .accessDeniedHandler(new ApiAccessDeniedHandler()))
 
-                // Disables Spring's default HTML login form.
-                .formLogin(AbstractHttpConfigurer::disable)
-                // Disables HTTP Basic authentication.
-                .httpBasic(AbstractHttpConfigurer::disable)
-                // Disables Spring's default logout mechanism.
-                .logout(AbstractHttpConfigurer::disable);
-        return http.build();
-    }
+                                // Disables Spring's default HTML login form.
+                                .formLogin(AbstractHttpConfigurer::disable)
+                                // Disables HTTP Basic authentication.
+                                .httpBasic(AbstractHttpConfigurer::disable)
+                                // Disables Spring's default logout mechanism.
+                                .logout(AbstractHttpConfigurer::disable);
+                return http.build();
+        }
 }

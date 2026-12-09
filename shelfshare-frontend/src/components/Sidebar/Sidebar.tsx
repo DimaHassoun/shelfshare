@@ -6,7 +6,6 @@ import { NavLink } from "react-router-dom";
 //redux store
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
 import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
-import { selectUserById } from "../../Store/sliceUsers.ts";
 import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 import { logoutUser } from "../../Store/sliceAuth.ts";
 //hooks

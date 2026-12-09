@@ -100,11 +100,18 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_USER_NOT_FOUND));
     }
 
-    /* Updates the signed-in user's editable public profile fields. */
+  /*   //Updates the signed-in user's editable public profile fields. 
     @Transactional
     public MyUserResponse updateProfile(ProfileUpdateRequest request) {
         User user = getByIdForUpdate();
         user.updateProfile(request.firstName(), request.lastName(), request.bio());
+        return MyUserResponse.from(user);
+    } */
+
+     @Transactional
+    public MyUserResponse updateProfileFirstnmaeandlLastname(ProfileFirstnameLastnameUpdateRequest request) {
+        User user = getByIdForUpdate();
+        user.updateProfileFirstnmaeLastname(request.firstName(), request.lastName());
         return MyUserResponse.from(user);
     }
 
@@ -187,7 +194,8 @@ public class UserService {
     public User createAccount(String username, String email, String passwordHash, String firstName,
             String lastName) {
         User user = new User(username);
-        user.updateProfile(firstName, lastName, null);
+        user.updateProfileFirstnmaeLastname(firstName, lastName);
+        user.setBio(null);
         user.setCredentials(email, passwordHash);
         user.updatePrivacy(true, HandoffMethod.NO_PREFERENCE, null, false);
         try {

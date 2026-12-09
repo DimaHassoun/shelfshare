@@ -60,8 +60,10 @@ class LoginSecurityTest extends AbstractIntegrationTest {
     }
 
     /*
-     * MockMvc has no servlet container, so it can not emit the real session Set-Cookie header.
-     * This checks the configuration only; the curl commands in the lesson check the real header.
+     * MockMvc has no servlet container, so it can not emit the real session
+     * Set-Cookie header.
+     * This checks the configuration only; the curl commands in the lesson check the
+     * real header.
      */
     @Test
     void sessionCookieIsConfiguredHttpOnlyAndLax() {
@@ -93,7 +95,8 @@ class LoginSecurityTest extends AbstractIntegrationTest {
     void postWithoutTheCsrfTokenGives403() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content(loginJson(email, PASSWORD)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value(ErrorCodes.ACCESS_DENIED));
         mvc.perform(post("/api/auth/logout")).andExpect(status().isForbidden());
     }
 
@@ -128,7 +131,8 @@ class LoginSecurityTest extends AbstractIntegrationTest {
         MvcResult loggedIn = login(session, email, PASSWORD);
         assertThat(loggedIn.getResponse().getStatus()).isEqualTo(200);
 
-        // Logout needs an authenticated session, so 204 proves that the login session really works.
+        // Logout needs an authenticated session, so 204 proves that the login session
+        // really works.
         mvc.perform(withCsrf(post("/api/auth/logout").session(session)))
                 .andExpect(status().isNoContent());
         mvc.perform(withCsrf(post("/api/auth/logout").session(session)))
@@ -137,7 +141,10 @@ class LoginSecurityTest extends AbstractIntegrationTest {
 
     // ---------- helpers ----------
 
-    /* Like the browser: one harmless GET makes the server set the XSRF-TOKEN cookie, even on its 401 answer. */
+    /*
+     * Like the browser: one harmless GET makes the server set the XSRF-TOKEN
+     * cookie, even on its 401 answer.
+     */
     private String fetchCsrfToken() throws Exception {
         MvcResult result = mvc.perform(get("/api/users/me")).andReturn();
         for (String header : result.getResponse().getHeaders("Set-Cookie")) {

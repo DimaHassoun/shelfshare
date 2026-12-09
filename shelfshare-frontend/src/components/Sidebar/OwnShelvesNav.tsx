@@ -26,6 +26,16 @@ export default function OwnShelvesNav({ onClick }: Props) {
     const [shelfToDelete, setShelfToDelete] = useState<ShelfSummary | null>(null);
     const shelfMenuRef = useClickOutside<HTMLDivElement>(editDelMenu !== null, () => setEditDelMenu(null));
 
+    // A refresh that failed after an earlier success keeps the old list on screen; say so.
+    const refreshWarning = error ? (
+        <div className={styles.shelfLinks} role="alert">
+            <p className={styles.errorSubtitle}>We couldn't refresh your shelves.</p>
+            <button className={styles.TryAgain} type="button" onClick={() => dispatch(loadOwnShelves())}>
+                Try again
+            </button>
+        </div>
+    ) : null;
+
     useEffect(() => {
         if (status === "idle") dispatch(loadOwnShelves());
     }, [status, dispatch]);
@@ -97,7 +107,14 @@ export default function OwnShelvesNav({ onClick }: Props) {
         );
     }
 
-    if (items.length === 0) return <p className={styles.brandSubtitle}>No shelves yet.</p>;
+    if (items.length === 0) {
+        return (
+            <>
+                {refreshWarning}
+                <p className={styles.brandSubtitle}>No shelves yet.</p>
+            </>
+        );
+    }
 
     return (
         <>

@@ -94,6 +94,17 @@ export function setPendingDeletionHandler(handler: (() => void) | null) {
     pendingDeletionHandler = handler;
 }
 
+let connectionHandler: ((isOnline: boolean) => void) | null = null;
+
+/**
+ * Registers who is told whether the server could be reached.
+ * Called with false when fetch itself fails (no answer at all) and with true for ANY HTTP answer,
+ * even a 401 or a 500: the server is there, it just said no.
+ */
+export function setConnectionHandler(handler: ((isOnline: boolean) => void) | null) {
+    connectionHandler = handler;
+}
+
 type RequestOptions = {
     method?: string;
     body?: unknown;
@@ -102,7 +113,7 @@ type RequestOptions = {
     suppressUnauthorizedHandler?: boolean;
 };
 
-/** The only place that calls fetch. JSON in and out; ProblemDetail errors become ApiError. */
+/** The only place that calls fetch for API requests. JSON in and out; ProblemDetail errors become ApiError. */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const method = (options.method ?? "GET").toUpperCase();
     const hasBody = options.body !== undefined;
@@ -124,8 +135,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         });
     } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") throw error;
+        connectionHandler?.(false);
         throw new ApiError("network", 0);
     }
+    connectionHandler?.(true);
 
     if (!response.ok) {
         if (response.status === 401 && !options.suppressUnauthorizedHandler && !path.startsWith("/api/auth/")) {
@@ -153,7 +166,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 /** Serializable error for Redux state (class instances are not). */
-export type UiError = { kind: ApiErrorKind; message: string; retryAfterSeconds?: number; code?: string };
+export type UiError = {
+    kind: ApiErrorKind;
+    message: string;
+    retryAfterSeconds?: number;
+    code?: string;
+    fieldErrors?: Record<string, string>;
+};
 
 const MESSAGES: Record<ApiErrorKind, string> = {
     validation: "Some of the details are not valid.",
@@ -185,7 +204,54 @@ const CODE_MESSAGES: Record<string, string> = {
     WRONG_PASSWORD: "The password is not correct.",
     ACCOUNT_PENDING_DELETION: "This account is pending deletion. Cancel the deletion to keep using it.",
     DELETION_ALREADY_DUE: "The grace period is over, so this account can no longer be restored.",
+    ACCESS_DENIED: "The request was rejected. Refresh the page and try again.",
 };
+
+/**
+ * Messages for the keys of a 400 "errors" map (bean-validation field names and the
+ * @AssertTrue method names of SignupRequest). Written here, never taken from the server (SEC-32).
+ * One key can stand for several server rules (required / too long / spaces), so these are the
+ * fallback; the precise message comes from the client-side check in types/users.ts.
+ */
+const FIELD_MESSAGES: Record<string, string> = {
+    username: "Username must be 3 to 30 characters: letters, numbers and underscores.",
+    email: "Enter a valid email address.",
+    firstName: "First name is required, up to 50 characters, with no spaces.",
+    lastName: "Last name is required, up to 50 characters, with no spaces.",
+    passwordLengthValid: "Password must be 12 to 128 characters long.",
+    passwordCharsValid: "Password can only contain English letters, numbers, spaces and standard symbols.",
+    passwordNotCommon: "This password is too common or too easy to guess.",
+    passwordDifferentFromAccountName: "Password must not be the same as your username or email.",
+};
+
+/** Frontend-owned messages for every known key of the server's field errors. Unknown keys are ignored. */
+export function getFieldErrorMessages(error: unknown): Record<string, string> {
+    const result: Record<string, string> = {};
+    if (typeof error !== "object" || error === null || !("fieldErrors" in error)) return result;
+
+    const fieldErrors = (error as { fieldErrors?: unknown }).fieldErrors;
+    if (typeof fieldErrors !== "object" || fieldErrors === null) return result;
+
+    for (const key of Object.keys(fieldErrors)) {
+        if (Object.prototype.hasOwnProperty.call(FIELD_MESSAGES, key)) {
+            result[key] = FIELD_MESSAGES[key];
+        }
+    }
+    return result;
+}
+
+export function getFieldErrorMessage(field: string, error: unknown): string | undefined {
+    return getFieldErrorMessages(error)[field];
+}
+
+/** The stable code (for example USERNAME_TAKEN) of whatever a thunk's unwrap() threw, if any. */
+export function getUiErrorCode(error: unknown): string | undefined {
+    if (typeof error === "object" && error !== null && "code" in error) {
+        const code = (error as { code: unknown }).code;
+        return typeof code === "string" ? code : undefined;
+    }
+    return undefined;
+}
 
 /** "30 seconds", "1 minute", "3 minutes" (rounded up, so the user never retries too early). */
 export function formatRetryAfter(seconds: number): string {
@@ -205,7 +271,13 @@ function messageFor(error: ApiError): string {
 
 export function toUiError(error: unknown): UiError {
     if (error instanceof ApiError) {
-        return { kind: error.kind, message: messageFor(error), retryAfterSeconds: error.retryAfterSeconds, code: error.code };
+        return {
+            kind: error.kind,
+            message: messageFor(error),
+            retryAfterSeconds: error.retryAfterSeconds,
+            code: error.code,
+            fieldErrors: error.fieldErrors,
+        };
     }
     return { kind: "server", message: MESSAGES.server };
 }
