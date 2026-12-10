@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -22,7 +23,10 @@ public class UserService {
     static final String MSG_EMAIL_TAKEN = "An account with this email already exists. Log in or use Forgot Password.";
     static final String MSG_DELETION_DUE = "The grace period is over, this account can no longer be restored";
 
-    /* After this time a deletion request can no longer be cancelled and the purge may remove the account. */
+    /*
+     * After this time a deletion request can no longer be cancelled and the purge
+     * may remove the account.
+     */
     public static final Duration DELETION_GRACE_PERIOD = Duration.ofDays(15);
 
     private static final int MYSQL_DUPLICATE_ENTRY = 1062;
@@ -35,10 +39,12 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final CurrentUser currentUser;
+    private final ApplicationEventPublisher events;
 
-    public UserService(UserRepository userRepository, CurrentUser currentUser) {
+    public UserService(UserRepository userRepository, CurrentUser currentUser, ApplicationEventPublisher events) {
         this.userRepository = userRepository;
         this.currentUser = currentUser;
+        this.events = events;
     }
 
     /* Loads a user by id or rejects the request with a not-found response. */
@@ -76,7 +82,10 @@ public class UserService {
                 .map(user -> new LoginAccount(user.getId(), user.getEmail(), user.getPasswordHash()));
     }
 
-    /* Same credential data by id, for a password confirmation of the signed-in user. */
+    /*
+     * Same credential data by id, for a password confirmation of the signed-in
+     * user.
+     */
     @Transactional(readOnly = true)
     public Optional<LoginAccount> findLoginAccountById(String id) {
         return userRepository.findById(id)
@@ -84,7 +93,10 @@ public class UserService {
                 .map(user -> new LoginAccount(user.getId(), user.getEmail(), user.getPasswordHash()));
     }
 
-    /* Status of one account, empty when the account no longer exists. Read on every request. */
+    /*
+     * Status of one account, empty when the account no longer exists. Read on every
+     * request.
+     */
     @Transactional(readOnly = true)
     public Optional<AccountStatus> findAccountStatus(String userId) {
         return userRepository.findAccountStatusById(userId);
@@ -100,15 +112,7 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_USER_NOT_FOUND));
     }
 
-  /*   //Updates the signed-in user's editable public profile fields. 
     @Transactional
-    public MyUserResponse updateProfile(ProfileUpdateRequest request) {
-        User user = getByIdForUpdate();
-        user.updateProfile(request.firstName(), request.lastName(), request.bio());
-        return MyUserResponse.from(user);
-    } */
-
-     @Transactional
     public MyUserResponse updateProfileFirstnmaeandlLastname(ProfileFirstnameLastnameUpdateRequest request) {
         User user = getByIdForUpdate();
         user.updateProfileFirstnmaeLastname(request.firstName(), request.lastName());
@@ -135,7 +139,8 @@ public class UserService {
     }
 
     /*
-     * Starts the grace period. The user row is locked first. A second request keeps the
+     * Starts the grace period. The user row is locked first. A second request keeps
+     * the
      * first timestamp, so repeating it can never extend the period.
      */
     @Transactional
@@ -143,13 +148,22 @@ public class UserService {
         User user = getByIdForUpdate();
         if (user.getAccountStatus() == AccountStatus.ACTIVE) {
             user.requestDeletion(now);
+            events.publishEvent(new AccountDeletionRequested(user.getId(), now.plus(DELETION_GRACE_PERIOD)));
         }
         return MyUserResponse.from(user);
     }
 
+    /* Email Notifications.*/
+    @Transactional(readOnly = true)
+    public Optional<String> findEmailById(String id) {
+        return userRepository.findById(id).map(User::getEmail);
+    }
+
     /*
-     * Cancels a deletion request. The user row is locked first, then the status is checked.
-     * After the grace period the purge may already have started deleting data, so a cancel
+     * Cancels a deletion request. The user row is locked first, then the status is
+     * checked.
+     * After the grace period the purge may already have started deleting data, so a
+     * cancel
      * would leave a half-deleted account: it is refused with 409.
      * Cancelling an ACTIVE account changes nothing.
      */

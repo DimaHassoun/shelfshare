@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 import com.shelfshare.backend.common.TooManyRequestsException;
 
 /*
- * Rate limits of the anonymous endpoints (SEC-55). Keys are never logged or returned (SEC-57).
+ * Rate limits of the anonymous endpoints. Keys are never logged or returned.
  * Login: per client IP, and per email + IP (so one attacker cannot hammer one account from one address,
- * while a real owner on another address is not locked out: no account lockout, SEC-13).
+ * while a real owner on another address is not locked out: no account lockout).
  * Signup: per client IP.
  * The client IP must come from request.getRemoteAddr(); never read X-Forwarded-For here.
  */

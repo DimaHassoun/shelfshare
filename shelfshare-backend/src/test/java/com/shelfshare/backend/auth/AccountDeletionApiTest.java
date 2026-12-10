@@ -1,6 +1,8 @@
 package com.shelfshare.backend.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -93,6 +95,8 @@ class AccountDeletionApiTest extends AbstractIntegrationTest {
         assertThat(statusOf(user)).isEqualTo("PENDING_DELETION");
         assertThat(jdbc.queryForObject("SELECT deletion_requested_at IS NOT NULL FROM users WHERE id = ?",
                 Boolean.class, user.getId())).isTrue();
+        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
+        assertThat(emailSender.sent().getFirst().to()).isEqualTo(user.getUsername() + "@example.com");
     }
 
     @Test
@@ -108,6 +112,22 @@ class AccountDeletionApiTest extends AbstractIntegrationTest {
         assertThat(JsonPath.<String>read(body, "$.code")).isEqualTo(ErrorCodes.WRONG_PASSWORD);
         assertThat(body).doesNotContain("not the right password");
         assertThat(statusOf(user)).isEqualTo("ACTIVE");
+        assertThat(emailSender.sent()).isEmpty();
+    }
+
+    @Test
+    void secondDeletionRequestDoesNotSendAnotherEmail() throws Exception {
+        User user = newAccount();
+        currentUser.set(user.getId());
+
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(json(PASSWORD)))
+                .andExpect(status().isOk());
+        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
+
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(json(PASSWORD)))
+                .andExpect(status().isOk());
+
+        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
     }
 
     @Test

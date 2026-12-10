@@ -20,4 +20,10 @@ public class TestInfrastructure {
     SwitchableCurrentUser switchableCurrentUser() {
         return new SwitchableCurrentUser();
     }
+
+    @Bean
+    @Primary
+    RecordingEmailSender recordingEmailSender() {
+        return new RecordingEmailSender();
+    }
 }

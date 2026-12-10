@@ -60,6 +60,8 @@ public abstract class AbstractIntegrationTest {
     protected AuthRateLimiter authRateLimiter;
     @Autowired
     protected CityRepository cityRepository;
+    @Autowired
+    protected RecordingEmailSender emailSender;
 
     protected MockMvc mvc;
 
@@ -72,6 +74,11 @@ public abstract class AbstractIntegrationTest {
     @BeforeEach
     void resetRateLimits() {
         authRateLimiter.clear();
+    }
+
+    @BeforeEach
+    void clearSentEmails() {
+        emailSender.clear();
     }
 
     @AfterEach
