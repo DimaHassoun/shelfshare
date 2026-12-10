@@ -97,17 +97,20 @@ class UserProfileApiTest extends AbstractIntegrationTest {
     @Test
     void cityAppearsOnlyWhenPointerIsSet_andNoStreetEver() throws Exception {
         User u = userWithPrivacy(false);
-        Location loc = locationRepository.save(new Location(u, "Haifa", "SecretStreet", "77", "9"));
+        Location loc = locationRepository.save(
+                new Location(u, findCityByNameEn("Haifa"), "SecretStreet", "77", "9"));
 
         // pointer not set: no city even though the address exists
         mvc.perform(get("/api/users/{n}", u.getUsername()))
-                .andExpect(jsonPath("$.city").doesNotExist());
+                .andExpect(jsonPath("$.cityNameEn").doesNotExist())
+                .andExpect(jsonPath("$.cityNameHe").doesNotExist());
 
         jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", loc.getId(), u.getId());
 
         String body = mvc.perform(get("/api/users/{n}", u.getUsername()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.city").value("Haifa"))
+                .andExpect(jsonPath("$.cityNameEn").value("Haifa"))
+                .andExpect(jsonPath("$.cityNameHe").value("\u05d7\u05d9\u05e4\u05d4"))
                 .andExpect(jsonPath("$.street").doesNotExist())
                 .andExpect(jsonPath("$.houseNum").doesNotExist())
                 .andExpect(jsonPath("$.apartmentNum").doesNotExist())
@@ -120,7 +123,8 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         User u = newUser();
         u.updatePrivacy(false, HandoffMethod.MEET_NEARBY, HANDLE, true);
         usersRepository.save(u);
-        Location loc = locationRepository.save(new Location(u, "Haifa", "SecretStreet", "77", "9"));
+        Location loc = locationRepository.save(
+                new Location(u, findCityByNameEn("Haifa"), "SecretStreet", "77", "9"));
         jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", loc.getId(), u.getId());
 
         String response = mvc.perform(get("/api/users/{n}", u.getUsername()))
@@ -255,7 +259,8 @@ class UserProfileApiTest extends AbstractIntegrationTest {
     @Test
     void dynamicUpdate_keepsColumnsTheWriteNeverTouched() {
         User u = newUser();
-        Location location = locationRepository.save(new Location(u, "Haifa", "Main Street", "1", null));
+        Location location = locationRepository.save(
+                new Location(u, findCityByNameEn("Haifa"), "Main Street", "1", null));
 
         tx.executeWithoutResult(s -> {
             User stale = usersRepository.findById(u.getId()).orElseThrow();
@@ -272,7 +277,8 @@ class UserProfileApiTest extends AbstractIntegrationTest {
     @RepeatedTest(20)
     void race_featuredShop_vs_profileUpdate() throws Exception {
         User u = newUser();
-        Location location = locationRepository.save(new Location(u, "Haifa", "Main Street", "1", null));
+        Location location = locationRepository.save(
+                new Location(u, findCityByNameEn("Haifa"), "Main Street", "1", null));
         CyclicBarrier barrier = new CyclicBarrier(2);
         ExecutorService pool = Executors.newFixedThreadPool(2);
 

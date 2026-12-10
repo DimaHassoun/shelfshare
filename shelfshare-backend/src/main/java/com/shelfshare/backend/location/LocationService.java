@@ -22,16 +22,19 @@ public class LocationService {
     private final LocationRepository locationRepository;
     private final UserService userService;
     private final CurrentUser currentUser;
+    private final CityService cityService;
 
-    public LocationService(LocationRepository locationRepository, UserService userService, CurrentUser currentUser) {
+    public LocationService(LocationRepository locationRepository, UserService userService, CurrentUser currentUser,
+            CityService cityService) {
         this.locationRepository = locationRepository;
         this.userService = userService;
         this.currentUser = currentUser;
+        this.cityService = cityService;
     }
 
     @Transactional(readOnly = true)
     public List<LocationResponse> findOwnLocations() {
-        return locationRepository.findByOwner_IdOrderByCityAscStreetAscIdAsc(currentUser.id())
+        return locationRepository.findOwnLocationsOrdered(currentUser.id())
                 .stream()
                 .map(LocationResponse::from)
                 .toList();
@@ -42,7 +45,7 @@ public class LocationService {
      * client.
      */
     @Transactional(readOnly = true)
-    public Optional<String> findCityById(String id) {
+    public Optional<CityNameResponse> findCityById(String id) {
         return locationRepository.findCityById(id);
     }
 
@@ -57,7 +60,8 @@ public class LocationService {
         if (locationRepository.countByOwner_Id(owner.getId()) >= MAX_LOCATION) {
             throw new ConflictException(MSG_LOCATION_LIMIT, ErrorCodes.LOCATION_LIMIT);
         }
-        Location created = new Location(owner, request.city(), request.street(),
+        City city = cityService.getByCode(request.cityCode());
+        Location created = new Location(owner, city, request.street(),
                 request.houseNum(), request.apartmentNum());
         return LocationResponse.from(locationRepository.save(created));
     }

@@ -10,6 +10,7 @@ import com.shelfshare.backend.book.BookStatus;
 import com.shelfshare.backend.common.PageResponse;
 import com.shelfshare.backend.common.PageRules;
 import com.shelfshare.backend.location.LocationService;
+import com.shelfshare.backend.location.CityNameResponse;
 import com.shelfshare.backend.user.PublicUserResponse;
 import com.shelfshare.backend.user.User;
 import com.shelfshare.backend.user.UserService;
@@ -42,9 +43,12 @@ public class DiscoverService {
     @Transactional(readOnly = true)
     public PublicUserResponse getPublicProfile(String username) {
         User user = userService.getByUsername(username);
-        String city = user.getFeaturedAddressId() == null
+        CityNameResponse city = user.getFeaturedAddressId() == null
                 ? null
                 : locationService.findCityById(user.getFeaturedAddressId()).orElse(null);
-        return PublicUserResponse.from(user, city);
+        return PublicUserResponse.from(
+                user,
+                city == null ? null : city.nameEn(),
+                city == null ? null : city.nameHe());
     }
 }

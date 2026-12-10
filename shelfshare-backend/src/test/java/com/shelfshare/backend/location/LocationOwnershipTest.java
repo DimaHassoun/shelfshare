@@ -40,10 +40,6 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     @Autowired
     private PlatformTransactionManager txManager;
 
-    private static final String LOCATION_JSON = """
-            {"city":"Haifa","street":"Herzl","houseNum":"12","apartmentNum":"4"}
-            """;
-
     @Autowired
     private LocationRepository locationRepository;
 
@@ -58,7 +54,7 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     void createLocationData() {
         userA = createUser("a");
         userB = createUser("b");
-        locA = saveLocation(userA, "Tel Aviv", "Dizengoff");
+        locA = saveLocation(userA, "Tel Aviv - Yafo", "Dizengoff");
         locB = saveLocation(userB, "Jerusalem", "Jaffa");
         currentUser.set(userA.getId());
     }
@@ -148,8 +144,8 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     void extraOwnerIdFieldGives400AndWritesNothing() throws Exception {
         String before = snapshot();
         String json = """
-                {"city":"Haifa","street":"Herzl","ownerId":"%s"}
-                """.formatted(userB.getId());
+                {"cityCode":%d,"street":"Herzl","ownerId":"%s"}
+                """.formatted(findCityByNameEn("Haifa").getCode(), userB.getId());
 
         MvcResult result = post(json);
 
@@ -158,21 +154,36 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void streetOnlyAndCityOnlyGive400() throws Exception {
-        String before = snapshot();
-
+    void streetOnlyGive400() throws Exception {
         assertThat(post("{\"street\":\"Herzl\"}").getResponse().getStatus()).isEqualTo(400);
-        assertThat(post("{\"city\":\"Haifa\"}").getResponse().getStatus()).isEqualTo(400);
+        
+    }
 
-        assertThat(snapshot()).isEqualTo(before);
+    @Test
+    void cityOnlyGive201() throws Exception {
+        MvcResult cityOnly = post("{\"cityCode\":" + findCityByNameEn("Haifa").getCode() + "}");
+        assertThat(cityOnly.getResponse().getStatus()).isEqualTo(201);
+        assertThat(cityOnly.getResponse().getContentAsString()).contains("\"street\":null");
+
+        assertThat(post("{\"cityCode\":" + findCityByNameEn("Haifa").getCode()
+                + ",\"houseNum\":\"12\"}").getResponse().getStatus()).isEqualTo(400);
+        assertThat(count("SELECT COUNT(*) FROM pickup_addresses WHERE owner_id = ?", userA.getId()))
+                .isEqualTo(2);
+    }
+
+    
+        @Test
+    void cityWithHouseNumApartmentNumAndNoStreetGive400() throws Exception {
+        assertThat(post("{\"cityCode\":" + findCityByNameEn("Haifa").getCode()
+                + ",\"houseNum\":\"12\"}").getResponse().getStatus()).isEqualTo(400);
     }
 
     @Test
     void tooLongHouseNumberGives400() throws Exception {
         String before = snapshot();
         String json = """
-                {"city":"Haifa","street":"Herzl","houseNum":"12345678901"}
-                """;
+                {"cityCode":%d,"street":"Herzl","houseNum":"12345678901"}
+                """.formatted(findCityByNameEn("Haifa").getCode());
 
         assertThat(post(json).getResponse().getStatus()).isEqualTo(400);
         assertThat(snapshot()).isEqualTo(before);
@@ -181,8 +192,8 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     @Test
     void blankHouseAndApartmentAreStoredAsNull() throws Exception {
         String json = """
-                {"city":"Haifa","street":"Herzl","houseNum":"   ","apartmentNum":""}
-                """;
+                {"cityCode":%d,"street":"Herzl","houseNum":"   ","apartmentNum":""}
+                """.formatted(findCityByNameEn("Haifa").getCode());
 
         MvcResult result = post(json);
 
@@ -199,7 +210,7 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
 
     @Test
     void aCanCreateALocation() throws Exception {
-        MvcResult result = post(LOCATION_JSON);
+        MvcResult result = post(locationJson());
 
         assertThat(result.getResponse().getStatus()).isEqualTo(201);
         assertThat(result.getResponse().getHeader("Location")).startsWith("/api/locations/");
@@ -212,9 +223,9 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         currentUser.set(c.getId());
 
         for (int i = 0; i < LocationService.MAX_LOCATION; i++) {
-            assertThat(post(LOCATION_JSON).getResponse().getStatus()).isEqualTo(201);
+            assertThat(post(locationJson()).getResponse().getStatus()).isEqualTo(201);
         }
-        MvcResult over = post(LOCATION_JSON);
+        MvcResult over = post(locationJson());
 
         assertThat(over.getResponse().getStatus()).isEqualTo(409);
         assertThat(over.getResponse().getContentAsString()).contains(LocationService.MSG_LOCATION_LIMIT);
@@ -258,8 +269,8 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         }
 
         List<Integer> statuses = race(owner,
-                () -> post(LOCATION_JSON),
-                () -> post(LOCATION_JSON));
+                () -> post(locationJson()),
+                () -> post(locationJson()));
 
         assertThat(statuses).containsExactlyInAnyOrder(201, 409);
         assertThat(count("SELECT COUNT(*) FROM pickup_addresses WHERE owner_id = ?", owner.getId()))
@@ -296,7 +307,8 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     // ---------- helpers ----------
 
     private Location saveLocation(User owner, String city, String street) {
-        return locationRepository.save(new Location(owner, city, street, null, null));
+        City cityEntity = findCityByNameEn(city);
+        return locationRepository.save(new Location(owner, cityEntity, street, null, null));
     }
 
     private void assertDeniedLikeMissing(String foreignId, String randomId,
@@ -318,7 +330,7 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
         String a = userA.getId();
         String b = userB.getId();
         return jdbc.queryForList(
-                "SELECT id, owner_id, city, street, house_num, apartment_num "
+                "SELECT id, owner_id, city_code, street, house_num, apartment_num "
                         + "FROM pickup_addresses WHERE owner_id IN (?, ?) ORDER BY id",
                 a, b)
                 + "|"
@@ -382,6 +394,11 @@ class LocationOwnershipTest extends AbstractIntegrationTest {
     private MvcResult post(String json) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.post("/api/locations")
                 .contentType(MediaType.APPLICATION_JSON).content(json)).andReturn();
+    }
+
+    private String locationJson() {
+        return "{\"cityCode\":" + findCityByNameEn("Haifa").getCode()
+                + ",\"street\":\"Herzl\",\"houseNum\":\"12\",\"apartmentNum\":\"4\"}";
     }
 
     private MvcResult setPublic(String id) throws Exception {

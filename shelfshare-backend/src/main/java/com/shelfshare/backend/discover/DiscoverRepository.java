@@ -20,13 +20,14 @@ public interface DiscoverRepository extends Repository<User, String> {
      */
     @Query(value = """
             SELECT new com.shelfshare.backend.discover.UserCardResponse(
-                u.username, u.firstName, u.lastName, u.bio, l.city, COUNT(b))
+                u.username, u.firstName, u.lastName, u.bio, c.nameEn, c.nameHe, COUNT(b))
             FROM User u
             LEFT JOIN Location l ON l.id = u.featuredAddressId
+            LEFT JOIN l.city c
             LEFT JOIN Book b ON b.owner.id = u.id AND b.status = :freeStatus
                         WHERE u.openLibrary = true
             AND u.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE
-            GROUP BY u.id, u.username, u.firstName, u.lastName, u.bio, l.city
+            GROUP BY u.id, u.username, u.firstName, u.lastName, u.bio, c.nameEn, c.nameHe
             """, countQuery = "SELECT COUNT(u) FROM User u WHERE u.openLibrary = true "
                     + "AND u.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE")
     Page<UserCardResponse> pageCards(@Param("freeStatus") BookStatus freeStatus, Pageable pageable);

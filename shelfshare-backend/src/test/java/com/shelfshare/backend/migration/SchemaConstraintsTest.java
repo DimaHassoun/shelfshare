@@ -14,6 +14,7 @@ import com.shelfshare.backend.book.BookCondition;
 import com.shelfshare.backend.book.BookStatus;
 import com.shelfshare.backend.book.Genre;
 import com.shelfshare.backend.bookshelf.BookShelf;
+import com.shelfshare.backend.location.City;
 import com.shelfshare.backend.shelf.Shelf;
 import com.shelfshare.backend.support.AbstractIntegrationTest;
 import com.shelfshare.backend.user.User;
@@ -111,6 +112,20 @@ class SchemaConstraintsTest extends AbstractIntegrationTest {
 
         assertThatThrownBy(() -> jdbc.update(
                 "UPDATE users SET shares_instagram = TRUE WHERE id = ?", owner.getId()))
+                .rootCause()
+                .isInstanceOfSatisfying(SQLException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(3819));
+    }
+
+    @Test
+    void streetCheckRequiresAStreetWhenNumbersArePresent() {
+        User owner = createUser("street");
+        City city = findCityByNameEn("Haifa");
+
+        assertThatThrownBy(() -> jdbc.update(
+                "INSERT INTO pickup_addresses (id, owner_id, city_code, street, house_num, apartment_num) "
+                        + "VALUES (?, ?, ?, NULL, '12', NULL)",
+                newId(), owner.getId(), city.getCode()))
                 .rootCause()
                 .isInstanceOfSatisfying(SQLException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(3819));

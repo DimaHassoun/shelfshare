@@ -23,10 +23,11 @@ public class Location {
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
-    @Column(nullable = false, length = 50)
-    private String city;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "city_code", nullable = false)
+    private City city;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = true, length = 100)
     private String street;
 
     @Column(name = "house_num", length = 10)
@@ -38,7 +39,7 @@ public class Location {
     protected Location() {
     }
 
-    public Location(User owner, String city, String street, String houseNum, String apartmentNum) {
+    public Location(User owner, City city, String street, String houseNum, String apartmentNum) {
         this.owner = owner;
         this.city = city;
         this.street = street;
@@ -54,7 +55,7 @@ public class Location {
         return owner.getId();
     }
 
-    public String getCity() {
+    public City getCity() {
         return city;
     }
 

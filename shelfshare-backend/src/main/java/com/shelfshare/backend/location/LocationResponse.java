@@ -3,7 +3,7 @@ package com.shelfshare.backend.location;
 public record LocationResponse(
         String id,
         String ownerId,
-        String city,
+        CityResponse city,
         String street,
         String houseNum,
         String apartmentNum) {
@@ -12,7 +12,9 @@ public record LocationResponse(
         return new LocationResponse(
                 location.getId(),
                 location.getOwnerId(),
-                location.getCity(),
+                new CityResponse(location.getCity().getCode(),
+                        location.getCity().getNameEn(),
+                        location.getCity().getNameHe()),
                 location.getStreet(),
                 location.getHouseNum(),
                 location.getApartmentNum());

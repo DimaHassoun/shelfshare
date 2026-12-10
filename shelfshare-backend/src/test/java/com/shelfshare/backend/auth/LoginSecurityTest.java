@@ -86,7 +86,8 @@ class LoginSecurityTest extends AbstractIntegrationTest {
 
     @Test
     void protectedEndpointsWithoutASessionGive401() throws Exception {
-        for (String path : new String[] { "/api/users/me", "/api/users", "/api/shelves", "/api/locations" }) {
+        for (String path : new String[] { "/api/users/me", "/api/users", "/api/shelves",
+                "/api/locations", "/api/cities" }) {
             mvc.perform(get(path)).andExpect(status().isUnauthorized());
         }
     }

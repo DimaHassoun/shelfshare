@@ -131,7 +131,8 @@ class AccountPurgeTest extends AbstractIntegrationTest {
             }
         }
         bookShelfRepository.save(new BookShelf(first, ownShelves.get(shelves - 1)));
-        Location address = locationRepository.save(new Location(owner, "Haifa", "Herzl", null, null));
+        Location address = locationRepository.save(
+                new Location(owner, findCityByNameEn("Haifa"), "Herzl", null, null));
         jdbc.update("UPDATE users SET featured_address_id = ?, is_open_library = TRUE WHERE id = ?",
                 address.getId(), owner.getId());
         return owner;

@@ -1,5 +1,6 @@
 package com.shelfshare.backend.support;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,6 +22,8 @@ import com.shelfshare.backend.book.BookStatus;
 import com.shelfshare.backend.book.Genre;
 import com.shelfshare.backend.bookshelf.BookShelf;
 import com.shelfshare.backend.bookshelf.BookShelfRepository;
+import com.shelfshare.backend.location.City;
+import com.shelfshare.backend.location.CityRepository;
 import com.shelfshare.backend.shelf.Shelf;
 import com.shelfshare.backend.shelf.ShelfRepository;
 import com.shelfshare.backend.user.User;
@@ -34,7 +37,8 @@ import com.shelfshare.backend.user.UserRepository;
 //Short lock timeout in the base class
 @SpringBootTest(properties = {
         "spring.datasource.hikari.connection-init-sql=SET SESSION innodb_lock_wait_timeout=2",
-        "app.purge.enabled=false" })
+        "app.purge.enabled=false",
+        "spring.flyway.locations=classpath:db/migration,classpath:db/testdata" })
 @Import(TestInfrastructure.class)
 public abstract class AbstractIntegrationTest {
 
@@ -54,6 +58,8 @@ public abstract class AbstractIntegrationTest {
     protected BookShelfRepository bookShelfRepository;
     @Autowired
     protected AuthRateLimiter authRateLimiter;
+    @Autowired
+    protected CityRepository cityRepository;
 
     protected MockMvc mvc;
 
@@ -75,6 +81,29 @@ public abstract class AbstractIntegrationTest {
 
     protected static String newId() {
         return UUID.randomUUID().toString();
+    }
+
+    protected City findCityByNameEn(String nameEn) {
+        List<City> matches = cityRepository.findAll().stream()
+                .filter(city -> city.getNameEn().equalsIgnoreCase(nameEn.trim()))
+                .toList();
+        if (matches.size() != 1) {
+            throw new AssertionError("Expected exactly one seeded city named " + nameEn
+                    + ", but found " + matches.size());
+        }
+        return matches.get(0);
+    }
+
+    protected City findCityByNameEnAndNameHe(String nameEn, String nameHe) {
+        List<City> matches = cityRepository.findAll().stream()
+                .filter(city -> city.getNameEn().equalsIgnoreCase(nameEn.trim()))
+                .filter(city -> city.getNameHe().equalsIgnoreCase(nameHe.trim()))
+                .toList();
+        if (matches.size() != 1) {
+            throw new AssertionError("Expected exactly one seeded city for (" + nameEn + ", " + nameHe
+                    + "), but found " + matches.size());
+        }
+        return matches.get(0);
     }
 
     protected User createUser(String prefix) {
