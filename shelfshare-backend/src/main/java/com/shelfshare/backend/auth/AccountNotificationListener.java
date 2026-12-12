@@ -40,7 +40,7 @@ class AccountNotificationListener {
                     "Your account is hidden now and will be permanently deleted on "
                             + DATE.format(event.deletionDate()) + ".\n\n"
                             + "To keep it, log in before that date and choose \"Cancel deletion\".\n"
-                            + "If this was not you, log in now to cancel it and change your password.")));
+                            + "If this was not you, log in now and cancel it.")));
         } catch (RuntimeException e) {
             // The account change is already committed: a failed email must not undo it.
             log.warn("Deletion notice for account {} failed ({})", event.userId(), e.getClass().getSimpleName());

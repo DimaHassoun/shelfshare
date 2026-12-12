@@ -124,6 +124,11 @@ public class Book {
         return createdAt;
     }
 
+    public void markAsDisplay() {
+        status = BookStatus.DISPLAY;
+        price = null;
+    }
+
     Set<Genre> getGenres() {
         return Collections.unmodifiableSet(genres);
     }

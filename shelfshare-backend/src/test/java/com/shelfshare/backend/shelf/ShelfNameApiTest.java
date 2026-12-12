@@ -18,7 +18,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import com.jayway.jsonpath.JsonPath;
-import com.shelfshare.backend.book.Book;
 import com.shelfshare.backend.common.ErrorCodes;
 import com.shelfshare.backend.support.AbstractIntegrationTest;
 import com.shelfshare.backend.user.User;

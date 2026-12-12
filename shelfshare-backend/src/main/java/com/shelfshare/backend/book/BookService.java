@@ -10,6 +10,7 @@ import com.shelfshare.backend.user.User;
 
 @Service
 public class BookService {
+    static final String MSG_BOOK_NOT_FOUND = "Book was not found";
     private final BookRepository bookRepository;
     private final CurrentUser currentUser;
 
@@ -32,7 +33,21 @@ public class BookService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Book getOwnedByIdForUpdate(String id) {
         return bookRepository.findByIdAndOwner_IdForUpdate(id, currentUser.id())
-                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_BOOK_NOT_FOUND));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Book getVisibleForUpdate(String id) {
+        Book locked = bookRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_BOOK_NOT_FOUND));
+        Book visible = bookRepository.findVisibleWithGenresById(id, currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_BOOK_NOT_FOUND));
+        return locked.getId().equals(visible.getId()) ? locked : visible;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void markAsDisplay(Book book) {
+        book.markAsDisplay();
     }
 
     @Transactional(readOnly = true)

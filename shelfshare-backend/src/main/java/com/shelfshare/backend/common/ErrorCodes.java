@@ -34,6 +34,10 @@ public final class ErrorCodes {
     public static final String ACCOUNT_PENDING_DELETION = "ACCOUNT_PENDING_DELETION";
     /* Cancel refused: the grace period is over (409). */
     public static final String DELETION_ALREADY_DUE = "DELETION_ALREADY_DUE";
+    public static final String ALREADY_REQUESTED = "ALREADY_REQUESTED";
+    public static final String REQUEST_LIMIT = "REQUEST_LIMIT";
+    public static final String OWN_BOOK = "OWN_BOOK";
+    public static final String BOOK_NOT_REQUESTABLE = "BOOK_NOT_REQUESTABLE";
 
     private ErrorCodes() {
     }

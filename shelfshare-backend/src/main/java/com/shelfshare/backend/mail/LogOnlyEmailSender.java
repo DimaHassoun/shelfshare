@@ -12,6 +12,5 @@ class LogOnlyEmailSender implements EmailSender {
     @Override
     public void send(EmailMessage message) {
         log.info("Email not sent (mail disabled): {}", message);
-        log.debug("Email body:\n{}", message.body());
     }
 }

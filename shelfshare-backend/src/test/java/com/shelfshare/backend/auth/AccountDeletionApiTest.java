@@ -127,7 +127,8 @@ class AccountDeletionApiTest extends AbstractIntegrationTest {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(json(PASSWORD)))
                 .andExpect(status().isOk());
 
-        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
+        await().during(1, SECONDS).atMost(3, SECONDS)
+                .untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
     }
 
     @Test

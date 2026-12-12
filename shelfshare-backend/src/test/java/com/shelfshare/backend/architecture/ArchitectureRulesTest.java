@@ -143,4 +143,23 @@ class ArchitectureRulesTest {
         int occurrences = text.split(java.util.regex.Pattern.quote("AccountStatus.ACTIVE"), -1).length - 1;
         assertTrue(occurrences >= 2, "DiscoverRepository must filter on AccountStatus.ACTIVE in page AND count query");
     }
+
+    @Test
+    void claimPackageDoesNotUseForeignRepositories() throws IOException {
+        for (Path p : sources()) {
+            if (!norm(p).contains("/backend/claim/")) continue;
+            String code = read(p);
+            assertTrue(!code.contains("BookRepository"),
+                    "claim/ must not use BookRepository");
+            assertTrue(!code.contains("UserRepository"),
+                    "claim/ must not use UserRepository");
+            assertTrue(!code.contains("ShelfRepository"),
+                    "claim/ must not use ShelfRepository");
+        }
+    }
+
+    @Test
+    void onlyClaimServiceMarksBooksAsDisplay() throws IOException {
+        assertOnlyIn("bookService.markAsDisplay(", "claim/ClaimService.java");
+    }
 }
