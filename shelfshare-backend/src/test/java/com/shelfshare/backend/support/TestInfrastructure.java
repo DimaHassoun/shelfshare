@@ -12,7 +12,7 @@ public class TestInfrastructure {
     @Bean
     @ServiceConnection
     MySQLContainer mysqlContainer() {
-        return new MySQLContainer("mysql:8.0");
+        return new MySQLContainer("mysql:8.4");
     }
 
     @Bean
