@@ -38,7 +38,7 @@ shelfshare-backend/.mvn/wrapper/maven-wrapper.jar
 .env
 .env.*
 !.env.example
-
+shelfshare-backend/seed/
 # ==============================
 # Local Data
 # ==============================
