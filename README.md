@@ -4,7 +4,7 @@
 
 `Java` · `Spring Boot` · `MySQL` · `React` · `TypeScript` · `Redux Toolkit`
 
-> **Status: work in progress.** The Spring Boot REST API is built and tested (authentication, shelves, books, book-shelf links, locations, user profiles, Discover and account deletion). The frontend uses the real API for login/signup and shelves; books, users and locations are still on mock data. Image upload and email features are next (see [Roadmap](#roadmap)).
+> **Status: work in progress.** The Spring Boot REST API is built and tested (authentication, shelves, books, book-shelf links, locations, user profiles, Discover, account deletion, email notifications and book requests). The frontend uses the real API for login/signup and shelves; books, users and locations are still on mock data. Secure image upload and email verification/password reset remain next (see [Roadmap](#roadmap)).
 
 ## Screenshots
 
@@ -43,6 +43,8 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 
 **Backend (Java + Spring Boot)**
 - REST API for shelves, books (with a closed set of genres), book–shelf links, user locations, user profiles and Discover.
+- City-based pickup locations with a public featured location and an incoming book-request/claim flow.
+- Asynchronous email notifications for account deletion and accepted book claims, with SMTP enabled by configuration and a log-only fallback.
 - Public and owner profile views as separate DTOs; privacy settings (open library, hand-off, Instagram handle) that the server applies before anything is sent.
 - MySQL schema managed with Flyway migrations; JPA/Hibernate mapping.
 - Request validation and one consistent error format (400, 404, 409, 503).
@@ -57,7 +59,7 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 - **Concurrency.** Rules that no constraint can express (a book must stay on at least one shelf, a shelf must be empty to be deleted, a cap on locations per user) are protected with transactions and pessimistic row locks taken in one fixed order to avoid deadlocks. Lock timeouts return a 503 with `Retry-After`.
 - **Query performance and paging.** A shelf's books are read with a fixed number of SQL statements; an N+1 problem was measured and removed. Lists are paged on the server: size is capped (400 instead of silently clamping), the offset depth is limited, and sorting uses a whitelist of keys that always ends with the id, so pages never repeat or skip rows. Paging a collection fetch join is done in two steps (a page of ids, then one fetch join) instead of letting Hibernate slice in memory. Discover builds a whole page of user cards (city and free-book count included) in one SQL statement.
 - **Safe search and filters.** Search text has a length limit and `%`, `_` and `\` are escaped so they match literally; status and genre are enums, so an unknown value is a 400. The same filter is applied to the page query and the count query, and a book keeps all its genres when filtered by one.
-- **Tested against a real database.** The test suite runs integration tests on MySQL in a container (Testcontainers), including two-user ownership tests, concurrent-request race tests and deterministic lock-wait tests. Architecture rules (for example, which service may create books) are also checked by tests.
+- **Tested against a real database.** The test suite runs integration tests on MySQL 8.4 in a container (Testcontainers), including two-user ownership tests, concurrent-request race tests and deterministic lock-wait tests. Architecture rules (for example, which service may create books) are also checked by tests.
 - **Authentication and abuse protection.** Server-side sessions (`HttpOnly`, `SameSite`, session id rotated on login), CSRF cookie flow for the SPA, identical errors for unknown email and wrong password, token-bucket rate limits, and a semaphore that caps concurrent Argon2 hashes (503 + `Retry-After` when full).
 - **Account lifecycle.** A pending-deletion account is hidden from every public read and restricted to three requests; the purge job locks and re-checks the account in each small transaction, so a late cancel cannot leave a half-deleted account.
 
@@ -67,9 +69,9 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 | -------- | ------------------------------------------------------------------------- |
 | Frontend | React, TypeScript, Vite, Redux Toolkit, React Router, CSS Modules, Vitest |
 | Backend  | Java, Spring Boot, Spring Security, Argon2id (spring-security-crypto + Bouncy Castle), Spring Data JPA / Hibernate, Maven |
-| Database | MySQL 8, Flyway migrations                                                |
-| Testing  | JUnit 5, MockMvc, Testcontainers                                          |
-| Tooling  | Git, GitHub                                                               |
+| Database | MySQL 8.4, Flyway migrations                                             |
+| Testing  | JUnit 5, MockMvc, Testcontainers with MySQL 8.4                          |
+| Tooling  | Git, GitHub, Docker Compose, Caddy                                       |
 
 ## Architecture
 
@@ -86,6 +88,8 @@ The backend is organized **by feature** (`shelf`, `book`, `bookshelf`, `location
 | Users            | `GET /api/users?page&size&sort&direction` (Discover cards, open libraries only), `GET /api/users/{username}` (public profile), `GET /api/users/me`, `PUT /api/users/me/profile`, `PUT /api/users/me/privacy`                                                                                                                  |
 | Auth             | `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`                                                                                                                                                                                                                                                      |
 | Account deletion | `POST /api/users/me/deletion-request` (needs current password), `DELETE /api/users/me/deletion-request` (cancel)                                                                                                                                                                                                              |
+| Cities           | `GET /api/cities`                                                                                                                                                                                                                                                                                                             |
+| Book requests    | `POST /api/books/{bookId}/requests`, `GET /api/requests/incoming?page&size`, `POST /api/requests/{id}/accept`                                                                                                                                                                                                                |
 
 > **Security note:** every endpoint except signup and login requires a session. State-changing requests need the CSRF header. In production set `server.forward-headers-strategy` and the trusted proxy so rate limits see the real client IP.
 
@@ -104,7 +108,7 @@ npm test           # unit tests (Vitest)
 
 ### Backend
 
-Prerequisites: JDK `21`, Maven, MySQL 8, and Docker (only for the tests).
+Prerequisites: JDK `21`, Maven, MySQL 8.4, and Docker.
 
 ```bash
 cd shelfshare-backend
@@ -115,6 +119,26 @@ cd shelfshare-backend
 ```
 
 The Argon2 tuning test is skipped by default; run `./mvnw test -Dtune=true` to include it.
+
+### Docker Compose
+
+The full stack can be run with Docker Compose. Create a `.env` file in `shelfshare-backend/` for the database variables used by `compose.yaml`:
+
+```dotenv
+DB_NAME=replace-with-a-DB-Name
+DB_USER=replace-with-a-UserName
+DB_PASSWORD=replace-with-a-password
+DB_ROOT_PASSWORD=replace-with-a-root-password
+```
+
+Then run:
+
+```bash
+cd shelfshare-backend
+docker compose up --build
+```
+
+Docker Compose starts MySQL 8.4, the Spring Boot API and the frontend behind Caddy on ports 80/443. The integration test suite starts a separate disposable MySQL 8.4 Testcontainers instance and therefore needs Docker running.
 
 ## Roadmap
 
@@ -129,6 +153,10 @@ The Argon2 tuning test is skipped by default; run `./mvnw test -Dtune=true` to i
 - [x] User profiles and privacy rules enforced on the server
 - [x] Authentication and registration (Spring Security)
 - [x] Account deletion with grace period and scheduled purge
+- [x] City-based pickup locations
+- [x] Book request/claim flow
+- [x] Docker Compose deployment for the database, API and frontend
+- [x] Account-deletion and claim email notifications (SMTP or log-only mode)
 - [ ] Email verification and password reset
 - [ ] Secure image upload and storage
 
