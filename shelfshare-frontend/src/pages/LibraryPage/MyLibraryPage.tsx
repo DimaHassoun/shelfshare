@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
-import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
+import { selectOwnerBookCount } from "../../Store/sliceOwnerBooks.ts";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
 import Modal from "../../components/Modal/Modal.tsx";
@@ -10,16 +10,17 @@ import useCreateShelf from "../../hooks/useCreateShelf.ts";
 import MyLibraryHeader from "./MyLibraryHeader.tsx";
 import ShelfList from "./ShelfList.tsx";
 import styles from "./ComponentLibraryPage.module.css";
-import {selectAuthUser } from "../../Store/sliceAuth.ts";
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 
 export default function MyLibraryPage() {
   const navigate = useNavigate();
   const userId = useCurrentUserId();
-  const bookCount = useAppSelector((state) => selectBookCountByUserID(state, userId));
+  // Loaded by the Sidebar (always mounted in the layout); the real server count.
+  const bookCount = useAppSelector(selectOwnerBookCount) ?? 0;
   const [isAddingShelf, setIsAddingShelf] = useState(false);
   const { isAddBookOpen, openAddBook, closeAddBook, saveBookToShelf, saveExistingBooksToShelf } =
-    useAddBookModal(userId);
+    useAddBookModal();
   const authUser = useAppSelector(selectAuthUser);
 
   // Creates the shelf on the server and closes the form only after success.

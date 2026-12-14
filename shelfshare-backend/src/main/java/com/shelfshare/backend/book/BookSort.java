@@ -1,4 +1,4 @@
-package com.shelfshare.backend.bookshelf;
+package com.shelfshare.backend.book;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
@@ -7,7 +7,7 @@ import org.springframework.data.jpa.domain.JpaSort;
 /*
  * The only sort keys a client may send. Each key maps to fixed property paths
  * (never client text). Every list ends with b.id (total order).
- * "b" is the Book alias in BookShelfRepository.pageBookIds.
+ * "b" is the Book alias in BookRepository and BookShelfRepository queries.
  */
 public enum BookSort {
     TITLE(Direction.ASC, "b.title", "b.id"),
@@ -22,7 +22,6 @@ public enum BookSort {
         this.properties = properties;
     }
 
-    /* requested may be null: the key's default direction is used. */
     public Sort toSort(Direction requested) {
         return JpaSort.unsafe(requested == null ? defaultDirection : requested, properties);
     }

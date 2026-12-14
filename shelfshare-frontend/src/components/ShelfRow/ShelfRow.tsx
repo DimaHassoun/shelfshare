@@ -32,9 +32,11 @@ type Props = {
   FullVisible?: boolean;
   gridRef?: RefCallback<HTMLDivElement>;
   firstCardRef?: RefCallback<HTMLDivElement>;
+  /** Server total before the preview was limited to a small size. */
+  total?: number;
 };
 
-export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: externalGridRef, firstCardRef }: Props) {
+export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: externalGridRef, firstCardRef, total }: Props) {
  
   // Reference to the grid container.
   // Used to measure its available width and observe size changes.
@@ -54,7 +56,7 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
   const [visibleBookCount, setVisibleBookCount] = useState(books.length);
 
   // Determines whether there are additional books that are not displayed.
-  const hasMoreBooks = visibleBookCount < books.length;
+  const hasMoreBooks = visibleBookCount < books.length || (total !== undefined && total > books.length);
 
 
   /**

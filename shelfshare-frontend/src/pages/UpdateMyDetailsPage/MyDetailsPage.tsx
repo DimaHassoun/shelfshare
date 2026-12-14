@@ -84,7 +84,7 @@ export default function MyDetailsPage() {
 
         const usernameError = getUsernameError(nextUsername);
         if (usernameError) return setUsernameError(usernameError);
-        if (allUsers.some((user) => user.username === nextUsername && user.id !== currentUserId)) {
+        if (allUsers.some((user) => user?.username === nextUsername && user.id !== currentUserId)) {
             return setUsernameError("This username is already taken.");
         }
 
@@ -110,7 +110,7 @@ export default function MyDetailsPage() {
         try {
             await dispatch(requestDeletion(password)).unwrap();
         } catch (error) {
-            throw new Error(getUiErrorMessage(error));
+            throw new Error(getUiErrorMessage(error), { cause: error });
         }
         setIsDeleteDialogOpen(false);
         notifyToast(`Account deletion requested. Log in again within ${GRACE_PERIOD_DAYS} days to cancel it.`);

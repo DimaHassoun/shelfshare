@@ -9,6 +9,9 @@ import ownShelvesReducer from "./sliceOwnShelves.ts";
 import authReducer, { sessionEnded } from "./sliceAuth.ts";
 import usersProfileReducer from "./sliceUsersProfile.ts";
 import connectionReducer from "./sliceConnection.ts";
+import booksShelfReducer from "./sliceBooksShelf.ts"
+import bookDetailReducer from "./sliceBooks.ts"
+import ownerBooksReducer from "./sliceOwnerBooks.ts"
 
 const appReducer = combineReducers({
     linkBookSelf: shelfsbooksSliceReducer,
@@ -21,6 +24,9 @@ const appReducer = combineReducers({
     auth: authReducer,
     usersProfile: usersProfileReducer,
     connection: connectionReducer,
+    booksShelf: booksShelfReducer,
+    bookDetail: bookDetailReducer,
+    ownerBooks: ownerBooksReducer,
 });
 
 /**

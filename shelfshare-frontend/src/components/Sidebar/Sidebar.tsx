@@ -1,11 +1,11 @@
 //imports
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, ChevronRight, LogOut, Plus, Settings } from "lucide-react";
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { NavLink } from "react-router-dom";
 //redux store
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
-import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
+import { loadOwnerBookCount, selectOwnerBookCount } from "../../Store/sliceOwnerBooks.ts";
 import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 import { logoutUser } from "../../Store/sliceAuth.ts";
 //hooks
@@ -28,8 +28,7 @@ type Props = {
 /** Renders the user's profile, shelf navigation, and shelf-management controls. */
 export default function Sidebar({ isCollapsed }: Props) {
     const dispatch = useAppDispatch();
-    const currentUserId = useCurrentUserId();
-    // This showes logged in authenticated user, not a demo.
+    // The logged-in account (from the server).
     const authUser = useAppSelector(selectAuthUser);
     const displayName = authUser
         ? `${authUser.firstName ?? ""} ${authUser.lastName ?? ""}`.trim() || authUser.username
@@ -40,8 +39,14 @@ export default function Sidebar({ isCollapsed }: Props) {
     const [isAddingShelf, setIsAddingShelf] = useState(false);
     // Shelves come from the server (the real list), not from the mock slice.
     const { items: ownShelves } = useAppSelector(selectOwnShelves);
-    // Total books owned by the user, independent of shelf placement.
-    const myBookCount = useAppSelector((state) => selectBookCountByUserID(state, currentUserId));
+    // Distinct books owned by the user, whatever shelves they are on (null until the server answered).
+    const bookCount = useAppSelector(selectOwnerBookCount);
+    const bookCountText = bookCount === null ? "…" : String(bookCount);
+
+    // One tiny request (size=1, only "total" is used). Later changes refresh it from the thunks that add or delete books.
+    useEffect(() => {
+        if (authUser?.id) void dispatch(loadOwnerBookCount());
+    }, [dispatch, authUser?.id]);
 
     /** Collapse the sidebar after navigation on narrow screens. */
     function closeSidebarOnMobile() {
@@ -76,7 +81,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                 <div className={styles.libraryMenu}>
                     {/* Total books and shelf count for the current user. */}
                     <div className={styles.libraryStats}>
-                        <div><strong>{myBookCount}</strong><span>books</span></div>
+                        <div><strong>{bookCountText}</strong><span>books</span></div>
                         <div><strong>{ownShelves.length}</strong><span>shelves</span></div>
                     </div>
 
@@ -93,7 +98,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                                 className={({ isActive }) => `${styles.shelfLink} ${isActive ? styles.shelfActive : ""}`}
                                 onClick={closeSidebarOnMobile}
                             >
-                                <BookOpen size={14} /><span>All books</span><strong>{myBookCount}</strong>
+                                <BookOpen size={14} /><span>All books</span><strong>{bookCountText}</strong>
                             </NavLink>
 
                             <OwnShelvesNav onClick={closeSidebarOnMobile} />

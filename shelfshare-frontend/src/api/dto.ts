@@ -1,5 +1,9 @@
 export type PageDto<T> = { items: T[]; page: number; size: number; total: number; totalPages: number };
 
+export const BOOKS_PAGE_SIZE = 24;
+/** Mirrors PageRules.MAX_OFFSET on the server (page * size <= 10,000). */
+export const MAX_BOOKS_OFFSET = 10_000;
+
 export type ShelfSummaryDto = { id: string; name: string; ownerId: string; bookCount: number };
 
 /** Response of POST and PUT /api/shelves (ShelfResponse). Plain strings: the server knows no brands. */
@@ -10,6 +14,31 @@ export type ShelfRequestDto = { name: string };
 
 export type BookStatusDto = "DISPLAY" | "FOR_SALE" | "GIVEAWAY";
 export type BookConditionDto = "LIKE_NEW" | "VERY_GOOD" | "GOOD" | "WELL_LOVED";
+export type BookSortDto = "TITLE" | "AUTHOR" | "ADDED";
+export type SortDirectionDto = "ASC" | "DESC";
+export type GenreDto =
+  | "FICTION" | "NON_FICTION" | "MYSTERY" | "SCIENCE_FICTION" | "FANTASY"
+  | "BIOGRAPHY" | "HISTORY" | "SELF_HELP" | "ROMANCE" | "THRILLER"
+  | "PSYCHOLOGICAL_THRILLER" | "HORROR" | "YOUNG_ADULT" | "CHILDRENS"
+  | "POETRY" | "GRAPHIC_NOVEL" | "CLASSIC" | "ADVENTURE" | "SCIENCE"
+  | "PHILOSOPHY" | "RELIGION" | "TRAVEL" | "COOKING" | "ART" | "MUSIC"
+  | "HEALTH" | "BUSINESS" | "EDUCATION" | "POLITICS" | "SPORTS" | "TECHNOLOGY";
+
+/** Shared query options for paged and filtered book-list endpoints. */
+export type BookListQuery = {
+  /** 0-based page number. */
+  page: number;
+  /** Page size from 1 through 50 (the server cap). */
+  size: number;
+  /** Field used to sort the book list. */
+  sort: BookSortDto;
+  /** Sort direction. */
+  direction: SortDirectionDto;
+  status?: BookStatusDto;
+  genre?: GenreDto;
+  /** Optional title/author search text; the server accepts 2 to 50 characters. */
+  q?: string;
+};
 
 export type HandoffMethodDto = "NO_PREFERENCE" | "MEET_NEARBY" | "PICKUP_FROM_MY_LIBRARY" | "MESSAGE_ME_FIRST";
 
@@ -54,3 +83,27 @@ export type UpdateFullNameDto = {
   firstName: string;
   lastName: string;
 }
+
+/** Book req/res**/
+export type BookRequestDto = {
+  title: string;
+  author: string;
+  description: string;
+  genres: GenreDto[];
+  condition: BookConditionDto;
+  status: BookStatusDto;
+  price: number | null;
+};
+
+export type BookResponseDto = {
+  id: string;
+  ownerId: string;
+  title: string;
+  author: string;
+  description: string;
+  genres: GenreDto[];
+  condition: BookConditionDto;
+  status: BookStatusDto;
+  price: number | null;
+  createdAt: string;
+};

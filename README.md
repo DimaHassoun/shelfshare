@@ -166,6 +166,9 @@ I started reading regularly during COVID to improve my English, and it turned in
 
 ShelfShare is also my main practice project for full-stack development. I write all the code myself; I learned Spring Boot through a structured series of lessons with an AI mentor that reviews my code and challenges my decisions.
 
+### Entity Relationship Diagram
+![ERD](images/screenshots/erd.png)
+
 ## Author
 
 **Dima Hassoun**, Information Systems graduate from the University of Haifa 2026.

@@ -22,7 +22,7 @@ export async function logoutRequest(): Promise<void> {
   await request<void>("/api/auth/logout", { method: "POST" });
 }
 
-/** POST /api/users/me/deletion-request: 200 (owner view, PENDING_DELETION), 403 WRONG_PASSWORD, 429. */
+/** POST /api/users/me/deletion-request: 200 (owner view, PENDING_DELETION), or 403 WRONG_PASSWORD, or 429. */
 export function requestAccountDeletion(password: string): Promise<MyUserDto> {
   const body: DeleteAccountRequestDto = { password };
   return request<MyUserDto>("/api/users/me/deletion-request", { method: "POST", body });

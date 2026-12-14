@@ -26,6 +26,7 @@ type Props = {
   onPriceChange: (price: string) => void;
   onPhotoChange: (photo: string) => void;
   onErrorClear: () => void;
+  isSubmitting?: boolean;
 } & (
     | {
       actionType: "add";
@@ -58,6 +59,7 @@ export default function BookForm({
   onPriceChange,
   onPhotoChange,
   onErrorClear,
+  isSubmitting,
 }: Props) {
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
@@ -145,7 +147,9 @@ export default function BookForm({
       {error && <p className={styles.formError} role="alert">{error}</p>}
       <div className={styles.actions}>
         <button type="button" className={styles.cancelButton} onClick={onCancel}>Cancel</button>
-        <button type="submit" className={styles.saveButton}>{book && actionType === "edit" ? "Save changes" : "Put on shelf"}</button>
+        <button type="submit" className={styles.saveButton} disabled={isSubmitting} aria-busy={isSubmitting}>
+          {isSubmitting ? "Saving…" : book && actionType === "edit" ? "Save changes" : "Put on shelf"}
+        </button>
       </div>
       {isImageEditorOpen && <UpdateUploadImage imageType="book" onSave={(image) => { onPhotoChange(image); setIsImageEditorOpen(false); }} onCancel={() => setIsImageEditorOpen(false)} />}
     </form>

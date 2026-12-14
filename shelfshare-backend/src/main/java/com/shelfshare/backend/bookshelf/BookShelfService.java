@@ -5,14 +5,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
-import java.util.Locale;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.JpaSort;
 
 import com.shelfshare.backend.book.BookStatus;
 import com.shelfshare.backend.book.Genre;
-import com.shelfshare.backend.common.InvalidRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,12 +20,14 @@ import com.shelfshare.backend.book.Book;
 import com.shelfshare.backend.book.BookRequest;
 import com.shelfshare.backend.book.BookResponse;
 import com.shelfshare.backend.book.BookService;
+import com.shelfshare.backend.book.BookSort;
 import com.shelfshare.backend.common.ConflictException;
 import com.shelfshare.backend.common.CurrentUser;
 import com.shelfshare.backend.common.ErrorCodes;
 import com.shelfshare.backend.common.PageResponse;
 import com.shelfshare.backend.common.PageRules;
 import com.shelfshare.backend.common.ResourceNotFoundException;
+import com.shelfshare.backend.common.SearchPattern;
 import com.shelfshare.backend.shelf.Shelf;
 import com.shelfshare.backend.shelf.ShelfService;
 import com.shelfshare.backend.user.User;
@@ -41,9 +41,6 @@ public class BookShelfService {
     static final String MSG_ALREADY_ON_TARGET = "Book is already on target shelf";
     static final String MSG_LAST_SHELF = "A book must belong to at least one shelf";
     static final String MSG_SHELF_NOT_EMPTY = "A shelf must be empty before delete.";
-    static final String MSG_BAD_SEARCH = "Invalid search text";
-    static final int SEARCH_MIN = 2;
-    static final int SEARCH_MAX = 50;
 
     private final BookShelfRepository bookShelfRepository;
     private final ShelfService shelfService;
@@ -146,7 +143,7 @@ public class BookShelfService {
     public PageResponse<BookResponse> getBooksFromShelf(String shelfId, int page, int size, BookSort sort,
             Sort.Direction direction, BookStatus status, Genre genre, String search) {
         Pageable pageable = PageRules.of(page, size, sort.toSort(direction));
-        String pattern = toLikePattern(search);
+        String pattern = SearchPattern.of(search);
         Shelf shelf = shelfService.getVisibleById(shelfId);
 
         Page<String> ids = bookShelfRepository.pageBookIds(shelf.getId(), status, genre, pattern, pageable);
@@ -164,25 +161,6 @@ public class BookShelfService {
                 .map(BookResponse::from)
                 .toList();
         return PageResponse.of(items, ids);
-    }
-
-    /*
-     * Null or blank means no search. Otherwise 2 to 50 characters; %, _ and \ are
-     * escaped so they match literally. The error message never contains the input.
-     */
-    private static String toLikePattern(String search) {
-        if (search == null) {
-            return null;
-        }
-        String text = search.strip().toLowerCase(Locale.ROOT);
-        if (text.isEmpty()) {
-            return null;
-        }
-        if (text.length() < SEARCH_MIN || text.length() > SEARCH_MAX) {
-            throw new InvalidRequestException(MSG_BAD_SEARCH);
-        }
-        String escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return "%" + escaped + "%";
     }
 
     private static final Sort OWN_SHELVES_SORT = JpaSort.unsafe(Sort.Direction.ASC, "s.name", "s.id");

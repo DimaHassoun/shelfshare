@@ -7,7 +7,7 @@ import type { Shelf } from "../types/shelf.ts";
 const PAGE_SIZE = 50;   // backend maximum
 const MAX_PAGE = 200;   // backend rejects page * size > 10,000
 
-/** Loads every page of the caller's shelves (the sidebar needs all of them). */
+/** GET /api/shelves: loads every page of the caller's shelves (up to 200 pages). */
 export async function fetchOwnShelves(signal?: AbortSignal): Promise<ShelfSummary[]> {
   const result: ShelfSummary[] = [];
   for (let page = 0; page <= MAX_PAGE; page++) {

@@ -1,8 +1,8 @@
 //imports
 import { useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, MapPin, MoreHorizontal, Pencil, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 //other components
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
@@ -10,48 +10,133 @@ import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
 import Modal from "../../components/Modal/Modal.tsx";
 import ShelfFilterBar from "./ShelfFilterBar.tsx";
 //types
-import type { ShelfIdBrand } from "../../types/brand.ts";
+import type { ShelfIdBrand, UserIdBrand } from "../../types/brand.ts";
 import type { RootState } from "../../Store/store.ts";
 //store
-import { selectBooksFormShelf } from "../../Store/sliceBookShelf.ts";
-import { renameShelf, selectShelfById, selectShelvesByUserId } from "../../Store/sliceShelf.ts";
 import { selectUserById } from "../../Store/sliceUsers.ts";
 import { selectFullLocation } from "../../Store/sliceLocation.ts";
-import { useAppDispatch, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
+import { loadOwnShelves, selectOwnShelves, updateOwnShelf } from "../../Store/sliceOwnShelves.ts";
+import {
+  loadShelfBooks, selectShelfBooks, selectShelfBooksError, selectShelfBooksStatus,
+  selectShelfBooksPage,
+} from "../../Store/sliceBooksShelf.ts";
+import {
+  loadOwnerBooks, selectOwnerBooks, selectOwnerBooksError, selectOwnerBooksStatus,
+  selectOwnerBooksPage,
+} from "../../Store/sliceOwnerBooks.ts";
 //hooks
-import useBookFilters from "../../hooks/useBookFilters.ts";
 import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPages.ts";
 import useAddBookModal from "../../hooks/useAddBookModal.ts";
 import useClickOutside from "../../hooks/useClickOutside.ts";
+import { getUiErrorMessage } from "../../api/http.ts";
+import { notifyToast } from "../../utils/toastEvents.ts";
 //styles
 import styles from "./FullShelfPage.module.css";
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
+import { BOOKS_PAGE_SIZE, type BookListQuery, type BookSortDto } from "../../api/dto.ts";
+import type { BookFilters } from "./bookFilters.ts";
+import { parseBookListQuery } from "../../utils/bookListQuery.ts"
 
-/** Displays one shelf or the current user's complete book collection. */
+/** Displays one shelf, or (route "all-books") every book the current user owns. */
 export default function FullShelfPage() {
   const dispatch = useAppDispatch();
   const { shelfId: shelfIdParam } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const shelfId = shelfIdParam as ShelfIdBrand;
-  // The "all-books" route uses the same page while selecting all owned books.
+  // The "all-books" route uses the same page, but the books come from GET /api/books/mine.
   const isAllBooks = shelfIdParam === ALL_BOOKS_SHELF_ID;
-  const currentUserId = useCurrentUserId();
+  const authUser = useAppSelector(selectAuthUser);
+  const currentUserId = (authUser?.id ?? "") as UserIdBrand;
   // Keep the menu open state independent from the selected editor dialog.
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isShelfEditOpen, setIsShelfEditOpen] = useState(false);
   const settingsMenuRef = useClickOutside<HTMLDivElement>(isSettingsOpen, () => setIsSettingsOpen(false));
 
   // Load the requested shelf, the user's shelves, and the books to display.
-  const storedShelf = useSelector((state: RootState) => selectShelfById(state, shelfId));
-  const currentUserShelves = useSelector((state: RootState) => selectShelvesByUserId(state, currentUserId));
-  const shelfBooks = useSelector((state: RootState) =>
-    selectBooksFormShelf(state, shelfId, currentUserId, isAllBooks),
-  );
+  const ownShelves = useAppSelector(selectOwnShelves);
+  const storedShelf = ownShelves.items.find((s) => s.id === shelfId);
+  const currentUserShelves = ownShelves.items;
+
+  // Books of one shelf (ignored on the all-books route).
+  const shelfOnlyBooks = useAppSelector((state) => selectShelfBooks(state, shelfId));
+  const shelfOnlyStatus = useAppSelector((state) => selectShelfBooksStatus(state, shelfId));
+  const shelfOnlyError = useAppSelector((state) => selectShelfBooksError(state, shelfId));
+  // Every book the user owns (used only on the all-books route).
+  const ownedBooks = useAppSelector(selectOwnerBooks);
+  const ownedStatus = useAppSelector(selectOwnerBooksStatus);
+  const ownedError = useAppSelector(selectOwnerBooksError);
+  const shelfPage = useAppSelector((state) => selectShelfBooksPage(state, shelfId));
+  const ownerPage = useAppSelector(selectOwnerBooksPage);
+
+  const shelfBooks = isAllBooks ? ownedBooks : shelfOnlyBooks;
+  const booksStatus = isAllBooks ? ownedStatus : shelfOnlyStatus;
+  const booksError = isAllBooks ? ownedError : shelfOnlyError;
+
+  const urlQuery = useMemo(() => parseBookListQuery(searchParams), [searchParams]);
+
+  const [isRefineOpen, setIsRefineOpen] = useState(false);
+
+  const [searchText, setSearchText] = useState(urlQuery.q ?? "");
+  const [syncedQ, setSyncedQ] = useState(urlQuery.q);
+  if (urlQuery.q !== syncedQ) {
+    setSyncedQ(urlQuery.q);
+    // keep what the user typed when the URL has no q because the text is still under 2 characters.
+    if (urlQuery.q || searchText.trim().length >= 2) setSearchText(urlQuery.q ?? "");
+  }
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const nextQ = searchText.trim();
+      const validQ = nextQ.length >= 2 ? nextQ.slice(0, 50) : undefined;
+      if ((validQ ?? "") === (urlQuery.q ?? "")) return;
+
+      const next = new URLSearchParams(searchParams);
+      next.delete("q");
+      if (validQ) next.set("q", validQ);
+      next.set("page", "0");
+      setSearchParams(next, { replace: true });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchText, urlQuery.q, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const apiQuery: Partial<BookListQuery> = {
+      page: urlQuery.page,
+      size: BOOKS_PAGE_SIZE,
+      sort: urlQuery.sort,
+      direction: urlQuery.direction,
+      status: urlQuery.status,
+      genre: urlQuery.genre,
+      q: urlQuery.q,
+    };
+    const request = isAllBooks
+      ? dispatch(loadOwnerBooks(apiQuery))
+      : dispatch(loadShelfBooks({ shelfId, query: apiQuery }));
+    return () => { request.abort(); };
+  }, [dispatch, isAllBooks, shelfId, urlQuery.page, urlQuery.sort, urlQuery.direction, urlQuery.status, urlQuery.genre, urlQuery.q]);
+
+  const knownTotalPages = (isAllBooks ? ownerPage : shelfPage).totalPages;
+
+  useEffect(() => {
+    if (booksStatus !== "succeeded") return;
+    if (shelfBooks.length === 0 && urlQuery.page > 0 && knownTotalPages > 0) {
+      const next = new URLSearchParams(searchParams);
+      next.set("page", String(Math.max(0, knownTotalPages - 1)));
+      setSearchParams(next, { replace: true });
+    }
+  }, [booksStatus, knownTotalPages, shelfBooks.length, urlQuery.page, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (ownShelves.status === "idle") dispatch(loadOwnShelves());
+  }, [ownShelves.status, dispatch]);
 
   // Provide a display shelf for the all-books route, which has no stored shelf record.
   const shelf = isAllBooks
     ? { id: shelfId, name: "All books", ownerId: currentUserId }
     : storedShelf;
-  const isOwner = shelf?.ownerId === currentUserId;
+  const isOwner = Boolean(shelf) && shelf?.ownerId === currentUserId;
   const shelfOwner = useSelector((state: RootState) =>
     shelf ? selectUserById(state, shelf.ownerId) : null,
   );
@@ -65,24 +150,79 @@ export default function FullShelfPage() {
       : null,
   );
 
-  // Search, sort, and refine the selected shelf's books before laying them out.
-  const { filters, setFilter, filteredBooks, clearFilters } = useBookFilters(shelfBooks);
+  const sortBy: BookFilters["sortBy"] =
+    urlQuery.sort === "TITLE" ? "title"
+      : urlQuery.sort === "AUTHOR" ? "author"
+        : "dateAdded";
+  const filters: BookFilters = {
+    searchTerm: searchText,
+    sortBy,
+    isDescending: urlQuery.direction === "DESC",
+    statusFilter: urlQuery.statusUi,
+    genreFilter: urlQuery.genreUi,
+    isRefineOpen,
+  };
 
-  // Measure available space to create responsive rows and paginate them.
-  const { gridRef, firstCardRef, page, setPage, pageCount, visibleBookRows, firstVisibleRowIndex } =
-    useResponsiveShelfPages(filteredBooks, JSON.stringify([
-      filters.searchTerm,
-      filters.statusFilter,
-      filters.genreFilter,
-    ]));
+  const updateUrlFilters = (nextFilters: BookFilters) => {
+    const nextSort: BookSortDto =
+      nextFilters.sortBy === "title" ? "TITLE"
+        : nextFilters.sortBy === "author" ? "AUTHOR"
+          : "ADDED";
+    const next = new URLSearchParams(searchParams);
+    next.set("sort", nextSort);
+    next.set("direction", nextFilters.isDescending ? "DESC" : "ASC");
+    if (nextFilters.statusFilter === "all") next.delete("status");
+    else next.set("status", nextFilters.statusFilter);
+    if (nextFilters.genreFilter === "all") next.delete("genre");
+    else next.set("genre", nextFilters.genreFilter);
+    next.set("page", "0");
+    setSearchParams(next);
+  };
+
+  const setFilter: Dispatch<SetStateAction<BookFilters>> = (action) => {
+    const next = typeof action === "function" ? action(filters) : action;
+    updateUrlFilters(next);
+  };
+
+  const clearFilters = () => updateUrlFilters({
+    ...filters,
+    statusFilter: "all",
+    genreFilter: "all",
+  });
+
+  // Measure available space to split the current server page into visual rows.
+  const { gridRef, firstCardRef, visibleBookRows } =
+    useResponsiveShelfPages(shelfBooks);
+
   // The hook manages modal state and saving; the form component collects book details.
   const { isAddBookOpen, openAddBook, closeAddBook, saveBookToShelf, saveExistingBooksToShelf } =
-    useAddBookModal(currentUserId);
-  const emptyStateMessage = !shelf
-    ? "This shelf could not be found."
-    : shelfBooks.length
-      ? "No books match these filters."
-      : "This shelf is waiting for a book.";
+    useAddBookModal({
+      page: urlQuery.page,
+      size: urlQuery.size,
+      sort: urlQuery.sort,
+      direction: urlQuery.direction,
+      status: urlQuery.status,
+      genre: urlQuery.genre,
+      q: urlQuery.q,
+    }, isAllBooks);
+  const serverPage = isAllBooks ? ownerPage : shelfPage;
+  const serverTotalPages = Math.max(1, serverPage.totalPages);
+  const shelvesLoading = !isAllBooks && (ownShelves.status === "idle" || ownShelves.status === "loading");
+  const booksLoading = booksStatus === "idle" || booksStatus === "loading";
+  const hasActiveFilters = Boolean(urlQuery.q || urlQuery.status || urlQuery.genre);
+  const emptyStateMessage = shelvesLoading
+    ? "Loading shelf..."
+    : !shelf
+      ? "This shelf could not be found."
+      : booksLoading && !shelfBooks.length
+        ? "Loading books..."
+        : booksStatus === "failed"
+          ? (booksError?.message ?? "Your books could not be loaded.")
+          : hasActiveFilters
+            ? "No books match these filters."
+            : isAllBooks
+              ? "You have no books yet."
+              : "This shelf is waiting for a book.";
 
   return (
     <div className={styles.libraryPage}>
@@ -119,7 +259,9 @@ export default function FullShelfPage() {
               </div>
             )}
           </div>
-          <p className={styles.subtext}>Every volume on this shelf</p>
+          <p className={styles.subtext}>
+            {isAllBooks ? "Every book you own, on any shelf" : "Every volume on this shelf"}
+          </p>
           {shelf && !isAllBooks && (
             <p className={styles.shelfLocation}>
               <MapPin size={14} aria-hidden="true" />
@@ -128,19 +270,25 @@ export default function FullShelfPage() {
           )}
         </div>
         <div className={styles.volumeCount}>
-          <strong>{shelfBooks.length}</strong>
+          <strong>{serverPage.total}</strong>
           <span>volumes</span>
         </div>
       </header>
 
-      <ShelfFilterBar filters={filters} setFilter={setFilter} clearFilters={clearFilters} />
+      <ShelfFilterBar
+        filters={filters}
+        setFilter={setFilter}
+        clearFilters={clearFilters}
+        onSearchChange={setSearchText}
+        onRefineToggle={() => setIsRefineOpen((open) => !open)}
+      />
 
       <div className={styles.shelves}>
         {/* Distinguish an empty shelf, no filter matches, and an invalid shelf route. */}
         {shelf && visibleBookRows.length ? (
           visibleBookRows.map((rowBooks, rowIndex) => (
             <ShelfRow
-              key={`${shelf.id}-row-${firstVisibleRowIndex + rowIndex}`}
+              key={`${shelf.id}-row-${rowIndex}`}
               books={rowBooks}
               bookshelf={shelf}
               FullVisible={true}
@@ -156,13 +304,23 @@ export default function FullShelfPage() {
       </div>
 
       {/* Pagination is only needed when the rows span more than one page. */}
-      {pageCount > 1 && (
+      {serverTotalPages > 1 && (
         <nav className={styles.pagination} aria-label="Shelf rows pages">
-          <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} aria-label="Previous page">
+          <button type="button" onClick={() => {
+            const next = Math.max(0, urlQuery.page - 1);
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.set("page", String(next));
+            setSearchParams(nextParams);
+          }} disabled={urlQuery.page === 0} aria-label="Previous page">
             <ArrowLeft size={16} />
           </button>
-          <span>Page {page} of {pageCount}</span>
-          <button type="button" onClick={() => setPage((p) => Math.min(pageCount, p + 1))} disabled={page === pageCount} aria-label="Next page">
+          <span>Page {urlQuery.page + 1} of {serverTotalPages}</span>
+          <button type="button" onClick={() => {
+            const next = Math.min(serverTotalPages - 1, urlQuery.page + 1);
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.set("page", String(next));
+            setSearchParams(nextParams);
+          }} disabled={urlQuery.page >= serverTotalPages - 1} aria-label="Next page">
             <ArrowRight size={16} />
           </button>
         </nav>
@@ -171,26 +329,30 @@ export default function FullShelfPage() {
       {/* New books on the all-books route are assigned to the user's first shelf. */}
       {isAddBookOpen && isOwner && (
         <Modal onClose={closeAddBook} size="wide" closeOnBackdrop={false} panelClassName={styles.bookModal} ariaLabel="Add a book">
-            <AddOrEditBook
-              actionType="add"
-              BookShelfId={isAllBooks ? currentUserShelves[0]?.id : shelfId}
-              onCreateBook={saveBookToShelf}
-              onSaveExistingBooks={saveExistingBooksToShelf}
-              onCancel={closeAddBook}
-            />
+          <AddOrEditBook
+            actionType="add"
+            BookShelfId={isAllBooks ? currentUserShelves[0]?.id : shelfId}
+            onCreateBook={saveBookToShelf}
+            onSaveExistingBooks={saveExistingBooksToShelf}
+            onCancel={closeAddBook}
+          />
         </Modal>
       )}
       {isShelfEditOpen && shelf && isOwner && !isAllBooks && (
         <Modal onClose={() => setIsShelfEditOpen(false)} size="wide" panelClassName={styles.bookModal} ariaLabel="Edit shelf name">
-            <AddOrEditShelf
-              shelf={shelf}
-              onSave={(name) => {
-                // Persist the renamed shelf before closing its editor.
-                dispatch(renameShelf({ id: shelf.id, name }));
-                setIsShelfEditOpen(false);
-              }}
-              onCancel={() => setIsShelfEditOpen(false)}
-            />
+          <AddOrEditShelf
+            shelf={shelf}
+            onSave={async (name) => {
+              try {
+                await dispatch(updateOwnShelf({ id: shelf.id, name })).unwrap();
+              } catch (error) {
+                throw new Error(getUiErrorMessage(error), { cause: error });
+              }
+              notifyToast("Shelf name updated.");
+              setIsShelfEditOpen(false);
+            }}
+            onCancel={() => setIsShelfEditOpen(false)}
+          />
         </Modal>
       )}
     </div>

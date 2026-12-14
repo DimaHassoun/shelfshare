@@ -115,6 +115,7 @@
   }
 
   .grid {
+    width: 100%;
     gap: 8px;
     padding: 12px 3% 1%;
   }

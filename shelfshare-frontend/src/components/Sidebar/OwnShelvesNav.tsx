@@ -68,7 +68,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
         try {
             await dispatch(updateOwnShelf({ id: editingShelf.id, name })).unwrap();
         } catch (saveError) {
-            throw new Error(getUiErrorMessage(saveError));
+            throw new Error(getUiErrorMessage(saveError), { cause: saveError });
         }
         notifyToast("Shelf name updated successfully.");
         setEditingShelf(null);

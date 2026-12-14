@@ -344,6 +344,15 @@
 
 	.header {
 		align-items: start;
+		gap: 12px;
+	}
+
+	.header h1 {
+		font-size: clamp(28px, 9vw, 38px);
+	}
+
+	.titleRow {
+		gap: 8px;
 	}
 
 	.volumeCount {
@@ -361,5 +370,105 @@
 
 	.refinePanel {
 		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 480px) {
+	.libraryPage {
+		padding: 18px 3% 34px;
+	}
+
+	.header {
+		padding-bottom: 16px;
+	}
+
+	.eyebrow {
+		font-size: 9px;
+	}
+
+	.subtext,
+	.shelfLocation {
+		font-size: 12px;
+	}
+
+	.volumeCount strong {
+		font-size: 26px;
+	}
+
+	.volumeCount span {
+		font-size: 10px;
+	}
+
+	.addBookButton {
+		min-height: 36px;
+		padding-inline: 10px;
+	}
+
+	.filterBar {
+		gap: 6px;
+		padding: 14px 0 12px;
+	}
+
+	.selectField {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.selectField select {
+		width: 100%;
+	}
+
+	.refineButton {
+		padding-inline: 9px;
+	}
+
+	.refinePanel {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+
+	.refinePanel label,
+	.refinePanel select,
+	.clearFiltersButton {
+		width: 100%;
+	}
+
+	.clearFiltersButton {
+		align-self: end;
+		min-height: 34px;
+	}
+
+	.pagination {
+		gap: 12px;
+		margin-top: 24px;
+		font-size: 12px;
+	}
+
+	.pagination button {
+		width: 36px;
+		height: 36px;
+	}
+
+	.emptyState {
+		padding: 48px 12px;
+	}
+}
+
+@media (max-width: 360px) {
+	.header h1 {
+		font-size: 26px;
+	}
+
+	.volumeCount {
+		display: none;
+	}
+
+	.refinePanel {
+		grid-template-columns: 1fr;
+	}
+
+	.pagination {
+		gap: 8px;
 	}
 }

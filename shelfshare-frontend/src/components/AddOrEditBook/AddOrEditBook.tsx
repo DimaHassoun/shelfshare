@@ -1,15 +1,19 @@
 //imports
 //react
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { DEFAULT_BOOK_IMAGE } from "../../constants/images.ts";
 //types
 import type { ShelfIdBrand } from "../../types/brand.ts";
-import { getPriceError } from "../../types/book.ts";
 import type { Book, NewBook } from "../../types/book.ts";
-import { useCurrentUserId, useAppSelector } from "../../Store/hooks.ts";
+import { getBookError } from "../../types/book.ts";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 //store
-import { selectAllBooksByUserId } from "../../Store/sliceBook.ts";
-import { selectShelvesByUserId } from "../../Store/sliceShelf.ts";
+import {
+  selectOwnerBookCount,
+} from "../../Store/sliceOwnerBooks.ts";
+import { loadOwnShelves, selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
+import { fetchOwnerBooks } from "../../api/bookApi.ts";
+import { toUiError, type UiError } from "../../api/http.ts";
 //my component
 import BookForm from "./BookForm.tsx";
 import ExistingBookPicker from "./ExistingBookPicker.tsx";
@@ -20,20 +24,20 @@ import styles from "./AddOrEditBook.module.css";
 type Props = {
   onCancel: () => void;
 } & (
-  | {
+    | {
       actionType: "add";
       book?: Book;
       BookShelfId?: ShelfIdBrand;
-      onSaveExistingBooks: (bookIds: Book["id"][], shelfId: ShelfIdBrand) => void;
-      onCreateBook: (book: NewBook, shelfId: ShelfIdBrand) => void;
+      onSaveExistingBooks: (bookIds: Book["id"][], shelfId: ShelfIdBrand) => Promise<void>;
+      onCreateBook: (book: NewBook, shelfId: ShelfIdBrand) => Promise<void>;
     }
-  | {
+    | {
       actionType: "edit";
       book: Book;
       BookShelfId?: never;
       onSave: (book: Book) => void;
     }
-);
+  );
 
 /** Screens in the add-book flow; editing an existing book opens the form directly. */
 type View = "choice" | "existing" | "form";
@@ -42,11 +46,16 @@ type View = "choice" | "existing" | "form";
 export default function AddOrEditBook(props: Props) {
   const { actionType, book, onCancel } = props;
   const BookShelfId = props.actionType === "add" ? props.BookShelfId : undefined;
-  const ownerId = useCurrentUserId();
-  // Get the user's shelves from the Redux store
-  const userShelves = useAppSelector((state) => selectShelvesByUserId(state, ownerId));
-  // Get all books owned by the user from the Redux store
-  const ownedBooks = useAppSelector((state) => selectAllBooksByUserId(state, ownerId));
+  const dispatch = useAppDispatch();
+  const ownShelves = useAppSelector(selectOwnShelves);
+  const userShelves = ownShelves.items;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // The sidebar normally loaded them already; this covers the case where it did not.
+  useEffect(() => {
+    if (ownShelves.status === "idle") dispatch(loadOwnShelves());
+  }, [ownShelves.status, dispatch]);
+
   // State variables for managing the form and its fields
   const [view, setView] = useState<View>(book && actionType === "edit" ? "form" : "choice");
   // State for the draft book being edited or created
@@ -72,6 +81,68 @@ export default function AddOrEditBook(props: Props) {
   );
   const [formError, setFormError] = useState("");
   const [selectedExistingBookIds, setSelectedExistingBookIds] = useState<Book["id"][]>([]);
+  const [existingSearch, setExistingSearch] = useState("");
+  const [existingPage, setExistingPage] = useState(0);
+  const [picker, setPicker] = useState<{
+    items: Book[];
+    page: number;
+    totalPages: number;
+    status: "idle" | "loading" | "succeeded" | "failed";
+    error: UiError | null;
+  }>({
+    items: [],
+    page: 0,
+    totalPages: 0,
+    status: "idle",
+    error: null,
+  });
+
+  // Every book the user owns comes from the server (GET /api/books/mine), loaded when the picker opens.
+  const ownerBookCount = useAppSelector(selectOwnerBookCount);
+
+  useEffect(() => {
+    if (view !== "existing") return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      const q = existingSearch.trim();
+      setPicker((current) => ({
+        ...current,
+        status: current.items.length ? "succeeded" : "loading",
+        error: null,
+      }));
+      fetchOwnerBooks({
+        page: existingPage,
+        size: 24,
+        sort: "TITLE",
+        direction: "ASC",
+        q: q.length >= 2 ? q.slice(0, 50) : undefined,
+      }, controller.signal)
+        .then((page) => {
+          setPicker({
+            items: page.items,
+            page: page.page,
+            totalPages: page.totalPages,
+            status: "succeeded",
+            error: null,
+          });
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          setPicker((current) => ({
+            ...current,
+            status: "failed",
+            error: toUiError(error),
+          }));
+        });
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [view, existingPage, existingSearch]);
+
+  const pickableBooks = picker.items;
+  const isLoadingOwned = picker.status === "idle" || picker.status === "loading";
 
   // Update editable fields while retaining the rest of the draft book.
   function updateField(field: "title" | "author" | "genre" | "description" | "condition", value: string | string[]) {
@@ -107,36 +178,37 @@ export default function AddOrEditBook(props: Props) {
     return true;
   }
 
-  /** Links the selected books to the shelf after validating that it still exists. */
-  function saveSelectedExistingBooks() {
-    if (props.actionType !== "add") return;
+  /** Sends the selected books to the server; the parent closes the modal after success. */
+  async function saveSelectedExistingBooks() {
+    if (props.actionType !== "add" || isSubmitting) return;
     if (!validateShelf("Select a shelf before adding books.")) return;
     if (!shelfId) return;
-    const selectedBooks = ownedBooks.filter((ownedBook) => selectedExistingBookIds.includes(ownedBook.id));
-    if (selectedBooks.length) props.onSaveExistingBooks(selectedBooks.map((ownedBook) => ownedBook.id), shelfId);
+    const ids = selectedExistingBookIds;
+    if (!ids.length) return;
+
+    setIsSubmitting(true);
+    try {
+      await props.onSaveExistingBooks(ids, shelfId);
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Something went wrong on our side.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
-  /** Validates required book details before passing the draft to the parent for saving. */
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     if (actionType === "add" && !validateShelf("Select a shelf before adding a book.")) return;
-    const description = draft.description.trim();
-    if (!description) {
-      setFormError("Description is required.");
+
+    const bookDraft = { ...draft, description: draft.description.trim() };
+    const validationError = getBookError(bookDraft);
+    if (validationError) {
+      setFormError(validationError);
       return;
     }
-    const bookDraft = { ...draft, description };
-    if (draft.genre.length === 0) {
-      setFormError("Select at least one genre.");
-      return;
-    }
-    if (draft.status === "sale") {
-      const priceError = getPriceError(draft.price ?? "");
-      if (priceError) {
-        setFormError(priceError);
-        return;
-      }
-    }
+    setFormError("");
+
     if (props.actionType === "edit") {
       if (!book) return;
       if (draft.status === "sale") {
@@ -146,9 +218,17 @@ export default function AddOrEditBook(props: Props) {
         void price;
         props.onSave({ ...bookDetails, id: book.id, ownerId: book.ownerId, status: draft.status });
       }
-    } else {
-      if (!shelfId) return;
-      props.onCreateBook(bookDraft, shelfId);
+      return;
+    }
+
+    if (!shelfId) return;
+    setIsSubmitting(true);
+    try {
+      await props.onCreateBook(bookDraft, shelfId); // the modal closes itself after success
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Something went wrong on our side.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -165,14 +245,15 @@ export default function AddOrEditBook(props: Props) {
   }
   /*Render logic based on the creation mode for adding book to shelf*/
   if (view === "choice") {
+    const hasNoBooks = (ownerBookCount ?? 0) === 0;
     return (
       <section className={styles.form}>
         <div className={styles.heading}>
           <div><p className={styles.eyebrow}>Add to your library</p><h2>What would you like to add?</h2></div>
         </div>
-        <button type="button" className={styles.saveButton} onClick={() => setView("existing")} disabled={!ownedBooks.length}>Add an existing book</button>
+        <button type="button" className={styles.saveButton} onClick={() => setView("existing")} disabled={hasNoBooks}>Add an existing book</button>
         <button type="button" className={styles.changeImageButton} onClick={() => setView("form")}>Add a new book</button>
-        {!ownedBooks.length && <p>You do not own any other books yet.</p>}
+        {hasNoBooks && <p>You do not own any other books yet.</p>}
         <button type="button" className={styles.cancelButton} onClick={onCancel}>Cancel</button>
       </section>
     );
@@ -181,15 +262,26 @@ export default function AddOrEditBook(props: Props) {
   if (view === "existing") {
     return (
       <ExistingBookPicker
-        books={ownedBooks}
+        books={pickableBooks}
         shelves={userShelves}
         shelfId={shelfId}
         selectedBookIds={selectedExistingBookIds}
-        error={formError}
+        error={formError || (picker.status === "failed" ? (picker.error?.message ?? "Your books could not be loaded.") : "")}
+        isLoading={isLoadingOwned}
+        isSaving={isSubmitting}
         onShelfChange={(nextShelfId) => { setShelfId(nextShelfId); setFormError(""); }}
         onToggleBook={toggleExistingBook}
-        onSave={saveSelectedExistingBooks}
+        onSave={() => { void saveSelectedExistingBooks(); }}
         onBack={() => setView("choice")}
+        searchText={existingSearch}
+        page={picker.page}
+        totalPages={picker.totalPages}
+        onSearchChange={(value) => {
+          setExistingSearch(value);
+          setExistingPage(0);
+        }}
+        onPreviousPage={() => setExistingPage((page) => Math.max(0, page - 1))}
+        onNextPage={() => setExistingPage((page) => Math.min(Math.max(0, picker.totalPages - 1), page + 1))}
       />
     );
   }
@@ -214,6 +306,7 @@ export default function AddOrEditBook(props: Props) {
         )}
         onPhotoChange={(photo) => setDraft((currentBook) => ({ ...currentBook, photo }))}
         onErrorClear={() => setFormError("")}
+        isSubmitting={isSubmitting}
       />
     ) : (
       <BookForm

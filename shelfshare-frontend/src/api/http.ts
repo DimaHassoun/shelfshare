@@ -1,3 +1,5 @@
+import { BOOKS_PAGE_SIZE, type BookListQuery } from "./dto.ts";
+
 export type ApiErrorKind =
     | "validation" | "unauthorized" | "forbidden" | "notFound" | "conflict"
     | "rateLimited" | "busy" | "network" | "server";
@@ -30,6 +32,28 @@ export class ApiError extends Error {
 }
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8080";
+
+/**
+ * Builds the shared URL parameters for paged and filtered book-list endpoints.
+ * Uses server-compatible defaults and adds optional filters only when provided.
+ */
+export function toBookListSearchParams(query: Partial<BookListQuery> = {}): URLSearchParams {
+    const page = query.page ?? 0;
+    const size = query.size ?? BOOKS_PAGE_SIZE;
+    const params = new URLSearchParams({
+        page: String(page),
+        size: String(size),
+        sort: query.sort ?? "TITLE",
+        direction: query.direction ?? "ASC",
+    });
+
+    if (query.status) params.set("status", query.status);
+    if (query.genre) params.set("genre", query.genre);
+
+    const q = query.q?.trim();
+    if (q && q.length >= 2) params.set("q", q.slice(0, 50));
+    return params;
+}
 
 /** Only constant-looking codes are accepted, so nothing else from the body can reach the UI. */
 const CODE_PATTERN = /^[A-Z][A-Z0-9_]{0,49}$/;
@@ -222,6 +246,14 @@ const FIELD_MESSAGES: Record<string, string> = {
     passwordCharsValid: "Password can only contain English letters, numbers, spaces and standard symbols.",
     passwordNotCommon: "This password is too common or too easy to guess.",
     passwordDifferentFromAccountName: "Password must not be the same as your username or email.",
+    title: "Title is required, up to 150 characters.",
+    author: "Author is required, up to 100 characters.",
+    description: "Description is required, up to 1000 characters.",
+    genres: "Choose 1 to 5 genres.",
+    condition: "Choose the book's condition.",
+    status: "Choose a status.",
+    price: "Price must be a number up to 1500.",
+    onSaleConsistent: "A book for sale needs a price. Other books must not have one.",
 };
 
 /** Frontend-owned messages for every known key of the server's field errors. Unknown keys are ignored. */
