@@ -100,7 +100,7 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
   }, [books.length, FullVisible, hasMoreBooks]);
 
   // Full mode displays every book; preview mode displays only the books that fit.
-  const visibleBooks = FullVisible ? books : books.slice(0, visibleBookCount);
+  const visibleBooks = FullVisible ? books: books.slice(0, Math.max(1, visibleBookCount));
 
   return (
     <section className={styles.section}>

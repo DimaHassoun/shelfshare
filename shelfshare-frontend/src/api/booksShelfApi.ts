@@ -53,3 +53,23 @@ export async function putBookOnShelf(shelfId: ShelfIdBrand, bookId: string): Pro
     { method: "PUT" },
   );
 }
+
+/** DELETE /api/shelves/{shelfId}/books/{bookId}: 204, 404, or 409 LAST_SHELF. */
+export async function deleteBookFromShelf(shelfId: ShelfIdBrand, bookId: string): Promise<void> {
+  await request<void>(
+    `/api/shelves/${encodeURIComponent(shelfId)}/books/${encodeURIComponent(bookId)}`,
+    { method: "DELETE" },
+  );
+}
+
+/** POST /api/shelves/books/{bookId}/move: 204, 404, 409 BOOK_ALREADY_ON_SHELF or SAME_SHELF. */
+export async function postMoveBook(
+  bookId: string,
+  fromShelfId: ShelfIdBrand,
+  toShelfId: ShelfIdBrand,
+): Promise<void> {
+  await request<void>(
+    `/api/shelves/books/${encodeURIComponent(bookId)}/move`,
+    { method: "POST", body: { fromShelfId, toShelfId } },
+  );
+}

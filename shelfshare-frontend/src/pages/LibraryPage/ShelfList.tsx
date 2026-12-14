@@ -14,6 +14,8 @@ type Props = {
   isOpenLip?: boolean;
 };
 
+const PREVIEW_FETCH_SIZE = 50;
+
 export default function ShelfList({ userId, isOwner = false, isOpenLip }: Props) {
   const shelves = useAppSelector((state) => selectShelvesWithBooksByUserId(state, userId));
   const [previews, setPreviews] = useState<Record<string, { books: Book[]; total: number }>>({});
@@ -27,7 +29,7 @@ export default function ShelfList({ userId, isOwner = false, isOpenLip }: Props)
       const controller = new AbortController();
       void fetchShelfBooks(shelf.id, {
         page: 0,
-        size: 12,
+        size: PREVIEW_FETCH_SIZE,
         sort: "ADDED",
         direction: "DESC",
       }, controller.signal).then((page) => {

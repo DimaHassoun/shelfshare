@@ -1,9 +1,8 @@
 import { createAsyncThunk, createSelector, createSlice } from "@reduxjs/toolkit";
 import { toUiError, type UiError } from "../api/http.ts";
-import { fetchOwnerBooks, fetchOwnerBookCount } from "../api/bookApi.ts";
+import { fetchOwnerBooks, fetchOwnerBookCount, type BooksQuery } from "../api/bookApi.ts";
 import type { RootState } from "./store.ts";
 import type { Book } from "../types/book.ts";
-import type { BooksQuery } from "../api/bookApi.ts";
 import { BOOKS_PAGE_SIZE } from "../api/dto.ts";
 
 type Status = "idle" | "loading" | "succeeded" | "failed";
@@ -24,6 +23,8 @@ type State = {
   listStatus: Status;
   listRequestId: string | null;
   listError: UiError | null;
+  /** The query of the last list load, so other code can reload the open page with the same filters. */
+  listQuery: BooksQuery | null;
 };
 
 const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
@@ -31,8 +32,9 @@ const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong o
 const initialState: State = {
   total: null, status: "idle", requestId: null, error: null,
   items: [], page: 0, size: BOOKS_PAGE_SIZE, listTotal: 0, totalPages: 0,
-  listStatus: "idle", listRequestId: null, listError: null,
+  listStatus: "idle", listRequestId: null, listError: null, listQuery: null,
 };
+
 /** Reloads how many books the user owns. Call it again after any change to the number of books. */
 export const loadOwnerBookCount = createAsyncThunk<number, void, { rejectValue: UiError }>(
   "ownerBooks/loadCount",
@@ -67,7 +69,7 @@ const slice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-    // ---- count ----
+      // ---- count ----
       .addCase(loadOwnerBookCount.pending, (s, a) => {
         s.requestId = a.meta.requestId;
         s.status = "loading";
@@ -87,6 +89,7 @@ const slice = createSlice({
       // ---- list ----
       .addCase(loadOwnerBooks.pending, (s, a) => {
         s.listRequestId = a.meta.requestId;
+        s.listQuery = a.meta.arg ?? null;
         // First load shows "loading"; a refresh keeps the old rows on screen.
         if (s.listStatus !== "succeeded") s.listStatus = "loading";
         s.listError = null;

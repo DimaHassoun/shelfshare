@@ -24,6 +24,8 @@ type State = {
   totalPages: number;
   error: UiError | null;
   pendingCreate: boolean;
+  /** The query of the last load, so a book change can reload the open page with the same filters. */
+  query: ShelfBooksQuery | null;
 };
 
 const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
@@ -31,7 +33,7 @@ const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong o
 const initialState: State = {
   status: "idle", shelfId: null, requestId: null, items: [],
   page: 0, size: BOOKS_PAGE_SIZE, total: 0, totalPages: 0,
-  error: null, pendingCreate: false,
+   error: null, pendingCreate: false, query: null,
 };
 
 /** Loads one filtered shelf page. */
@@ -126,6 +128,7 @@ const slice = createSlice({
           s.totalPages = 0;
         } // same shelf: keep rows while refreshing
         s.shelfId = a.meta.arg.shelfId;
+        s.query = a.meta.arg.query ?? null;
         s.requestId = a.meta.requestId;
         s.status = "loading";
         s.error = null;

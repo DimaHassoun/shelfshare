@@ -186,7 +186,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
             Number.isFinite(retry) && retry > 0 ? retry : undefined, fieldErrors, code);
     }
     if (response.status === 204) return undefined as T;
-    return (await response.json()) as T;
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /** Serializable error for Redux state (class instances are not). */

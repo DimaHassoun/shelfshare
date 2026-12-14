@@ -35,7 +35,7 @@ type Props = {
       actionType: "edit";
       book: Book;
       BookShelfId?: never;
-      onSave: (book: Book) => void;
+      onSave: (book: Book) => Promise<void>;
     }
   );
 
@@ -211,12 +211,19 @@ export default function AddOrEditBook(props: Props) {
 
     if (props.actionType === "edit") {
       if (!book) return;
-      if (draft.status === "sale") {
-        props.onSave({ ...bookDraft, id: book.id, ownerId: book.ownerId, status: "sale", price: draft.price ?? "₪0" });
-      } else {
-        const { price, ...bookDetails } = bookDraft;
-        void price;
-        props.onSave({ ...bookDetails, id: book.id, ownerId: book.ownerId, status: draft.status });
+      setIsSubmitting(true);
+      try {
+        if (draft.status === "sale") {
+          await props.onSave({ ...bookDraft, id: book.id, ownerId: book.ownerId, status: "sale", price: draft.price ?? "₪0" });
+        } else {
+          const { price, ...bookDetails } = bookDraft;
+          void price;
+          await props.onSave({ ...bookDetails, id: book.id, ownerId: book.ownerId, status: draft.status });
+        }
+      } catch (error) {
+        setFormError(error instanceof Error ? error.message : "Something went wrong on our side.");
+      } finally {
+        setIsSubmitting(false);
       }
       return;
     }
@@ -324,6 +331,7 @@ export default function AddOrEditBook(props: Props) {
         )}
         onPhotoChange={(photo) => setDraft((currentBook) => ({ ...currentBook, photo }))}
         onErrorClear={() => setFormError("")}
+        isSubmitting={isSubmitting}
       />
     )
   );

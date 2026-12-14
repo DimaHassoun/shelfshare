@@ -6,7 +6,8 @@ import type {
 } from "./dto.ts";
 import { BOOKS_PAGE_SIZE } from "./dto.ts";
 import { request, toBookListSearchParams } from "./http.ts";
-import { toBook } from "./mappers.ts";
+import { toBook, toBookRequestDto } from "./mappers.ts";
+import type { NewBook } from "../types/book.ts";
 
 /** GET /api/books/{id}: 200, or 404 (missing, or the owner's library is closed). */
 export async function fetchBook(bookId: string, signal?: AbortSignal): Promise<Book> {
@@ -39,4 +40,18 @@ export async function fetchOwnerBooks(
 export async function fetchOwnerBookCount(signal?: AbortSignal): Promise<number> {
   const page = await fetchOwnerBooks({ page: 0, size: 1 }, signal);
   return page.total;
+}
+
+/** PUT /api/books/{id}: 200 with the updated book, 404 (foreign or missing), 400 (invalid data). */
+export async function putBook(bookId: string, book: NewBook): Promise<Book> {
+  const dto = await request<BookResponseDto>(
+    `/api/books/${encodeURIComponent(bookId)}`,
+    { method: "PUT", body: toBookRequestDto(book) },
+  );
+  return toBook(dto);
+}
+
+/** DELETE /api/books/{id}: 204, or 404 (foreign or missing). Cascades to the shelf links. */
+export async function deleteBookById(bookId: string): Promise<void> {
+  await request<void>(`/api/books/${encodeURIComponent(bookId)}`, { method: "DELETE" });
 }
