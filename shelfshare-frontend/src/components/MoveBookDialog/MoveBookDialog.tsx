@@ -5,12 +5,14 @@ import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/ho
 import type { Book } from "../../types/book.ts";
 import type { ShelfIdBrand } from "../../types/brand.ts";
 //redux store
-import { moveBook as moveBookThunk, selectShelfIdsByBookId } from "../../Store/sliceBookShelf.ts";
-import { selectShelvesByUserId } from "../../Store/sliceShelf.ts";
+import { moveBook } from "../../Store/bookActions.ts";
+import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
+//utils
+import { getUiErrorMessage } from "../../api/http.ts";
+import { notifyToast } from "../../utils/toastEvents.ts";
 //styles
 import styles from "./MoveBookDialog.module.css";
 import Modal from "../Modal/Modal.tsx";
-import { notifyToast } from "../../utils/toastEvents.ts";
 
 // props type definition
 type Props = {
@@ -21,46 +23,62 @@ type Props = {
 
 export default function MoveBookDialog({ book, currentShelfId, onClose }: Props) {
   const ownerId = useCurrentUserId();
-  // Redux
   const dispatch = useAppDispatch();
-  const shelves = useAppSelector((state) => selectShelvesByUserId(state, ownerId));
-  const bookShelfIds = useAppSelector((state) => selectShelfIdsByBookId(state, book.id));
-  // Only shelves that do not already hold the book (the backend answers 409 for those).
-  const destinations = shelves.filter((shelf) => !bookShelfIds.includes(shelf.id));
-  // State to track the selected target shelf for moving the book
-  const [targetShelfId, setTargetShelfId] = useState<ShelfIdBrand | "">(destinations[0]?.id ?? "");
+  const { items: ownShelves } = useAppSelector(selectOwnShelves);
+  // Every other shelf. The server refuses (409) a shelf that already holds the book.
+  const destinations = ownShelves.filter((shelf) => shelf.id !== currentShelfId);
 
-  // a check to ensure that the current user is the owner of the book before allowing them to move it
+  const [targetShelfId, setTargetShelfId] = useState<ShelfIdBrand | "">(destinations[0]?.id ?? "");
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  // Backstop only: the card shows the move button to the owner.
   if (book.ownerId !== ownerId) return null;
 
-  // Function to handle moving the book to the selected shelf
-  function moveBook() {
-    if (targetShelfId === "") return;
-    dispatch(moveBookThunk({ bookId: book.id, oldShelfId: currentShelfId, newShelfId: targetShelfId }));
-    notifyToast(`Moved "${book.title}" to "${shelves.find((s) => s.id === targetShelfId)?.name}".`);
-    onClose();
+  async function handleMove() {
+    if (targetShelfId === "" || isBusy) return;
+    const target = destinations.find((shelf) => shelf.id === targetShelfId);
+    setIsBusy(true);
+    setError("");
+    try {
+      await dispatch(moveBook({ bookId: book.id, fromShelfId: currentShelfId, toShelfId: targetShelfId })).unwrap();
+      notifyToast(`Moved "${book.title}" to "${target?.name ?? "the shelf"}".`);
+      onClose();
+    } catch (moveError) {
+      // For example 409 BOOK_ALREADY_ON_SHELF: shown inline, the dialog stays open.
+      setError(getUiErrorMessage(moveError));
+      setIsBusy(false);
+    }
   }
 
-  // Use the shared dialog shell so the move form gets consistent focus and dismissal behavior.
   return (
     <Modal onClose={onClose} size="compact" panelClassName={styles.dialog} ariaLabelledBy="move-book-title">
-        <h2 id="move-book-title">Move book</h2>
-        {destinations.length === 0 ? (
-          <p>“{book.title}” is already on all of your shelves.</p>
-        ) : (
-          <>
-            <p>Choose another shelf for “{book.title}”.</p>
-            <label>Destination shelf<select value={targetShelfId} onChange={(event) => setTargetShelfId(event.target.value as ShelfIdBrand)}>
+      <h2 id="move-book-title">Move book</h2>
+      {destinations.length === 0 ? (
+        <p>You have no other shelf to move “{book.title}” to.</p>
+      ) : (
+        <>
+          <p>Choose another shelf for “{book.title}”.</p>
+          <label>Destination shelf
+            <select
+              value={targetShelfId}
+              disabled={isBusy}
+              onChange={(event) => { setTargetShelfId(event.target.value as ShelfIdBrand); setError(""); }}
+            >
               {destinations.map((shelf) => <option key={shelf.id} value={shelf.id}>{shelf.name}</option>)}
-            </select></label>
-          </>
-        )}
+            </select>
+          </label>
+        </>
+      )}
 
-        {/*Buttons */}
-        <div className={styles.actions}>
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="button" onClick={moveBook} disabled={destinations.length === 0 || targetShelfId === ""}>Move book</button>
-        </div>
+      {error && <p className={styles.formError} role="alert">{error}</p>}
+
+      <div className={styles.actions}>
+        <button type="button" onClick={onClose} disabled={isBusy}>Cancel</button>
+        <button type="button" onClick={handleMove} disabled={destinations.length === 0 || targetShelfId === "" || isBusy} aria-busy={isBusy}>
+          {isBusy ? "Moving…" : "Move book"}
+        </button>
+      </div>
     </Modal>
   );
 }

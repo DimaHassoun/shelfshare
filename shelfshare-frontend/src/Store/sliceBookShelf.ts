@@ -35,33 +35,10 @@ const shelfsbooksSlice = createSlice({
         (link) => link.bookId !== action.payload,
       );
     },
-    UpdateBookShelfLink: (state, action: PayloadAction<{
-      bookId: Book["id"];
-      oldShelfId: ShelfIdBrand;
-      newShelfId: ShelfIdBrand;
-    }>) => {
-      const { bookId, oldShelfId, newShelfId } = action.payload;
-      // Same rules as the backend move: same shelf, missing source link
-      // (404) and existing target link (409) all change nothing.
-      if (oldShelfId === newShelfId) return;
-      const hasSource = state.mockBookShelf.some(
-        (link) => link.bookId === bookId && link.shelfId === oldShelfId,
-      );
-      const hasTarget = state.mockBookShelf.some(
-        (link) => link.bookId === bookId && link.shelfId === newShelfId,
-      );
-      if (!hasSource || hasTarget) return;
-      // Insert the new link first, then remove the old one (same order as the backend).
-      state.mockBookShelf.push({ bookId, shelfId: newShelfId });
-      state.mockBookShelf = state.mockBookShelf.filter(
-        (link) => !(link.bookId === bookId && link.shelfId === oldShelfId),
-      );
-    },
-
   },
 });
 
-export const { addBookToShelf, removeBookFromShelf, removeBookFromAllShelves, UpdateBookShelfLink } = shelfsbooksSlice.actions;
+export const { addBookToShelf, removeBookFromShelf, removeBookFromAllShelves } = shelfsbooksSlice.actions;
 export default shelfsbooksSlice.reducer;
 
 export const addBooksToShelf = (payload: {
@@ -73,14 +50,6 @@ export const addBooksToShelf = (payload: {
 
 export const removeFromShelf = (payload: shelfBookLink): AppThunk => (dispatch) => {
   dispatch(removeBookFromShelf(payload));
-};
-
-export const moveBook = (payload: {
-  bookId: Book["id"];
-  oldShelfId: ShelfIdBrand;
-  newShelfId: ShelfIdBrand;
-}): AppThunk => (dispatch) => {
-  dispatch(UpdateBookShelfLink(payload));
 };
 
 export const selectShelfCountByBookId = createSelector(

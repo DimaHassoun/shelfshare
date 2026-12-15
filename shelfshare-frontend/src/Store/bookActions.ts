@@ -1,7 +1,7 @@
 import { createAsyncThunk, type ThunkDispatch, type UnknownAction } from "@reduxjs/toolkit";
 import { ApiError, toUiError, type UiError } from "../api/http.ts";
 import { deleteBookById, putBook } from "../api/bookApi.ts";
-import { deleteBookFromShelf } from "../api/booksShelfApi.ts";
+import { deleteBookFromShelf, postMoveBook } from "../api/booksShelfApi.ts";
 import type { Book, NewBook } from "../types/book.ts";
 import type { BookIdBrand, ShelfIdBrand } from "../types/brand.ts";
 import { ALL_BOOKS_SHELF_ID } from "../constants/shelves.ts";
@@ -78,4 +78,23 @@ export const unlinkBookFromShelf = createAsyncThunk<
     if (!isNotFound(error)) return api.rejectWithValue(toUiError(error));
   }
   refreshAfterBookChange(api, shelfId, false);
+});
+
+/**
+ * POST /api/shelves/books/{bookId}/move: 204, 404, or 409 BOOK_ALREADY_ON_SHELF / SAME_SHELF.
+ * Only the shelf the book left (the open page) reloads. A 404 still refreshes, because the
+ * book or shelf is gone and the page on screen is stale, but it is NOT a success.
+ */
+export const moveBook = createAsyncThunk<
+  void,
+  { bookId: BookIdBrand; fromShelfId: ShelfIdBrand; toShelfId: ShelfIdBrand },
+  ThunkConfig
+>("books/move", async ({ bookId, fromShelfId, toShelfId }, api) => {
+  try {
+    await postMoveBook(bookId, fromShelfId, toShelfId);
+  } catch (error) {
+    if (isNotFound(error)) refreshAfterBookChange(api, fromShelfId, false);
+    return api.rejectWithValue(toUiError(error));
+  }
+  refreshAfterBookChange(api, fromShelfId, false);
 });

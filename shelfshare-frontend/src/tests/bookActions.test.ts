@@ -6,7 +6,8 @@ import { ApiError } from "../api/http.ts";
 import ownerBooksReducer from "../Store/sliceOwnerBooks.ts";
 import booksShelfReducer from "../Store/sliceBooksShelf.ts";
 import ownShelvesReducer from "../Store/sliceOwnShelves.ts";
-import { deleteBook } from "../Store/bookActions.ts";
+import { deleteBook, moveBook } from "../Store/bookActions.ts";
+import * as booksShelfApi from "../api/booksShelfApi.ts";
 import type { RootState } from "../Store/store.ts";
 import type { BookIdBrand, ShelfIdBrand } from "../types/brand.ts";
 
@@ -50,5 +51,42 @@ describe("deleteBook", () => {
 
     expect(result.type).toBe("books/delete/rejected");
     expect(bookApi.fetchOwnerBookCount).not.toHaveBeenCalled();
+  });
+});
+
+describe("moveBook", () => {
+  const move = {
+    bookId: "b1" as BookIdBrand,
+    fromShelfId: "s1" as ShelfIdBrand,
+    toShelfId: "s2" as ShelfIdBrand,
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(shelvesApi.fetchOwnShelves).mockResolvedValue([]);
+  });
+
+  it("sends the ids in the server's order and refreshes the shelf counts", async () => {
+    vi.mocked(booksShelfApi.postMoveBook).mockResolvedValue(undefined);
+    const store = makeStore();
+
+    const result = await store.dispatch(moveBook(move));
+
+    expect(result.type).toBe("books/move/fulfilled");
+    expect(booksShelfApi.postMoveBook).toHaveBeenCalledWith("b1", "s1", "s2");
+    await vi.waitFor(() => expect(shelvesApi.fetchOwnShelves).toHaveBeenCalled());
+  });
+
+  it("rejects with the 409 code and does not refresh", async () => {
+    vi.mocked(booksShelfApi.postMoveBook)
+      .mockRejectedValue(new ApiError("conflict", 409, undefined, undefined, "BOOK_ALREADY_ON_SHELF"));
+    const store = makeStore();
+
+    await expect(store.dispatch(moveBook(move)).unwrap()).rejects.toMatchObject({
+      kind: "conflict",
+      code: "BOOK_ALREADY_ON_SHELF",
+      message: "This book is already on that shelf.",
+    });
+    expect(shelvesApi.fetchOwnShelves).not.toHaveBeenCalled();
   });
 });

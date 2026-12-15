@@ -2,7 +2,7 @@
 import { mockShelves } from "../data/mockShelf.ts"
 import { createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit"
 import type { Shelf } from "../types/shelf.ts";
-import type { ShelfIdBrand, UserIdBrand } from "../types/brand.ts";
+import type { ShelfIdBrand } from "../types/brand.ts";
 import type { AppThunk, RootState } from "./store.ts";
 
 
@@ -45,15 +45,6 @@ export const selectShelfById = (
 export const selectAllShelves = createSelector(
     [(state: RootState) => state.shelfs.mockShelves],
     (shelves) => shelves
-);
-
-export const selectShelvesByUserId = createSelector(
-    [
-        (state: RootState) => state.shelfs.mockShelves,
-        (_state: RootState, userId: UserIdBrand) => userId,
-    ],
-    (shelves: Shelf[], userId: UserIdBrand) =>
-        shelves.filter((shelf) => shelf.ownerId === userId),
 );
 
 export const selectShelfNameById = createSelector(
