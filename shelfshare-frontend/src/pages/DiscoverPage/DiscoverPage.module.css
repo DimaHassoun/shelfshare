@@ -22,7 +22,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 260px;
     align-items: end;
-    padding: 14px 4.5% 0;
+    padding: 14px 2.5% 0;
     position: relative;
     overflow: hidden;
 }
@@ -42,7 +42,7 @@
 .heading {
     margin-top: 13px;
     font-family: var(--font-display);
-    font-size: clamp(42px, 5.7vw, 72px);
+    font-size: clamp(22px, 5.7vw, 52px);
     line-height: 0.98;
     letter-spacing: -0.04em;
 }
@@ -254,7 +254,7 @@
     }
 
     .heading {
-        font-size: clamp(32px, 8vw, 46px);
+        font-size: clamp(12px, 8vw, 26px);
     }
 
     .introText {
@@ -351,7 +351,7 @@
     }
 
     .heading {
-        font-size: 32px;
+        font-size: 22px;
     }
 
     .introBookStack {
