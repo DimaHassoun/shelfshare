@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Check, Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import styles from "./MyDetailsPage.module.css";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
 import { getNameError, getUsernameError } from "../../types/users.ts";
@@ -23,11 +23,8 @@ import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersPr
 export default function MyDetailsPage() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const currentUserId = useCurrentUserId();
     const authUser = useAppSelector(selectAuthUser);
     const { pending: isProfileUpdatePending } = useAppSelector(selectUsersProfile);
-    // Used only to reject a username that another mock user already has.
-    const allUsers = useAppSelector((state) => state.users.mockUsers);
     
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -84,9 +81,7 @@ export default function MyDetailsPage() {
 
         const usernameError = getUsernameError(nextUsername);
         if (usernameError) return setUsernameError(usernameError);
-        if (allUsers.some((user) => user?.username === nextUsername && user.id !== currentUserId)) {
-            return setUsernameError("This username is already taken.");
-        }
+
 
         setUsernameError("");
         notifyToast("Coming soon!");

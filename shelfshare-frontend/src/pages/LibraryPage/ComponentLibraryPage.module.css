@@ -1,4 +1,7 @@
-.bookModal { padding: 0; }
+.bookModal {
+    padding: 0;
+}
+
 /* Created By Dima H App BookShelf */
 
 .libraryPage {
@@ -31,7 +34,7 @@
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: transform 0.16s cubic-bezier(.23,1,.32,1), background 0.16s, box-shadow 0.16s;
+    transition: transform 0.16s cubic-bezier(.23, 1, .32, 1), background 0.16s, box-shadow 0.16s;
 }
 
 .primaryButton:hover {
@@ -102,7 +105,7 @@
     background: oklch(0.99 0.009 80 / 0.72);
 }
 
-.profileCard > img {
+.profileCard>img {
     width: 65px;
     height: 79px;
     border-radius: 3px 12px 3px 12px;
@@ -165,7 +168,7 @@
     cursor: pointer;
 }
 
-.shelfManagement > p {
+.shelfManagement>p {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -215,7 +218,7 @@
     gap: 24px;
 }
 
-.otherPerson > img {
+.otherPerson>img {
     width: 118px;
     height: 118px;
     flex: 0 0 auto;
@@ -224,17 +227,104 @@
     box-shadow: 0 10px 24px oklch(0.3 0.04 55 / .12);
 }
 
-.otherPerson .eyebrow { margin: 0; }
-.otherPerson .subtext { max-width: 560px; }
-.otherLibraryMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 18px; margin-top: 20px; color: var(--color-text-muted); font-size: 11px; font-weight: 700; }
-.otherLibraryMeta span { display: inline-flex; align-items: center; gap: 6px; }
-.otherLibraryMeta span:first-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.otherLibraryMeta span:first-child svg { flex: 0 0 auto; color: oklch(0.56 0.08 68); }
-.publicAddress { padding: 5px 9px; border: 1px solid oklch(0.78 0.07 145 / .65); border-radius: 99px; background: oklch(0.91 0.045 145 / .42); color: oklch(0.43 0.08 145); font-size: 10px; letter-spacing: .01em; }
-.publicAddress svg { flex: 0 0 auto; }
+.otherPerson .eyebrow {
+    margin: 0;
+}
 
-.openLibraryNote { padding: 22px; border: 1px solid oklch(0.82 0.05 75); border-radius: 7px 16px 7px 16px; background: oklch(0.91 0.044 76 / .58); color: var(--color-text-secondary); }
-.openLibraryNote > svg { color: oklch(0.56 0.1 58); }.openLibraryNote strong { display: block; margin-top: 14px; font-family: var(--font-display); font-size: 19px; }.openLibraryNote p { margin-top: 8px; color: oklch(0.48 0.034 62); font-size: 12px; line-height: 1.5; }.openLibraryNote button { display: inline-flex; align-items: center; gap: 5px; margin-top: 17px; padding: 0; border: 0; background: transparent; color: oklch(0.38 0.055 58); font-size: 11px; font-weight: 800; cursor: pointer; }
+.otherPerson .subtext {
+    max-width: 560px;
+}
+
+.otherLibraryMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px 18px;
+    margin-top: 20px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.otherLibraryMeta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.otherLibraryMeta span:first-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.otherLibraryMeta span:first-child svg {
+    flex: 0 0 auto;
+    color: oklch(0.56 0.08 68);
+}
+
+.publicAddress {
+    padding: 5px 9px;
+    border: 1px solid oklch(0.78 0.07 145 / .65);
+    border-radius: 99px;
+    background: oklch(0.91 0.045 145 / .42);
+    color: oklch(0.43 0.08 145);
+    font-size: 10px;
+    letter-spacing: .01em;
+}
+
+.publicAddress svg {
+    flex: 0 0 auto;
+}
+
+.openLibraryNote {
+    padding: 22px;
+    border: 1px solid oklch(0.82 0.05 75);
+    border-radius: 7px 16px 7px 16px;
+    background: oklch(0.91 0.044 76 / .58);
+    color: var(--color-text-secondary);
+}
+
+.openLibraryNote>svg {
+    color: oklch(0.56 0.1 58);
+}
+
+.openLibraryNote strong {
+    display: block;
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-size: 19px;
+}
+
+.openLibraryNote p {
+    margin-top: 8px;
+    color: oklch(0.48 0.034 62);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.openLibraryNote button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 17px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: oklch(0.38 0.055 58);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.pager {
+    margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
 
 @media (max-width: 760px) {
     .libraryHeader {
@@ -254,12 +344,18 @@
         padding: 16px;
     }
 
-    .shelfManagement > p {
+    .shelfManagement>p {
         flex: 1 1 100%;
     }
 
-    .otherLibraryHero { grid-template-columns: 1fr; gap: 24px; }
-    .otherPerson { align-items: flex-start; }
+    .otherLibraryHero {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .otherPerson {
+        align-items: flex-start;
+    }
 }
 
 @media (max-width: 480px) {
@@ -288,7 +384,7 @@
         padding: 10px;
     }
 
-    .profileCard > img {
+    .profileCard>img {
         width: 54px;
         height: 66px;
     }
@@ -322,7 +418,17 @@
         padding: 36px 18px;
     }
 
-    .otherPerson { flex-direction: column; }
-    .otherLibraryMeta { align-items: flex-start; flex-direction: column; gap: 9px; }
-    .otherLibraryMeta span:first-child { white-space: normal; }
+    .otherPerson {
+        flex-direction: column;
+    }
+
+    .otherLibraryMeta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .otherLibraryMeta span:first-child {
+        white-space: normal;
+    }
 }

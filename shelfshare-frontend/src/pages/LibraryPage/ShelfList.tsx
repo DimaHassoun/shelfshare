@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import useIsPhone, { MAX_PHONE_ROWS } from "../../hooks/useIsPhone.ts";
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import { fetchShelfBooks } from "../../api/booksShelfApi.ts";
 import type { Book } from "../../types/book.ts";
@@ -18,8 +20,20 @@ export default function ShelfList({ shelves, isLoaded, isOwner = false }: Props)
   const [previews, setPreviews] = useState<Record<string, { books: Book[]; total: number }>>({});
   const hasNoShelves = isLoaded && shelves.length === 0;
 
+  const isPhone = useIsPhone();
+  const [page, setPage] = useState(0);
+  const pageCount = isPhone ? Math.max(1, Math.ceil(shelves.length / MAX_PHONE_ROWS)) : 1;
+  const currentPage = Math.min(page, pageCount - 1);
+  // useMemo is required: a new array on every render would refetch forever.
+  const visibleShelves = useMemo(
+    () => isPhone
+      ? shelves.slice(currentPage * MAX_PHONE_ROWS, (currentPage + 1) * MAX_PHONE_ROWS)
+      : shelves,
+    [shelves, isPhone, currentPage],
+  );
+
   useEffect(() => {
-    const controllers = shelves.map((shelf) => {
+    const controllers = visibleShelves.map((shelf) => {
       const controller = new AbortController();
       void fetchShelfBooks(shelf.id, {
         page: 0,
@@ -35,7 +49,7 @@ export default function ShelfList({ shelves, isLoaded, isOwner = false }: Props)
       return controller;
     });
     return () => controllers.forEach((controller) => controller.abort());
-  }, [shelves]);
+  }, [visibleShelves]);
 
   return (
     <div className={styles.personalShelves}>
@@ -49,7 +63,7 @@ export default function ShelfList({ shelves, isLoaded, isOwner = false }: Props)
           </p>
         </div>
       )}
-      {shelves.map((shelf) => (
+      {visibleShelves.map((shelf) => (
         <ShelfRow
           key={shelf.id}
           books={previews[shelf.id]?.books ?? []}
@@ -58,6 +72,19 @@ export default function ShelfList({ shelves, isLoaded, isOwner = false }: Props)
           total={previews[shelf.id]?.total}
         />
       ))}
+      {pageCount > 1 && (
+        <nav className={styles.pager} aria-label="Shelf pages">
+          <button type="button" disabled={currentPage === 0} aria-label="Previous page"
+            onClick={() => setPage(currentPage - 1)}>
+            <ArrowLeft size={16} />
+          </button>
+          <span>Page {currentPage + 1} of {pageCount}</span>
+          <button type="button" disabled={currentPage >= pageCount - 1} aria-label="Next page"
+            onClick={() => setPage(currentPage + 1)}>
+            <ArrowRight size={16} />
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
