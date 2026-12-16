@@ -2,8 +2,7 @@
 
 //imports:
 import { useLayoutEffect, useRef, useState } from 'react';
-
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useCurrentUserId } from "../../Store/hooks.ts";
 
 //types
 import type { Book } from "../../types/book";
@@ -12,7 +11,6 @@ import { DEFAULT_BOOK_IMAGE } from "../../constants/images.ts";
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 //store
 import { deleteBook, unlinkBookFromShelf, updateBook } from "../../Store/bookActions.ts";
-import { selectUserById } from "../../Store/sliceUsers.ts";
 //other components
 import StatusPill from "../StatusPill/StatusPill";
 import AddOrEditBook from "../AddOrEditBook/AddOrEditBook.tsx";
@@ -33,12 +31,7 @@ type Props = {
 export default function BookDetail({ shelfId, book, onClose }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const userId = useCurrentUserId();
-  // Get the book owner's information from the Redux store
-  const bookOwner = useAppSelector((state) =>
-    selectUserById(state, book.ownerId),
-  );
-
-  const BookOwnerName = bookOwner?.username;
+  const BookOwnerName = book.ownerUsername ?? "";
 
   // Redux dispatch function
   const dispatch = useAppDispatch();
@@ -189,11 +182,16 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
         <p className={styles.description}>{book.description}</p>
 
         {/* Owner information */}
-        <div className={styles.ownerStrip}>
-          <div className={styles.avatarLetter}>{BookOwnerName?.[0]}</div>
+        <div
+          
+          className={styles.ownerStrip}
+          onClick={onClose}
+          aria-label={`Open the library of ${BookOwnerName}`}
+        >
+          <div className={styles.avatarLetter}>{BookOwnerName.charAt(0).toUpperCase()}</div>
           <div className={styles.ownerMeta}>
             <small>Offered by</small>
-            <strong>{BookOwnerName}</strong>
+            <strong>@{BookOwnerName}</strong>
           </div>
         </div>
 
@@ -206,8 +204,8 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
             <button className={styles.contactButton}>{`Contact ${BookOwnerName}`}</button>
           ) : (
             <>
-              <span className={styles.ownerTag}>Your book</span>
-                            {!isAllBooks && (
+              <span className={styles.ownerTag}>You</span>
+              {!isAllBooks && (
                 <button
                   className={`${styles.Button} ${styles.delete}`}
                   onClick={() => setConfirmAction("remove")}

@@ -5,6 +5,7 @@ export const MAX_BOOK_PRICE = 1500;
 type BookBase = {
   id: BookIdBrand;
   ownerId: UserIdBrand;
+  ownerUsername?: string;
   title: string;
   author: string;
   genre: string[];

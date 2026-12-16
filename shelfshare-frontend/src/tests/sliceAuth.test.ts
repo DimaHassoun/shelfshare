@@ -20,6 +20,7 @@ function makeUser(overrides: Partial<MyUserDto> = {}): MyUserDto {
     preferredHandoff: "NO_PREFERENCE",
     instagramHandle: null,
     sharesInstagram: false,
+    featuredAddressId: null,
     accountStatus: "ACTIVE",
     deletionRequestedAt: null,
     ...overrides,

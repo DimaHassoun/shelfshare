@@ -29,13 +29,14 @@ export function toShelfSummary(dto: ShelfSummaryDto): ShelfSummary {
 }
 
 export function toShelf(dto: ShelfDto): Shelf {
-  return { id: dto.id as ShelfIdBrand, name: dto.name, ownerId: dto.ownerId as UserIdBrand };
+  return { id: dto.id as ShelfIdBrand, name: dto.name, ownerId: dto.ownerId as UserIdBrand, ownerUsername: dto.ownerUsername };
 }
 
 export function toBook(dto: BookResponseDto): Book {
   const base = {
     id: dto.id as BookIdBrand,
     ownerId: dto.ownerId as UserIdBrand,
+    ownerUsername: dto.ownerUsername,
     title: dto.title,
     author: dto.author,
     genre: dto.genres.map(toGenreLabel),

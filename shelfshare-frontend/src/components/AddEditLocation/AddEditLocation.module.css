@@ -169,3 +169,15 @@
 	.twoFields { grid-template-columns: 1fr; }
 	.actions { flex-wrap: wrap; }
 }
+
+/* Same look as the delete button; copy any hover/size rules from .deleteButton if it has them. */
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  padding: 6px;
+}

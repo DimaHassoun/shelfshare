@@ -1,20 +1,15 @@
-//imports
-import { useSelector } from "react-redux";
-import { useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, MapPin, MoreHorizontal, Pencil, Plus } from "lucide-react";
+
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, MoreHorizontal, Pencil, Plus } from "lucide-react";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
-//other components
+
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
 import Modal from "../../components/Modal/Modal.tsx";
 import ShelfFilterBar from "./ShelfFilterBar.tsx";
-//types
+
 import type { ShelfIdBrand, UserIdBrand } from "../../types/brand.ts";
-import type { RootState } from "../../Store/store.ts";
-//store
-import { selectUserById } from "../../Store/sliceUsers.ts";
-import { selectFullLocation } from "../../Store/sliceLocation.ts";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
 import { loadOwnShelves, selectOwnShelves, updateOwnShelf } from "../../Store/sliceOwnShelves.ts";
@@ -26,18 +21,21 @@ import {
   loadOwnerBooks, selectOwnerBooks, selectOwnerBooksError, selectOwnerBooksStatus,
   selectOwnerBooksPage,
 } from "../../Store/sliceOwnerBooks.ts";
-//hooks
+
 import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPages.ts";
 import useAddBookModal from "../../hooks/useAddBookModal.ts";
 import useClickOutside from "../../hooks/useClickOutside.ts";
 import { getUiErrorMessage } from "../../api/http.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
-//styles
+
 import styles from "./FullShelfPage.module.css";
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 import { BOOKS_PAGE_SIZE, type BookListQuery, type BookSortDto } from "../../api/dto.ts";
 import type { BookFilters } from "./bookFilters.ts";
 import { parseBookListQuery } from "../../utils/bookListQuery.ts"
+
+import { fetchShelf } from "../../api/shelvesApi.ts";
+import type { Shelf } from "../../types/shelf.ts";
 
 /** Displays one shelf, or (route "all-books") every book the current user owns. */
 export default function FullShelfPage() {
@@ -58,6 +56,19 @@ export default function FullShelfPage() {
   const ownShelves = useAppSelector(selectOwnShelves);
   const storedShelf = ownShelves.items.find((s) => s.id === shelfId);
   const currentUserShelves = ownShelves.items;
+
+  // A shelf that is not one of mine is loaded by id (the server returns it only for an open library).
+  const [foreign, setForeign] = useState<{ shelfId: string; shelf: Shelf | null } | null>(null);
+  useEffect(() => {
+    if (isAllBooks || ownShelves.status !== "succeeded" || storedShelf) return;
+    const controller = new AbortController();
+    fetchShelf(shelfId, controller.signal)
+      .then((found) => setForeign({ shelfId, shelf: found }))
+      .catch(() => { if (!controller.signal.aborted) setForeign({ shelfId, shelf: null }); });
+    return () => controller.abort();
+  }, [isAllBooks, ownShelves.status, storedShelf, shelfId]);
+  const foreignShelf = foreign?.shelfId === shelfId ? foreign.shelf : null;
+  const foreignLoading = !isAllBooks && ownShelves.status === "succeeded" && !storedShelf && foreign?.shelfId !== shelfId;
 
   // Books of one shelf (ignored on the all-books route).
   const shelfOnlyBooks = useAppSelector((state) => selectShelfBooks(state, shelfId));
@@ -135,20 +146,8 @@ export default function FullShelfPage() {
   // Provide a display shelf for the all-books route, which has no stored shelf record.
   const shelf = isAllBooks
     ? { id: shelfId, name: "All books", ownerId: currentUserId }
-    : storedShelf;
+    : storedShelf ?? foreignShelf ?? undefined;
   const isOwner = Boolean(shelf) && shelf?.ownerId === currentUserId;
-  const shelfOwner = useSelector((state: RootState) =>
-    shelf ? selectUserById(state, shelf.ownerId) : null,
-  );
-  // A user's public profile location is shared across all of their shelves.
-  const shelfLocationId = (isOwner || shelfOwner?.isOpenLibrary)
-    ? shelfOwner?.publicLocationId
-    : undefined;
-  const shelfLocation = useSelector((state: RootState) =>
-    shelfOwner && shelfLocationId
-      ? selectFullLocation(state, shelfLocationId, shelfOwner.id)
-      : null,
-  );
 
   const sortBy: BookFilters["sortBy"] =
     urlQuery.sort === "TITLE" ? "title"
@@ -207,7 +206,7 @@ export default function FullShelfPage() {
     }, isAllBooks);
   const serverPage = isAllBooks ? ownerPage : shelfPage;
   const serverTotalPages = Math.max(1, serverPage.totalPages);
-  const shelvesLoading = !isAllBooks && (ownShelves.status === "idle" || ownShelves.status === "loading");
+  const shelvesLoading = !isAllBooks && (ownShelves.status === "idle" || ownShelves.status === "loading" || foreignLoading);
   const booksLoading = booksStatus === "idle" || booksStatus === "loading";
   const hasActiveFilters = Boolean(urlQuery.q || urlQuery.status || urlQuery.genre);
   const emptyStateMessage = shelvesLoading
@@ -259,15 +258,14 @@ export default function FullShelfPage() {
               </div>
             )}
           </div>
+          {foreignShelf && (
+            <p className={styles.subtext}>
+              Shelf of <Link to={`/users/${encodeURIComponent(foreignShelf.ownerUsername ?? "")}`}>@{foreignShelf.ownerUsername}</Link>
+            </p>
+          )}
           <p className={styles.subtext}>
             {isAllBooks ? "Every book you own, on any shelf" : "Every volume on this shelf"}
           </p>
-          {shelf && !isAllBooks && (
-            <p className={styles.shelfLocation}>
-              <MapPin size={14} aria-hidden="true" />
-              {shelfLocation ?? "Location kept private"}
-            </p>
-          )}
         </div>
         <div className={styles.volumeCount}>
           <strong>{serverPage.total}</strong>

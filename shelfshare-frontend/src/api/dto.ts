@@ -7,7 +7,7 @@ export const MAX_BOOKS_OFFSET = 10_000;
 export type ShelfSummaryDto = { id: string; name: string; ownerId: string; bookCount: number };
 
 /** Response of POST and PUT /api/shelves (ShelfResponse). Plain strings: the server knows no brands. */
-export type ShelfDto = { id: string; name: string; ownerId: string };
+export type ShelfDto = { id: string; name: string; ownerId: string; ownerUsername: string };
 
 /** Request body of POST and PUT /api/shelves. Only client-editable fields. */
 export type ShelfRequestDto = { name: string };
@@ -55,6 +55,8 @@ export type MyUserDto = {
   preferredHandoff: HandoffMethodDto;
   instagramHandle: string | null;
   sharesInstagram: boolean;
+  /** Id of the location shown publicly (city only), or null. Owner view only. */
+  featuredAddressId: string | null;
   accountStatus: AccountStatusDto;
   /** ISO instant, or null while the account is ACTIVE. */
   deletionRequestedAt: string | null;
@@ -84,6 +86,14 @@ export type UpdateFullNameDto = {
   lastName: string;
 }
 
+/** Privacy Update request*/
+export type PrivacyUpdateDto = {
+  openLibrary: boolean;
+  sharesInstagram: boolean;
+  preferredHandoff: HandoffMethodDto;
+  instagramHandle?: string;
+}
+
 /** Book req/res**/
 export type BookRequestDto = {
   title: string;
@@ -98,6 +108,7 @@ export type BookRequestDto = {
 export type BookResponseDto = {
   id: string;
   ownerId: string;
+  ownerUsername: string;
   title: string;
   author: string;
   description: string;
@@ -107,3 +118,54 @@ export type BookResponseDto = {
   price: number | null;
   createdAt: string;
 };
+
+/** Response of GET /api/users/{username} (PublicUserResponse). A field that is not shared is ABSENT. */
+export type PublicUserDto = {
+  username: string;
+  firstName?: string;
+  lastName?: string;
+  bio?: string;
+  openLibrary: boolean;
+  preferredHandoff?: HandoffMethodDto;
+  cityNameEn?: string;
+  cityNameHe?: string;
+  instagramHandle?: string;
+};
+
+/** Sort keys of GET /api/users (UserSort on the server). */
+export type UserSortDto = "USERNAME" | "NAME" | "FREE_BOOKS";
+export const DISCOVER_PAGE_SIZE = 12;
+
+/** One item of GET /api/users (UserCardResponse). A missing value is ABSENT. */
+export type UserCardDto = {
+  username: string;
+  firstName?: string;
+  lastName?: string;
+  bio?: string;
+  cityNameEn?: string;
+  cityNameHe?: string;
+  freeBookCount: number;
+};
+
+/** One item of GET /api/cities. The code is the identity: English names are not unique. */
+export type CityDto = { code: number; nameEn: string; nameHe: string };
+
+/** Response of GET/POST /api/locations (LocationResponse). Owner view: the only place the street appears. */
+export type LocationDto = {
+  id: string;
+  ownerId: string;
+  city: CityDto;
+  street: string | null;
+  houseNum: string | null;
+  apartmentNum: string | null;
+};
+
+/** Request body of POST /api/locations. Blank optional fields are left out. */
+export type LocationRequestDto = {
+  cityCode: number;
+  street?: string;
+  houseNum?: string;
+  apartmentNum?: string;
+};
+
+export const DISCOVER_BOOKS_PAGE_SIZE = 12;

@@ -1,49 +1,72 @@
-import { useSelector } from "react-redux";
-import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck} from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { FaInstagram } from "react-icons/fa";
 import styles from "./Profile.module.css";
-import { setPublicLocation, selectUserById } from "../../Store/sliceUsers.ts";
-import { selectFullLocation } from "../../Store/sliceLocation.ts";
-import type { RootState } from "../../Store/store.ts";
 import AddEditLocation from "../../components/AddEditLocation/AddEditLocation.tsx";
-import { useState } from "react";
 import Modal from "../../components/Modal/Modal.tsx";
 import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
-import { useAppDispatch, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
+import { clearPublicLocation, formatCity, loadLocations, selectLocations, setPublicLocation } from "../../Store/sliceLocation.ts";
+import { updateUserPrivacy } from "../../Store/sliceUsersPrivacy.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
-import { HAND_OFF_OPTIONS } from "../../constants/handOffOptions.ts";
+import { HAND_OFF_OPTIONS, HANDOFF_LABEL } from "../../constants/handOffOptions.ts";
 import { getInstagramHandleError, normalizeInstagramHandle } from "../../types/users.ts";
-import { FaInstagram } from "react-icons/fa";
+import type { HandoffMethodDto } from "../../api/dto.ts";
+import type { LocationIdBrand } from "../../types/brand.ts";
+import { getUiErrorMessage } from "../../api/http.ts";
 
-/** Shows the signed-in user's profile and lets them edit profile and sharing settings. */
+/** Shows the signed-in user's profile and lets them edit sharing settings. */
 export default function MyProfile() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const userId = useCurrentUserId();
 
+    const authUser = useAppSelector(selectAuthUser);
+    const { items: locations, status: locationsStatus } = useAppSelector(selectLocations);
+    const fullName = authUser
+        ? [authUser.firstName, authUser.lastName].filter(Boolean).join(" ") || authUser.username
+        : "Your profile";
+    const bio = authUser?.bio ?? "No bio available.";
 
-    const profile = useSelector((state: RootState) => selectUserById(state, userId));
-    const fullName = profile ? `${profile.Fname} ${profile.Lname}` : "Your profile";
-    const bio = profile?.bio ?? "No bio available.";
-    
-    const [sharesEmailProfile, setSharesEmailProfile] = useState(profile?.sharesEmail ?? false);
-    const [preferredHandoff, setPreferredHandoff] = useState(profile?.PreferredHandOff ?? HAND_OFF_OPTIONS[0]);
-    const [isOpenLibrary, setIsOpenLibrary] = useState(profile?.isOpenLibrary ?? false);
-    const [draftPublicLocationId, setDraftPublicLocationId] = useState(profile?.publicLocationId);
-    const [sharesInstagramProfile, setSharesInstagramProfile] = useState(profile?.sharesInstagram ?? false);
-    const [instagramHandle, setInstagramHandle] = useState(profile?.instagramHandle ?? "");
+    const [preferredHandoff, setPreferredHandoff] =
+        useState<HandoffMethodDto>(authUser?.preferredHandoff ?? "NO_PREFERENCE");
+    const [isOpenLibrary, setIsOpenLibrary] = useState(authUser?.openLibrary ?? false);
+    const [sharesInstagramProfile, setSharesInstagramProfile] = useState(authUser?.sharesInstagram ?? false);
+    const [instagramHandle, setInstagramHandle] = useState(authUser?.instagramHandle ?? "");
     const [isLocationEditorOpen, setIsLocationEditorOpen] = useState(false);
-    const sharesAddressProfile = Boolean(draftPublicLocationId);
-    const address = useSelector((state: RootState) =>
-        draftPublicLocationId ? selectFullLocation(state, draftPublicLocationId, userId) : null,
-    );
-    function notifyUpdate(updatedItem: string) {
-        notifyToast(`${updatedItem} updated successfully.`);
+
+    useEffect(() => {
+        if (locationsStatus === "idle") void dispatch(loadLocations());
+    }, [locationsStatus, dispatch]);
+
+    // The public pointer is server state (GET /api/users/me); the owner sees which saved place it is.
+    const featuredId = authUser?.featuredAddressId ?? null;
+    const featured = locations.find((location) => location.id === featuredId) ?? null;
+    const sharesCity = featuredId !== null;
+
+    async function stopSharingCity() {
+        try {
+            await dispatch(clearPublicLocation()).unwrap();
+            notifyToast("Your city is no longer shared.");
+        } catch (error) {
+            notifyToast(getUiErrorMessage(error), "error");
+        }
+    }
+
+    async function shareCityOf(locationId: LocationIdBrand) {
+        setIsLocationEditorOpen(false);
+        try {
+            await dispatch(setPublicLocation({ id: locationId })).unwrap();
+            notifyToast("Shared city updated.");
+        } catch (error) {
+            notifyToast(getUiErrorMessage(error), "error");
+        }
     }
 
     // Persist the privacy and contact preferences currently selected in the form.
-    function savePrivacySettings() {
+    async function savePrivacySettings() {
         const handle = normalizeInstagramHandle(instagramHandle);
         const handleError = getInstagramHandleError(handle);
         if (handleError) {
@@ -55,21 +78,18 @@ export default function MyProfile() {
             return;
         }
         setInstagramHandle(handle);
-        dispatch(setPublicLocation({
-            userId,
-            locationId: draftPublicLocationId,
-            changes: {
-                isOpenLibrary,
-                sharesEmail: sharesEmailProfile,
+        try {
+            await dispatch(updateUserPrivacy({
+                openLibrary: isOpenLibrary,
                 sharesInstagram: sharesInstagramProfile,
+                preferredHandoff,
                 instagramHandle: handle || undefined,
-                PreferredHandOff: preferredHandoff,
-            },
-        }));
-        notifyUpdate("Privacy settings");
+            })).unwrap();
+            notifyToast("Privacy settings updated successfully.");
+        } catch (error) {
+            notifyToast(getUiErrorMessage(error), "error");
+        }
     }
-
-
 
     return (
         <main className={styles.profilePage}>
@@ -79,10 +99,10 @@ export default function MyProfile() {
 
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>
-                    <img src={profile?.image || DEFAULT_PROFILE_IMAGE} alt={fullName} />
+                    <img src={DEFAULT_PROFILE_IMAGE} alt={fullName} />
                     <p className={styles.eyebrow}>Your ShelfShare profile</p>
                     <h1>{fullName}</h1>
-                    <span className={styles.handle}>@{profile?.username ?? "reader"}</span>
+                    <span className={styles.handle}>@{authUser?.username ?? "reader"}</span>
                     <p>{bio}</p>
                 </aside>
 
@@ -103,31 +123,28 @@ export default function MyProfile() {
                         value={isOpenLibrary}
                         onChange={setIsOpenLibrary}
                     />
-                    <PrivacyRow title="Share my email address" description="Let other readers contact you using your ShelfShare email." value={sharesEmailProfile} onChange={setSharesEmailProfile} />
+
                     <PrivacyRow
-                        title="Share my exact address"
-                        description="Choose a saved profile location to share it. Turning this off removes it from your public profile."
-                        value={sharesAddressProfile}
+                        title="Share my city"
+                        description="Choose one saved location. Only its city is public; your street and numbers are never shown. Changes apply immediately."
+                        value={sharesCity}
                         onChange={(isShared) => {
-                            if (!isShared) {
-                                setDraftPublicLocationId(undefined);
-                            } else if (!draftPublicLocationId) {
-                                setIsLocationEditorOpen(true);
-                            }
+                            if (!isShared) void stopSharingCity();
+                            else if (!sharesCity) setIsLocationEditorOpen(true);
                         }}
                     />
                     <PrivacyRow title="Share my Instagram username" description="Readers can message you on Instagram. No phone number is needed." value={sharesInstagramProfile} onChange={setSharesInstagramProfile} />
 
                     <SharedDetailRow
-                        label={sharesAddressProfile ? "Your address is shared" : "Your address is private"}
-                        isShared={sharesAddressProfile}
-                        value={address ?? "No address available."}
-                        valueLabel="Address"
-                        description={sharesAddressProfile ? "Visitors can see your pickup address." : "People can still contact you about a book."}
+                        label={sharesCity ? "Your city is shared" : "Your city is private"}
+                        isShared={sharesCity}
+                        value={featured ? formatCity(featured.city) : undefined}
+                        valueLabel="City"
+                        description={sharesCity ? "Visitors can see only your city." : "No city is shown on your profile."}
                         icon={<MapPin size={18} />}
-                        action={sharesAddressProfile ? (
+                        action={sharesCity ? (
                             <button type="button" className={styles.addressEditButton} onClick={() => setIsLocationEditorOpen(true)}>
-                                <Pencil size={14} /> Edit
+                                <Pencil size={14} /> Change
                             </button>
                         ) : undefined}
                     />
@@ -137,34 +154,30 @@ export default function MyProfile() {
                         value={normalizeInstagramHandle(instagramHandle) ? `@${normalizeInstagramHandle(instagramHandle)}` : undefined}
                         valueLabel="Instagram"
                         icon={<FaInstagram />}
-                        description={sharesInstagramProfile ? "Visitors can see your Instagram username." : "People can still contact you about a book."}
+                        description={sharesInstagramProfile ? "Visitors can see your Instagram username." : "Private Instagram username."}
                     />
-                    <SharedDetailRow
-                        label={sharesEmailProfile ? "Your email address is shared" : "Your email address is private"}
-                        isShared={sharesEmailProfile}
-                        value={profile?.mail}
-                        valueLabel="Email"
-                        description={sharesEmailProfile ? "Visitors can see your email address." : "People can still contact you about a book."}
-                    />
-
 
                     <div className={styles.contactRow}>
-                        <label className={styles.fieldLabel}>Preferred hand-off<select value={preferredHandoff} onChange={(event) => setPreferredHandoff(event.target.value)}>{HAND_OFF_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select></label>
+                        <label className={styles.fieldLabel}>
+                            Preferred hand-off
+                            <select
+                                value={preferredHandoff}
+                                onChange={(event) => setPreferredHandoff(event.target.value as HandoffMethodDto)}
+                            >
+                                {HAND_OFF_OPTIONS.map((option) => (
+                                    <option key={option} value={option}>{HANDOFF_LABEL[option]}</option>
+                                ))}
+                            </select>
+                        </label>
                         <label className={styles.fieldLabel}>Instagram username (not verified)<input value={instagramHandle} onChange={(event) => setInstagramHandle(event.target.value)} maxLength={31} placeholder="your.username" autoComplete="off" /></label>
                     </div>
                     <button type="button" className={styles.primaryButton} onClick={savePrivacySettings}><Check size={17} /> Save privacy settings</button>
                 </section>
             </section>
             {isLocationEditorOpen && (
-                <Modal onClose={() => setIsLocationEditorOpen(false)} size="large" panelClassName={styles.locationDialog} ariaLabel="Edit profile location">
+                <Modal onClose={() => setIsLocationEditorOpen(false)} size="large" panelClassName={styles.locationDialog} ariaLabel="Choose the location whose city is shared">
                     <AddEditLocation
-                        onSave={(locationId) => {
-                            setDraftPublicLocationId(locationId);
-                            setIsLocationEditorOpen(false);
-                        }}
-                        onLocationDeleted={(locationId) => setDraftPublicLocationId((currentId) =>
-                            currentId === locationId ? undefined : currentId,
-                        )}
+                        onSave={(locationId) => { void shareCityOf(locationId); }}
                         onCancel={() => setIsLocationEditorOpen(false)}
                     />
                 </Modal>

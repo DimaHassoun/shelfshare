@@ -1,31 +1,25 @@
-import type { UserIdBrand } from "../../types/brand.ts";
-import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
-import { useAppSelector } from "../../Store/hooks.ts";
-import { selectShelvesWithBooksByUserId } from "../../Store/sliceBookShelf.ts";
-import styles from "./ComponentLibraryPage.module.css";
 import { useEffect, useState } from "react";
+import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import { fetchShelfBooks } from "../../api/booksShelfApi.ts";
-import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 import type { Book } from "../../types/book.ts";
+import type { ShelfSummary } from "../../types/shelfSummary.ts";
+import styles from "./ComponentLibraryPage.module.css";
 
 type Props = {
-  userId: UserIdBrand;
+  shelves: ShelfSummary[];
+  /** True only once the shelf list has been answered by the server. */
+  isLoaded: boolean;
   isOwner?: boolean;
-  isOpenLip?: boolean;
 };
 
 const PREVIEW_FETCH_SIZE = 50;
 
-export default function ShelfList({ userId, isOwner = false, isOpenLip }: Props) {
-  const shelves = useAppSelector((state) => selectShelvesWithBooksByUserId(state, userId));
+export default function ShelfList({ shelves, isLoaded, isOwner = false }: Props) {
   const [previews, setPreviews] = useState<Record<string, { books: Book[]; total: number }>>({});
-  const { items: ownShelfSummaries, status: ownShelvesStatus } = useAppSelector(selectOwnShelves);
-  const hasNoShelves = isOwner
-    ? ownShelvesStatus === "succeeded" && ownShelfSummaries.length === 0
-    : shelves.length === 0;
+  const hasNoShelves = isLoaded && shelves.length === 0;
+
   useEffect(() => {
-    if (!isOwner) return;
-    const controllers = ownShelfSummaries.map((shelf) => {
+    const controllers = shelves.map((shelf) => {
       const controller = new AbortController();
       void fetchShelfBooks(shelf.id, {
         page: 0,
@@ -41,29 +35,21 @@ export default function ShelfList({ userId, isOwner = false, isOpenLip }: Props)
       return controller;
     });
     return () => controllers.forEach((controller) => controller.abort());
-  }, [isOwner, ownShelfSummaries]);
+  }, [shelves]);
 
   return (
     <div className={styles.personalShelves}>
       {hasNoShelves && (
         <div className={styles.libraryEmpty}>
-          <h2>
-            {!isOwner && !isOpenLip
-              ? "Privacy mode on"
-              : !isOwner && isOpenLip
-                ? "Empty library"
-                : "Build your first shelf"}
-          </h2>
+          <h2>{isOwner ? "Build your first shelf" : "No shelves shared yet"}</h2>
           <p>
-            {!isOwner && !isOpenLip
-              ? "This reader has no publicly shared library yet."
-              : !isOwner && isOpenLip
-                ? "No shelves shared yet."
-                : "Create a shelf, then add a photo of a real book you're ready to share."}
+            {isOwner
+              ? "Create a shelf, then add a photo of a real book you're ready to share."
+              : "This reader has not put any shelf on display yet."}
           </p>
         </div>
       )}
-      {isOwner && ownShelfSummaries.map((shelf) => (
+      {shelves.map((shelf) => (
         <ShelfRow
           key={shelf.id}
           books={previews[shelf.id]?.books ?? []}
@@ -72,10 +58,6 @@ export default function ShelfList({ userId, isOwner = false, isOpenLip }: Props)
           total={previews[shelf.id]?.total}
         />
       ))}
-      {isOpenLip && (shelves.map(({ shelf, Books }) => (
-        <ShelfRow key={shelf.id} books={Books} bookshelf={shelf} FullVisible={false} />
-      )))}
-
     </div>
   );
 }

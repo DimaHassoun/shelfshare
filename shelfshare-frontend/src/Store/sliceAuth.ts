@@ -7,6 +7,7 @@ import type { LoginRequestDto, MyUserDto, SignupRequestDto } from "../api/dto.ts
 import type { RootState } from "./store.ts";
 import { updateUserFullName } from "./sliceUsersProfile.ts";
 import { notifyToast } from "../utils/toastEvents.ts";
+import { updateUserPrivacy } from "./sliceUsersPrivacy.ts";
 
 /** Authentication lifecycle states exposed to the rest of the application. */
 export type AuthStatus = "checking" | "authenticated" | "pendingDeletion" | "anonymous" | "unavailable";
@@ -137,6 +138,18 @@ function getAuthStatus(user: MyUserDto | null): AuthStatus {
     : "authenticated";
 }
 
+/** Re-reads the owner view (for example after the public location changed). A failure keeps the old user. */
+export const refreshMe = createAsyncThunk<MyUserDto | null, void>(
+  "auth/refreshMe",
+  async () => {
+    try {
+      return await fetchMe();
+    } catch {
+      return null;
+    }
+  },
+);
+
 /** Keeps the current user and authentication status in sync with completed auth requests. */
 const slice = createSlice({
   name: "auth",
@@ -176,6 +189,15 @@ const slice = createSlice({
         s.status = getAuthStatus(a.payload);
       })
       .addCase(updateUserFullName.fulfilled, (s, a) => {
+        s.user = a.payload;
+        s.status = getAuthStatus(a.payload);
+      })
+      .addCase(updateUserPrivacy.fulfilled, (s, a) => {
+        s.user = a.payload;
+        s.status = getAuthStatus(a.payload);
+      })
+      .addCase(refreshMe.fulfilled, (s, a) => {
+        if (!a.payload) return;
         s.user = a.payload;
         s.status = getAuthStatus(a.payload);
       });
