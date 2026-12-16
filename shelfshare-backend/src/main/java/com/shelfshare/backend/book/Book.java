@@ -96,6 +96,10 @@ public class Book {
         return owner.getId();
     }
 
+    public String getOwnerUsername() {
+        return owner.getUsername();
+    }
+
     public String getTitle() {
         return title;
     }
@@ -154,7 +158,7 @@ public class Book {
      */
     private static Set<Genre> copyOfValidGenres(Set<Genre> genres) {
         if (genres == null) {
-             throw new IllegalArgumentException(MSG_INVALID_GENRES);
+            throw new IllegalArgumentException(MSG_INVALID_GENRES);
         }
         boolean hasNull = genres.stream().anyMatch(Objects::isNull);
         if (hasNull || genres.size() > MAX_GENRES) {

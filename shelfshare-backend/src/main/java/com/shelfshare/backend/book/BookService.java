@@ -107,4 +107,25 @@ public class BookService {
         Book toDelete = getOwnedByIdForUpdate(id);
         bookRepository.delete(toDelete);
     }
+
+    /*
+     * Loads full responses (with genres) for a page of ids that another feature
+     * already selected and authorized, in the SAME order as the id list.
+     * Callers must pass ids that came from a visibility-checked query.
+     */
+    @Transactional(readOnly = true)
+    public List<BookResponse> getResponsesInOrder(List<String> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        Map<String, Book> byId = new HashMap<>();
+        for (Book book : bookRepository.findWithGenresByIdIn(ids)) {
+            byId.put(book.getId(), book);
+        }
+        return ids.stream()
+                .map(byId::get)
+                .filter(Objects::nonNull)
+                .map(BookResponse::from)
+                .toList();
+    }
 }

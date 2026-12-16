@@ -29,6 +29,7 @@ import com.shelfshare.backend.common.PageRules;
 import com.shelfshare.backend.common.ResourceNotFoundException;
 import com.shelfshare.backend.common.SearchPattern;
 import com.shelfshare.backend.shelf.Shelf;
+import com.shelfshare.backend.shelf.ShelfResponse;
 import com.shelfshare.backend.shelf.ShelfService;
 import com.shelfshare.backend.user.User;
 import com.shelfshare.backend.user.UserService;
@@ -144,9 +145,9 @@ public class BookShelfService {
             Sort.Direction direction, BookStatus status, Genre genre, String search) {
         Pageable pageable = PageRules.of(page, size, sort.toSort(direction));
         String pattern = SearchPattern.of(search);
-        Shelf shelf = shelfService.getVisibleById(shelfId);
+        ShelfResponse shelf = shelfService.getVisibleById(shelfId);
 
-        Page<String> ids = bookShelfRepository.pageBookIds(shelf.getId(), status, genre, pattern, pageable);
+        Page<String> ids = bookShelfRepository.pageBookIds(shelf.id(), status, genre, pattern, pageable);
         if (ids.isEmpty()) {
             return PageResponse.of(List.of(), ids);
         }
@@ -173,6 +174,15 @@ public class BookShelfService {
     public PageResponse<ShelfSummaryResponse> getOwnShelves(int page, int size) {
         Pageable pageable = PageRules.of(page, size, OWN_SHELVES_SORT);
         Page<ShelfSummaryResponse> result = bookShelfRepository.pageOwnSummaries(currentUser.id(), pageable);
+        return PageResponse.of(result.getContent(), result);
+    }
+
+    /** Not Current user shelves */
+    @Transactional(readOnly = true)
+    public PageResponse<ShelfSummaryResponse> getShelvesOfUser(String username, int page, int size) {
+        Pageable pageable = PageRules.of(page, size, OWN_SHELVES_SORT);
+        User owner = userService.getByUsername(username); // 404 unless open library AND ACTIVE
+        Page<ShelfSummaryResponse> result = bookShelfRepository.pageOwnSummaries(owner.getId(), pageable);
         return PageResponse.of(result.getContent(), result);
     }
 }

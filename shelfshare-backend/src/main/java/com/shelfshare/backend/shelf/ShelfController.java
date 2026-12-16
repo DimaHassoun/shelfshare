@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
 import jakarta.validation.Valid;
 
 @RestController
@@ -27,26 +26,19 @@ public class ShelfController {
 
     @GetMapping("/{id}")
     public ShelfResponse getShelf(@PathVariable UUID id) {
-                return toResponse(shelfService.getVisibleById(id.toString()));
+        return shelfService.getVisibleById(id.toString());
     }
 
     @PostMapping
     public ResponseEntity<ShelfResponse> createShelf(@Valid @RequestBody ShelfRequest request) {
-        Shelf created = shelfService.create(request);
-        ShelfResponse response = toResponse(created);
-        URI location = URI.create("/api/shelves/" + created.getId());
+        ShelfResponse response = shelfService.create(request);
+        URI location = URI.create("/api/shelves/" + response.id());
         return ResponseEntity.created(location).body(response);
     }
 
     @PutMapping("/{id}")
     public ShelfResponse updateShelf(@PathVariable UUID id, @Valid @RequestBody ShelfRequest request) {
-        return toResponse(shelfService.update(id.toString(), request));
+        return shelfService.update(id.toString(), request);
     }
 
-    private ShelfResponse toResponse(Shelf shelf) {
-        return new ShelfResponse(
-                shelf.getId(),
-                shelf.getName(),
-                shelf.getOwnerId());
-    }
 }

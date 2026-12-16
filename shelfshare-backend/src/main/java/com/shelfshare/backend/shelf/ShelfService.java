@@ -41,9 +41,9 @@ public class ShelfService {
      * library is open. Anything else looks exactly like a missing shelf (404).
      */
     @Transactional(readOnly = true)
-    public Shelf getVisibleById(String id) {
-        return shelfRepository.findVisibleById(id, currentUser.id())
-                .orElseThrow(() -> new ResourceNotFoundException("Shelf", id));
+    public ShelfResponse getVisibleById(String id) {
+        return toResponse(shelfRepository.findVisibleById(id, currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException("Shelf", id)));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -61,7 +61,7 @@ public class ShelfService {
     }
 
     @Transactional
-    public Shelf create(ShelfRequest request) {
+    public ShelfResponse create(ShelfRequest request) {
         User owner = userService.getById(currentUser.id());
         // Friendly answer for the normal case; the unique index decides in a race.
         if (shelfRepository.countByOwnerAndName(owner.getId(), request.name()) > 0) {
@@ -70,14 +70,16 @@ public class ShelfService {
         try {
             // Flush now, so a duplicate fails inside this method and can be translated
             // here.
-            return shelfRepository.saveAndFlush(new Shelf(request.name(), owner));
+            Shelf created = shelfRepository.saveAndFlush(new Shelf(request.name(), owner));
+            return toResponse(created);
         } catch (DataIntegrityViolationException e) {
             throw translate(e);
         }
+
     }
 
     @Transactional
-    public Shelf update(String id, ShelfRequest request) {
+    public ShelfResponse update(String id, ShelfRequest request) {
         Shelf shelf = getOwnedById(id);
         if (shelfRepository.countByOwnerAndNameExcluding(shelf.getOwnerId(), request.name(), shelf.getId()) > 0) {
             throw nameTaken();
@@ -88,7 +90,7 @@ public class ShelfService {
         } catch (DataIntegrityViolationException e) {
             throw translate(e);
         }
-        return shelf;
+        return toResponse(shelf);
     }
 
     /*
@@ -121,5 +123,13 @@ public class ShelfService {
             return nameTaken();
         }
         return e;
+    }
+
+    private ShelfResponse toResponse(Shelf shelf) {
+        return new ShelfResponse(
+                shelf.getId(),
+                shelf.getName(),
+                shelf.getOwnerId(),
+                shelf.getOwnerUsername());
     }
 }
