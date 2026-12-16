@@ -7,6 +7,16 @@ import usersSliceReducer from "./sliceUsers"
 import sidebarSliceReducer from "./sliceSideBar"
 import ownShelvesReducer from "./sliceOwnShelves.ts";
 import authReducer, { sessionEnded } from "./sliceAuth.ts";
+import usersProfileReducer from "./sliceUsersProfile.ts";
+import usersPrivacyReducer from "./sliceUsersPrivacy.ts";
+import connectionReducer from "./sliceConnection.ts";
+import booksShelfReducer from "./sliceBooksShelf.ts"
+import bookDetailReducer from "./sliceBooks.ts"
+import ownerBooksReducer from "./sliceOwnerBooks.ts"
+import visitedLibraryReducer from "./sliceVisitedLibrary.ts";
+import discoverReducer from "./sliceDiscover.ts";
+import citiesReducer from "./sliceCities.ts"
+import discoverBooksReducer from "./sliceDiscoverBooks.ts";
 
 const appReducer = combineReducers({
     linkBookSelf: shelfsbooksSliceReducer,
@@ -17,6 +27,16 @@ const appReducer = combineReducers({
     sidebar: sidebarSliceReducer,
     ownShelves: ownShelvesReducer,
     auth: authReducer,
+    usersProfile: usersProfileReducer,
+    usersPrivacy: usersPrivacyReducer,
+    connection: connectionReducer,
+    booksShelf: booksShelfReducer,
+    bookDetail: bookDetailReducer,
+    ownerBooks: ownerBooksReducer,
+    visitedLibrary: visitedLibraryReducer,
+    discover: discoverReducer,
+    cities: citiesReducer,
+    discoverBooks: discoverBooksReducer,
 });
 
 /**

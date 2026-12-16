@@ -1,17 +1,19 @@
 import { ArrowUpDown, ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { genreOptions } from "../../types/genres.ts";
-import type { BookFilters } from "../../hooks/useBookFilters.ts";
+import type { BookFilters } from "./bookFilters.ts";
 import styles from "./FullShelfPage.module.css";
 
 type Props = {
   filters: BookFilters;
   setFilter: Dispatch<SetStateAction<BookFilters>>;
   clearFilters: () => void;
+  onSearchChange: (value: string) => void;
+  onRefineToggle: () => void;
 };
 
 /** Search, sort, and refine controls for the current shelf's books. */
-export default function ShelfFilterBar({ filters, setFilter, clearFilters }: Props) {
+export default function ShelfFilterBar({ filters, setFilter, clearFilters, onSearchChange, onRefineToggle }: Props) {
   return (
     <>
       <div className={styles.filterBar}>
@@ -20,7 +22,7 @@ export default function ShelfFilterBar({ filters, setFilter, clearFilters }: Pro
           <input
             type="search"
             value={filters.searchTerm}
-            onChange={(event) => setFilter((current) => ({ ...current, searchTerm: event.target.value }))}
+            onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search by title or author..."
             aria-label="Search by title or author"
           />
@@ -52,7 +54,7 @@ export default function ShelfFilterBar({ filters, setFilter, clearFilters }: Pro
         <button
           type="button"
           className={styles.refineButton}
-          onClick={() => setFilter((current) => ({ ...current, isRefineOpen: !current.isRefineOpen }))}
+          onClick={onRefineToggle}
           aria-expanded={filters.isRefineOpen}
         >
           <SlidersHorizontal size={14} /> Refine

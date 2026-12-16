@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
-import { selectUserById } from "../../Store/sliceUsers.ts";
-import { selectBookCountByUserID } from "../../Store/sliceBook.ts";
+import { useAppSelector } from "../../Store/hooks.ts";
+import { selectOwnerBookCount } from "../../Store/sliceOwnerBooks.ts";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
 import AddOrEditShelf from "../../components/AddOrEditShelf/AddOrEditShelf.tsx";
 import Modal from "../../components/Modal/Modal.tsx";
@@ -11,32 +10,35 @@ import useCreateShelf from "../../hooks/useCreateShelf.ts";
 import MyLibraryHeader from "./MyLibraryHeader.tsx";
 import ShelfList from "./ShelfList.tsx";
 import styles from "./ComponentLibraryPage.module.css";
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
+import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
+import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 
 export default function MyLibraryPage() {
   const navigate = useNavigate();
-  const userId = useCurrentUserId();
-  const currentUser = useAppSelector((state) => selectUserById(state, userId));
-  const bookCount = useAppSelector((state) => selectBookCountByUserID(state, userId));
+  // Loaded by the Sidebar (always mounted in the layout); the real server count.
+  const bookCount = useAppSelector(selectOwnerBookCount) ?? 0;
   const [isAddingShelf, setIsAddingShelf] = useState(false);
   const { isAddBookOpen, openAddBook, closeAddBook, saveBookToShelf, saveExistingBooksToShelf } =
-    useAddBookModal(userId);
-
+    useAddBookModal();
+  const authUser = useAppSelector(selectAuthUser);
+  const { items: ownShelves, status: ownShelvesStatus } = useAppSelector(selectOwnShelves);
   // Creates the shelf on the server and closes the form only after success.
   const saveNewShelf = useCreateShelf(() => setIsAddingShelf(false));
 
   return (
     <div className={styles.libraryPage}>
       <MyLibraryHeader
-        userName={currentUser?.Fname ?? "Reader"}
-        bio={currentUser?.bio ?? "No bio available."}
+        userName={authUser?.firstName ?? "Reader"}
+        bio={authUser?.bio ?? "No bio available."}
         bookCount={bookCount}
-        image={currentUser?.image}
+        image={DEFAULT_PROFILE_IMAGE}
         onAddBook={openAddBook}
-        onViewProfile={() => navigate(`/users/${encodeURIComponent(currentUser?.username ?? "")}/profile`)}
+        onViewProfile={() => navigate(`/users/${encodeURIComponent(authUser?.username ?? "")}/profile`)}
         onCreateShelf={() => setIsAddingShelf(true)}
       />
 
-      <ShelfList userId={userId} isOwner />
+      <ShelfList shelves={ownShelves} isLoaded={ownShelvesStatus === "succeeded"} isOwner />
 
       {isAddBookOpen && (
         <Modal onClose={closeAddBook} size="wide" closeOnBackdrop={false} panelClassName={styles.bookModal} ariaLabel="Add a book">

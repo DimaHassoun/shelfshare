@@ -21,6 +21,7 @@ import com.shelfshare.backend.book.BookRequest;
 import com.shelfshare.backend.book.BookResponse;
 import com.shelfshare.backend.book.BookStatus;
 import com.shelfshare.backend.book.Genre;
+import com.shelfshare.backend.book.BookSort;
 import com.shelfshare.backend.common.PageResponse;
 import com.shelfshare.backend.common.PageRules;
 

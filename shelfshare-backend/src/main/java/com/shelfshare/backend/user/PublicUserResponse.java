@@ -15,10 +15,11 @@ public record PublicUserResponse(
         String bio,
         boolean openLibrary,
         HandoffMethod preferredHandoff,
-        String city,
+        String cityNameEn,
+        String cityNameHe,
         String instagramHandle) {
 
-    public static PublicUserResponse from(User user, String city) {
+    public static PublicUserResponse from(User user, String cityNameEn, String cityNameHe) {
         boolean openLibrary = user.isOpenLibrary();
         return new PublicUserResponse(
                 user.getUsername(),
@@ -27,7 +28,8 @@ public record PublicUserResponse(
                 user.getBio(),
                 openLibrary,
                 openLibrary ? user.getPreferredHandoff() : null,
-                openLibrary ? city : null,
+                openLibrary ? cityNameEn : null,
+                openLibrary ? cityNameHe : null,
                 openLibrary && user.isSharesInstagram() ? user.getInstagramHandle() : null);
     }
 }

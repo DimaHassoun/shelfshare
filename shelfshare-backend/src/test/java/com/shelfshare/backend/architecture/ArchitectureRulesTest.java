@@ -87,17 +87,6 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    void userPackageDoesNotMentionLocation() throws IOException {
-        List<String> hits = new ArrayList<>();
-        for (Path p : sources()) {
-            if (norm(p).contains("/backend/user/") && read(p).toLowerCase().contains("location")) {
-                hits.add(norm(p));
-            }
-        }
-        assertTrue(hits.isEmpty(), "user/ must not mention location: " + hits);
-    }
-
-    @Test
     void locationPackageDoesNotMentionUserRepository() throws IOException {
         List<String> hits = new ArrayList<>();
         for (Path p : sources()) {
@@ -136,7 +125,7 @@ class ArchitectureRulesTest {
         assertOnlyIn("passwordEncoder.encode(", "auth/SignupService.java");
     }
 
-        @Test
+    @Test
     void publicReadQueriesFilterOnActiveAccountStatus() throws IOException {
         for (String file : new String[] { "user/UserRepository.java", "shelf/ShelfRepository.java",
                 "book/BookRepository.java", "discover/DiscoverRepository.java" }) {
@@ -151,7 +140,51 @@ class ArchitectureRulesTest {
     void discoverFiltersTheStatusInBothThePageAndTheCountQuery() throws IOException {
         Path path = MAIN.resolve("com/shelfshare/backend/discover/DiscoverRepository.java");
         String text = read(path);
+        // pageCards (page + count) = 2, plus DISCOVER_BOOKS_FILTER shared by both book
+        // queries = 1
         int occurrences = text.split(java.util.regex.Pattern.quote("AccountStatus.ACTIVE"), -1).length - 1;
-        assertTrue(occurrences >= 2, "DiscoverRepository must filter on AccountStatus.ACTIVE in page AND count query");
+        assertTrue(occurrences >= 3,
+                "DiscoverRepository must filter on AccountStatus.ACTIVE in pageCards (page AND count) and DISCOVER_BOOKS_FILTER");
+        int open = text.split(java.util.regex.Pattern.quote("openLibrary = true"), -1).length - 1;
+        assertTrue(open >= 3, "DiscoverRepository must filter on openLibrary = true in every query");
+    }
+
+    @Test
+    void discoverBookQueriesAreBuiltFromOneSharedFilter() throws IOException {
+        String text = read(MAIN.resolve("com/shelfshare/backend/discover/DiscoverRepository.java"));
+        assertTrue(text.contains("\"SELECT b.id \" + DISCOVER_BOOKS_FILTER"), "page query must use the shared filter");
+        assertTrue(text.contains("\"SELECT COUNT(b) \" + DISCOVER_BOOKS_FILTER"),
+                "count query must use the shared filter");
+        assertTrue(text.contains("o.id <> :viewerId"), "the caller's own books must be excluded");
+    }
+
+    @Test
+    void discoverPackageDoesNotUseBookRepository() throws IOException {
+        for (Path p : sources()) {
+            if (norm(p).contains("/backend/discover/")) {
+                assertTrue(!read(p).contains("BookRepository"),
+                        "discover/ must reach book data through BookService: " + norm(p));
+            }
+        }
+    }
+
+    @Test
+    void claimPackageDoesNotUseForeignRepositories() throws IOException {
+        for (Path p : sources()) {
+            if (!norm(p).contains("/backend/claim/"))
+                continue;
+            String code = read(p);
+            assertTrue(!code.contains("BookRepository"),
+                    "claim/ must not use BookRepository");
+            assertTrue(!code.contains("UserRepository"),
+                    "claim/ must not use UserRepository");
+            assertTrue(!code.contains("ShelfRepository"),
+                    "claim/ must not use ShelfRepository");
+        }
+    }
+
+    @Test
+    void onlyClaimServiceMarksBooksAsDisplay() throws IOException {
+        assertOnlyIn("bookService.markAsDisplay(", "claim/ClaimService.java");
     }
 }

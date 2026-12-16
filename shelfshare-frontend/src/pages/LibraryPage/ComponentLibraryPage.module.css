@@ -51,13 +51,12 @@
     grid-template-columns: minmax(0, 1fr) 280px;
     gap: 48px;
     align-items: end;
-    padding: 4px 5% 42px;
 }
 
 .heading {
     margin-top: 13px;
     font-family: var(--font-display);
-    font-size: clamp(42px, 5.7vw, 72px);
+    font-size: clamp(22px, 5.7vw, 52px);
     line-height: 0.98;
     letter-spacing: -0.04em;
 }
@@ -176,12 +175,7 @@
     font-style: italic;
 }
 
-/* Shelves + empty state */
-
-.personalShelves {
-    margin-top: 50px;
-}
-
+/* empty state */
 .libraryEmpty {
     margin: 55px auto;
     padding: 55px 24px;
@@ -275,7 +269,7 @@
     }
 
     .heading {
-        font-size: clamp(34px, 9vw, 42px);
+        font-size: clamp(14px, 9vw, 22px);
     }
 
     .subtext {
@@ -321,10 +315,6 @@
     .shelfManagement form button {
         justify-content: center;
         align-self: flex-start;
-    }
-
-    .personalShelves {
-        margin-top: 32px;
     }
 
     .libraryEmpty {

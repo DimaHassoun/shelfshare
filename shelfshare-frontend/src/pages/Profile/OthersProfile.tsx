@@ -1,133 +1,137 @@
-import { useSelector } from "react-redux";
-import { ArrowLeft, Globe, MapPin, ShieldCheck, Lock } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Globe, MapPin, ShieldCheck } from "lucide-react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { FaInstagram } from "react-icons/fa";
 import styles from "./Profile.module.css";
-import { selectUserByUsername } from "../../Store/sliceUsers.ts";
-import { selectFullLocation } from "../../Store/sliceLocation.ts";
-import type { RootState } from "../../Store/store.ts";
 import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
+import { HANDOFF_LABEL } from "../../constants/handOffOptions.ts";
 import { toInstagramUrl } from "../../types/users.ts";
-import { FaInstagram } from "react-icons/fa";
-/** An optional username override; otherwise the username is read from the route. */
-type Props = {
-    username?: string;
-};
+import { fetchPublicUser } from "../../api/publicUserApi.ts";
+import { toUiError, type UiError } from "../../api/http.ts";
+import type { PublicUserDto } from "../../api/dto.ts";
+import { useAppSelector } from "../../Store/hooks.ts";
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
 
-/** Displays another reader's profile and the details they chose to share. */
-export default function OthersProfile({ username }: Props) {
+type Loaded = { username: string; profile: PublicUserDto | null; error: UiError | null };
+
+/** Another reader's public profile. Only what the server sends is shown; a closed library is a 404. */
+export default function OthersProfile() {
     const navigate = useNavigate();
-    const routeParams = useParams<{ username: string }>();
-    const profileUsername = username ?? routeParams.username;
+    const { username: usernameParam = "" } = useParams();
+    const username = usernameParam.toLowerCase();
+    const authUser = useAppSelector(selectAuthUser);
+    const isSelf = authUser?.username === username;
+    // Keyed by username, so the previous reader is never shown while the next one loads.
+    const [loaded, setLoaded] = useState<Loaded | null>(null);
 
-    // Find the requested reader by the explicit username or route parameter.
-    const requestedUser = useSelector((state: RootState) =>
-        selectUserByUsername(state, profileUsername),
+    useEffect(() => {
+        if (isSelf || !username) return;
+        const controller = new AbortController();
+        fetchPublicUser(username, controller.signal)
+            .then((profile) => setLoaded({ username, profile, error: null }))
+            .catch((error: unknown) => {
+                if (!controller.signal.aborted) setLoaded({ username, profile: null, error: toUiError(error) });
+            });
+        return () => controller.abort();
+    }, [username, isSelf]);
+
+    if (isSelf) return <Navigate to="/settings/privacy" replace />;
+
+    const current = loaded?.username === username ? loaded : null;
+    const back = (
+        <button type="button" className={styles.backButton} onClick={() => navigate("/discover")}>
+            <ArrowLeft size={16} /> Back to discover
+        </button>
     );
-    const address = useSelector((state: RootState) =>
-        requestedUser?.isOpenLibrary && requestedUser.publicLocationId
-            ? selectFullLocation(state, requestedUser.publicLocationId, requestedUser.id)
-            : null,
-    );
 
-
-    const fullName = requestedUser ? `${requestedUser.Fname} ${requestedUser.Lname}` : "Your profile";
-    const bio = requestedUser?.bio ?? "No bio available.";
-    const isOpenLibrary = requestedUser?.isOpenLibrary ?? false;
-    const sharesEmailProfile = isOpenLibrary && (requestedUser?.sharesEmail ?? false);
-    const preferredHandoff = isOpenLibrary ? requestedUser?.PreferredHandOff : undefined;
-    const hasPreferredHandoff = Boolean(preferredHandoff && preferredHandoff !== "No Preference");
-    const sharesAddressProfile = Boolean(isOpenLibrary && requestedUser?.publicLocationId && address);
-    const instagramHandle = isOpenLibrary && requestedUser?.sharesInstagram ? requestedUser.instagramHandle ?? "" : "";
-    const sharesInstagramProfile = Boolean(instagramHandle);
-
-    // Show a dedicated not-found state instead of rendering incomplete profile details.
-    if (!requestedUser) {
+    if (!current) {
+        return <main className={styles.profilePage}>{back}<p>Loading profile…</p></main>;
+    }
+    if (!current.profile) {
+        const notFound = current.error?.kind === "notFound";
         return (
             <main className={styles.profilePage}>
-                <button type="button" className={styles.backButton} onClick={() => navigate("/discover")}>
-                    <ArrowLeft size={16} /> Back to my discover
-                </button>
+                {back}
                 <section className={styles.privacyCard}>
-                    <h1>Profile not found</h1>
-                    <p>We could not find a reader with that username.</p>
+                    <h1>{notFound ? "Profile not found" : "Couldn't load this profile"}</h1>
+                    <p>{notFound ? "We could not find a reader with that username." : (current.error?.message ?? "Please try again.")}</p>
                 </section>
             </main>
         );
     }
 
+    const profile = current.profile;
+    const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || profile.username;
+    const city = profile.cityNameEn
+        ? `${profile.cityNameEn}${profile.cityNameHe ? ` · ${profile.cityNameHe}` : ""}`
+        : undefined;
+    const instagram = profile.instagramHandle;
+    const handoff = profile.preferredHandoff && profile.preferredHandoff !== "NO_PREFERENCE"
+        ? HANDOFF_LABEL[profile.preferredHandoff]
+        : undefined;
+    const libraryPath = `/users/${encodeURIComponent(profile.username)}`;
+
     return (
         <main className={styles.profilePage}>
-            <button type="button" className={styles.backButton} onClick={() => navigate("/discover")}>
-                <ArrowLeft size={16} /> Back to my discover
-            </button>
-
+            {back}
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>
-                    <img src={requestedUser.image || DEFAULT_PROFILE_IMAGE} alt={fullName} />
-                    <p className={styles.eyebrow}>{`${requestedUser.username}'s ShelfShare profile`}</p>
+                    <img src={DEFAULT_PROFILE_IMAGE} alt={fullName} />
+                    <p className={styles.eyebrow}>{`${profile.username}'s ShelfShare profile`}</p>
                     <h1>{fullName}</h1>
-                    <span className={styles.handle}>@{requestedUser.username ?? "reader"}</span>
-                    <p>{bio}</p>
-
+                    <span className={styles.handle}>@{profile.username}</span>
+                    <p>{profile.bio ?? "No bio available."}</p>
+                    <button type="button" className={styles.backButton} onClick={() => navigate(libraryPath)}>
+                        View library
+                    </button>
                 </aside>
 
-                {/* Only show contact details that the reader has chosen to share. */}
                 <section className={styles.privacyCard}>
                     <div className={styles.privacyTitle}>
                         <div>
                             <p className={styles.eyebrow}><ShieldCheck size={14} /> Library privacy</p>
                             <h2>Take a look.</h2>
-                            <p>{`${requestedUser?.username ?? "reader"}'s preferences`}</p>
+                            <p>{`${profile.username}'s preferences`}</p>
                         </div>
                         <ShieldCheck className={styles.privacyShield} size={24} />
                     </div>
 
                     <SharedDetailRow
-                        label={isOpenLibrary ? "User has an open library" : "User library is closed"}
-                        isShared={isOpenLibrary}
+                        label="User has an open library"
+                        isShared
                         showStatus={false}
-                         icon={isOpenLibrary ? <Globe size={18} /> : <Lock size={18} />}
+                        icon={<Globe size={18} />}
                     />
                     <SharedDetailRow
-                        label={sharesAddressProfile ? "User address is shared" : "User address is private"}
-                        isShared={sharesAddressProfile}
-                        value={address ?? "No address available."}
-                        valueLabel="Address"
-                        description={sharesAddressProfile ? "Visitors can see the user's pickup address." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
+                        label={city ? "User city is shared" : "User city is private"}
+                        isShared={Boolean(city)}
+                        value={city}
+                        valueLabel="City"
+                        description={city ? "Only the city is public. The street is never shown." : "People can still contact the user about a book."}
                         icon={<MapPin size={18} />}
                     />
                     <SharedDetailRow
-                        label={sharesInstagramProfile ? "User Instagram username is shared" : "User Instagram username is private"}
-                        isShared={sharesInstagramProfile}
-                        value={sharesInstagramProfile ? `@${instagramHandle}` : undefined}
+                        label={instagram ? "User Instagram username is shared" : "User Instagram username is private"}
+                        isShared={Boolean(instagram)}
+                        value={instagram ? `@${instagram}` : undefined}
                         valueLabel="Instagram (not verified)"
-                        description={sharesInstagramProfile ? "Visitors can message the user on Instagram." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
-                        action={sharesInstagramProfile ? (
-                            <a href={toInstagramUrl(instagramHandle)} target="_blank" rel="noopener noreferrer">Open</a>
+                        description={instagram ? "Visitors can message the user on Instagram." : "People can still contact the user about a book."}
+                        action={instagram ? (
+                            <a href={toInstagramUrl(instagram)} target="_blank" rel="noopener noreferrer">Open</a>
                         ) : undefined}
                         icon={<FaInstagram />}
                     />
                     <SharedDetailRow
-                        label={sharesEmailProfile ? "User email address is shared" : "User email address is private"}
-                        isShared={sharesEmailProfile}
-                        value={sharesEmailProfile ? requestedUser.mail : undefined}
-                        valueLabel="Email"
-                        description={sharesEmailProfile ? "Visitors can see the user's email address." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
-                    />
-                    <SharedDetailRow
-                        label={hasPreferredHandoff ? "User prefers hand-off" : "User does not prefer hand-off"}
-                        isShared={hasPreferredHandoff}
-                        value={preferredHandoff}
+                        label={handoff ? "User prefers hand-off" : "User does not prefer hand-off"}
+                        isShared={Boolean(handoff)}
+                        value={handoff}
                         valueLabel="Preferred hand-off"
-                        description={hasPreferredHandoff ? "Visitors can see the user's preferred hand-off method." : isOpenLibrary ? "People can still contact the user about a book." : "Private library"}
+                        description={handoff ? "Visitors can see the user's preferred hand-off method." : "No preference set."}
                         showStatus={false}
                     />
-
-
                 </section>
             </section>
-
-        </main >
+        </main>
     );
 }

@@ -49,4 +49,8 @@ public class Shelf {
     public String getOwnerId() {
         return this.owner.getId();
     }
+
+    public String getOwnerUsername() {
+        return this.owner.getUsername();
+    }
 }

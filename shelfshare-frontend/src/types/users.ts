@@ -16,6 +16,20 @@ export type User = {
   bio?: string;
 };
 
+const MAX_NAME_LENGTH = 50;
+
+/**
+ * Same rules as the server (SignupRequest and ProfileFirstnameLastnameUpdateRequest):
+ * required, at most 50 characters, no whitespace at all. The value is NOT trimmed here:
+ * the server validates the raw value, so a trailing space is an error on both sides.
+ */
+export const getNameError = (name: string, label: "First name" | "Last name"): string | null => {
+  if (!name.trim()) return `${label} is required`;
+  if (name.length > MAX_NAME_LENGTH) return `${label} must be at most ${MAX_NAME_LENGTH} characters`;
+  if (/\s/.test(name)) return `${label} must not contain spaces`;
+  return null;
+};
+
 const MIN_PASSWORD_LENGTH = 12;
 const MAX_PASSWORD_LENGTH = 128;
 
@@ -35,6 +49,28 @@ export const getPasswordError = (password: string): string | null => {
 
   return null;
 };
+
+export const getEmailError = (mail: string): string | null => {
+  const normalized = normalizeEmail(mail);
+
+  if (!normalized) {
+    return "Email is required";
+  }
+
+  if (normalized.length > 254) {
+    return "Email must be at most 254 characters";
+  }
+
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalized)) {
+    return "Invalid email address";
+  }
+
+  return null;
+};
+
+/** NFKC, trim and lower-case, exactly like SignupRequest. */
+export const normalizeEmail = (mail: string): string =>
+  mail.normalize("NFKC").trim().toLowerCase();
 
 // Username: 3–30 English letters, numbers, or underscores.
 // Uppercase and lowercase letters are allowed.

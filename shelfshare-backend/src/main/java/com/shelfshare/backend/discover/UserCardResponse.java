@@ -13,6 +13,7 @@ public record UserCardResponse(
         String firstName,
         String lastName,
         String bio,
-        String city,
+        String cityNameEn,
+        String cityNameHe,
         long freeBookCount) {
 }

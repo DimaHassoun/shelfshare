@@ -22,18 +22,18 @@ public record SignupRequest(
 
         @NotNull(message = "Password is required") String password,
 
-        @NotBlank(message = "First name is required") @Size(max = 50, message = "First name must be at most 50 characters") String firstName,
+        @NotBlank(message = "First name is required") @Size(max = 50, message = "First name must be at most 50 characters") @Pattern(regexp = NAME_REGEX, message = "First name must not contain whitespace") String firstName,
 
-        @NotBlank(message = "Last name is required") @Size(max = 50, message = "Last name must be at most 50 characters") String lastName) {
+        @NotBlank(message = "Last name is required") @Size(max = 50, message = "Last name must be at most 50 characters") @Pattern(regexp = NAME_REGEX, message = "Last name must not contain whitespace") String lastName) {
 
     static final String USERNAME_REGEX = "^[a-z0-9_]{3,30}$";
     static final String EMAIL_REGEX = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";
+    static final String NAME_REGEX = "^[^\\s]+$";
 
     public SignupRequest {
         username = normalizeIdentifier(username);
         email = normalizeIdentifier(email);
-        firstName = firstName == null ? null : firstName.strip();
-        lastName = lastName == null ? null : lastName.strip();
+        // Names must not contain whitespace, including leading or trailing spaces.
         // The password is never trimmed, normalized or altered: a trailing space is
         // part of it.
     }

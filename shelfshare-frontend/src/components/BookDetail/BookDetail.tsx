@@ -2,8 +2,7 @@
 
 //imports:
 import { useLayoutEffect, useRef, useState } from 'react';
-
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useCurrentUserId } from "../../Store/hooks.ts";
 
 //types
 import type { Book } from "../../types/book";
@@ -11,10 +10,7 @@ import type { ShelfIdBrand } from "../../types/brand.ts";
 import { DEFAULT_BOOK_IMAGE } from "../../constants/images.ts";
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 //store
-import { removeFromShelf, selectShelfCountByBookId } from "../../Store/sliceBookShelf.ts"
-import { deleteBook, updateBook } from "../../Store/sliceBook.ts";
-import { selectUserById } from "../../Store/sliceUsers.ts";
-import type { RootState } from "../../Store/store.ts";
+import { deleteBook, unlinkBookFromShelf, updateBook } from "../../Store/bookActions.ts";
 //other components
 import StatusPill from "../StatusPill/StatusPill";
 import AddOrEditBook from "../AddOrEditBook/AddOrEditBook.tsx";
@@ -23,6 +19,7 @@ import Modal from "../Modal/Modal.tsx";
 import { notifyToast } from "../../utils/toastEvents.ts";
 //styles
 import styles from "./BookDetail.module.css";
+import { getFieldErrorMessages, getUiErrorMessage } from "../../api/http.ts";
 
 // Props type definition
 type Props = {
@@ -34,18 +31,12 @@ type Props = {
 export default function BookDetail({ shelfId, book, onClose }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const userId = useCurrentUserId();
-  // Get the book owner's information from the Redux store
-  const bookOwner = useAppSelector((state) =>
-    selectUserById(state, book.ownerId),
-  );
-  const bookShelfCount = useAppSelector((state: RootState) =>
-    selectShelfCountByBookId(state, book.id),
-  );
-  const BookOwnerName = bookOwner?.username;
+  const BookOwnerName = book.ownerUsername ?? "";
 
   // Redux dispatch function
   const dispatch = useAppDispatch();
-  const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<"remove" | "delete" | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const isAllBooks = shelfId === ALL_BOOKS_SHELF_ID;
 
@@ -89,8 +80,14 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
   }, [book.title]);
 
 
-  function onEdit(updatedBook: Book) {
-    dispatch(updateBook(updatedBook));
+  async function onEdit(bookToUpdate: Book) {
+    try {
+      await dispatch(updateBook({ bookId: book.id, book: bookToUpdate, shelfId })).unwrap();
+    } catch (saveError) {
+      // The first field message if the server named a field, otherwise the generic message.
+      const message = Object.values(getFieldErrorMessages(saveError))[0] ?? getUiErrorMessage(saveError);
+      throw new Error(message, { cause: saveError });
+    }
     notifyToast("Book changes saved.");
     setIsEditing(false);
   }
@@ -99,126 +96,140 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
     // Display the AddOrEditBook component for editing the book details
     return (
       <Modal onClose={() => setIsEditing(false)} size="wide" closeOnBackdrop={false} panelClassName={styles.editPanel} ariaLabel="Edit book">
-          <AddOrEditBook actionType="edit" book={book} onSave={onEdit} onCancel={() => setIsEditing(false)} />
+        <AddOrEditBook actionType="edit" book={book} onSave={onEdit} onCancel={() => setIsEditing(false)} />
       </Modal>
     );
   }
 
-  function onDelete() {
-    setIsDeleteConfirmationOpen(true);
-  }
-
-  function Delete() {
-    if (isAllBooks || bookShelfCount <= 1) {
-      dispatch(deleteBook(book.id));
-    } else {
-      dispatch(removeFromShelf({ bookId: book.id, shelfId }));
+  /** Runs the action the user confirmed. The server decides: 409 LAST_SHELF, 404, and so on. */
+  async function confirmRemoval() {
+    if (!confirmAction || isBusy) return;
+    setIsBusy(true);
+    try {
+      if (confirmAction === "remove") {
+        await dispatch(unlinkBookFromShelf({ bookId: book.id, shelfId })).unwrap();
+        notifyToast("Book removed from this shelf.");
+      } else {
+        await dispatch(deleteBook({ bookId: book.id, shelfId })).unwrap();
+        notifyToast("Book deleted.");
+      }
+      onClose();
+    } catch (error) {
+      notifyToast(getUiErrorMessage(error), "error");
+      setConfirmAction(null);
+      setIsBusy(false);
     }
-    notifyToast(canRemoveFromThisShelf ? "Book removed from this shelf." : "Book deleted.");
-    setIsDeleteConfirmationOpen(false);
-    onClose();
   }
 
-  const canRemoveFromThisShelf = !isAllBooks && bookShelfCount > 1;
-
-  if (isDeleteConfirmationOpen) {
-    {/* Confirmation message for deleting the book */ }
+  if (confirmAction) {
+    const isRemove = confirmAction === "remove";
     return (
       <ConfirmationMessage
         variant="danger"
-        message={canRemoveFromThisShelf ? `Remove "${book.title}" from this shelf?` : `Delete "${book.title}"?`}
+        message={isRemove ? `Remove "${book.title}" from this shelf?` : `Delete "${book.title}"?`}
         confirmationMessage={
-          isAllBooks
-            ? "This book and all its shelf links will be removed permanently."
-            : canRemoveFromThisShelf
-              ? "The book will remain on its other shelf."
-              : "This is the book's only shelf. Its shelf link and the book will be deleted permanently."
+          isRemove
+            ? "The book stays in your library. A book must remain on at least one shelf."
+            : "This book and all its shelf links will be removed permanently."
         }
-        confirmLabel={canRemoveFromThisShelf ? "Remove from shelf" : "Delete book"}
-        onConfirm={Delete}
-        onCancel={() => setIsDeleteConfirmationOpen(false)}
-      />)
+        confirmLabel={isRemove ? "Remove from shelf" : "Delete book"}
+        onConfirm={confirmRemoval}
+        onCancel={() => setConfirmAction(null)}
+      />
+    );
   }
 
   return (
     // Modal overlay for book details
     <Modal onClose={onClose} panelClassName={styles.panel} ariaLabel={`Details for ${book.title}`}>
-        {/* Close button to exit the book detail view */}
-        <button className={styles.closeButton} onClick={onClose}>
-          X
-        </button>
+      {/* Close button to exit the book detail view */}
+      <button className={styles.closeButton} onClick={onClose}>
+        X
+      </button>
 
-        {/* Display the book image and status pill */}
-        <div className={styles.photoWrap}>
-          <img className={styles.photo}
-            src={book.photo || DEFAULT_BOOK_IMAGE} alt={`Photo of ${book.title}`} />
-          {book.status === "sale" ? (
-            <StatusPill status="sale" price={book.price} />
-          ) : (
-            <StatusPill status={book.status} />
-          )}
+      {/* Display the book image and status pill */}
+      <div className={styles.photoWrap}>
+        <img className={styles.photo}
+          src={book.photo || DEFAULT_BOOK_IMAGE} alt={`Photo of ${book.title}`} />
+        {book.status === "sale" ? (
+          <StatusPill status="sale" price={book.price} />
+        ) : (
+          <StatusPill status={book.status} />
+        )}
+      </div>
+
+      {/* Display the book's genre, title, author, condition, added date, description, and owner information */}
+      <div className={styles.copy}>
+        {/* Genre */}
+        <p className={styles.eyebrow}>{book.genre.join(", ")}</p>
+        {/* Title */}
+        <h2 ref={titleRef} className={styles.title}>{book.title}</h2>
+        {/* Author */}
+        <h3 className={styles.author}>by {book.author}</h3>
+
+        {/* Book's condition and the date it was added */}
+        <div className={styles.meta}>
+          <span className={styles.metaItem}>
+            Condition <b>{book.condition}</b>
+          </span>
+          {/* Added date */}
+          <span className={styles.metaItem}>
+            Added <b>{book.createdAt}</b>
+          </span>
         </div>
 
-        {/* Display the book's genre, title, author, condition, added date, description, and owner information */}
-        <div className={styles.copy}>
-          {/* Genre */}
-          <p className={styles.eyebrow}>{book.genre.join(", ")}</p>
-          {/* Title */}
-          <h2 ref={titleRef} className={styles.title}>{book.title}</h2>
-          {/* Author */}
-          <h3 className={styles.author}>by {book.author}</h3>
+        {/* Description */}
+        <p className={styles.description}>{book.description}</p>
 
-          {/* Book's condition and the date it was added */}
-          <div className={styles.meta}>
-            <span className={styles.metaItem}>
-              Condition <b>{book.condition}</b>
-            </span>
-            {/* Added date */}
-            <span className={styles.metaItem}>
-              Added <b>{book.createdAt}</b>
-            </span>
+        {/* Owner information */}
+        <div
+          
+          className={styles.ownerStrip}
+          onClick={onClose}
+          aria-label={`Open the library of ${BookOwnerName}`}
+        >
+          <div className={styles.avatarLetter}>{BookOwnerName.charAt(0).toUpperCase()}</div>
+          <div className={styles.ownerMeta}>
+            <small>Offered by</small>
+            <strong>@{BookOwnerName}</strong>
           </div>
+        </div>
 
-          {/* Description */}
-          <p className={styles.description}>{book.description}</p>
-
-          {/* Owner information */}
-          <div className={styles.ownerStrip}>
-            <div className={styles.avatarLetter}>{BookOwnerName?.[0]}</div>
-            <div className={styles.ownerMeta}>
-              <small>Offered by</small>
-              <strong>{BookOwnerName}</strong>
-            </div>
-          </div>
-
-          <div className={styles.actions}>
-            {/* If the current user != owner of the book => show a contact button.
+        <div className={styles.actions}>
+          {/* If the current user != owner of the book => show a contact button.
             Otherwise => show options to delete or edit the book. */}
-            {userId !== book.ownerId && book.status === "display" ? (
-              <p className={styles.unavailableMessage}>This book is on display and isn't available for sale or sharing.</p>
-            ) : userId !== book.ownerId ? (
-              <button className={styles.contactButton}>{`Contact ${BookOwnerName}`}</button>
-            ) : (
-              <>
-                <span className={styles.ownerTag}>Your book</span>
-                {/* Delete Button*/}
+          {userId !== book.ownerId && book.status === "display" ? (
+            <p className={styles.unavailableMessage}>This book is on display and isn't available for sale or sharing.</p>
+          ) : userId !== book.ownerId ? (
+            <button className={styles.contactButton}>{`Contact ${BookOwnerName}`}</button>
+          ) : (
+            <>
+              <span className={styles.ownerTag}>You</span>
+              {!isAllBooks && (
                 <button
                   className={`${styles.Button} ${styles.delete}`}
-                  onClick={onDelete}
+                  onClick={() => setConfirmAction("remove")}
                 >
-                  {canRemoveFromThisShelf ? "Remove from this shelf" : "Delete Book"}
+                  Remove from this shelf
                 </button>
-                {/* Edit Button */}
-                <button
-                  className={`${styles.Button} ${styles.edit}`}
-                  onClick={() => setIsEditing(true)}
-                >
-                  Edit Book
-                </button>
-              </>
-            )}
-          </div>
+              )}
+              <button
+                className={`${styles.Button} ${styles.delete}`}
+                onClick={() => setConfirmAction("delete")}
+              >
+                Delete book
+              </button>
+              {/* Edit Button */}
+              <button
+                className={`${styles.Button} ${styles.edit}`}
+                onClick={() => setIsEditing(true)}
+              >
+                Edit Book
+              </button>
+            </>
+          )}
         </div>
+      </div>
     </Modal>
   );
 }

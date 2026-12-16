@@ -1,11 +1,10 @@
-/* *Created By Dima H App BookShelf */
+
 import { mockUsers } from "../data/mockUsers.ts"
 import { createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit"
 import type { UserIdBrand } from "../types/brand.ts";
 import type { User } from "../types/users.ts";
 import type { Book } from "../types/book.ts";
 import type { AppThunk, RootState } from "./store.ts";
-import { removeLocation } from "./sliceLocation.ts";
 
 type UpdateUserPayload = {
     userId: UserIdBrand;
@@ -38,13 +37,6 @@ const usersSlice = createSlice({
             if (user) user.image = image;
         },
        
-    },
-    extraReducers: (builder) => {
-        builder.addCase(removeLocation, (state, action) => {
-            state.mockUsers.forEach((user) => {
-                if (user.publicLocationId === action.payload) user.publicLocationId = undefined;
-            });
-        });
     },
 });
 export const { updateUserImage,updateUser} = usersSlice.actions;

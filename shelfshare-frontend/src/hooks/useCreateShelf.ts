@@ -15,7 +15,7 @@ export default function useCreateShelf(onCreated: () => void) {
     try {
       await dispatch(createOwnShelf({ name })).unwrap();
     } catch (error) {
-      throw new Error(getUiErrorMessage(error));
+      throw new Error(getUiErrorMessage(error), { cause: error });
     }
     notifyToast("Shelf created.");
     onCreated();

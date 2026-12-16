@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.shelfshare.backend.common.CurrentUser;
 
-/* The only real CurrentUser: the id comes from the session, never from the request (SEC-01). Fails closed. */
+/* The only real CurrentUser: the id comes from the session, never from the request. Fails closed. */
 @Component
 class SessionCurrentUser implements CurrentUser {
 

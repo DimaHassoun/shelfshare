@@ -131,9 +131,19 @@ class AccountPurgeTest extends AbstractIntegrationTest {
             }
         }
         bookShelfRepository.save(new BookShelf(first, ownShelves.get(shelves - 1)));
-        Location address = locationRepository.save(new Location(owner, "Haifa", "Herzl", null, null));
+        Location address = locationRepository.save(
+                new Location(owner, findCityByNameEn("Haifa"), "Herzl", null, null));
         jdbc.update("UPDATE users SET featured_address_id = ?, is_open_library = TRUE WHERE id = ?",
                 address.getId(), owner.getId());
+
+        User claimPartner = createUser(prefix + "_claim_partner");
+        Shelf partnerShelf = createShelf(claimPartner, "Claim partner shelf");
+        Book partnerBook = createBookOn(claimPartner, partnerShelf, "Claim partner book");
+        jdbc.update("UPDATE books SET status = 'FOR_SALE', price = 1.00 WHERE id = ?", partnerBook.getId());
+        jdbc.update("INSERT INTO book_requests (id, book_id, requester_id, created_at) "
+                + "VALUES (?, ?, ?, NOW(6))", newId(), partnerBook.getId(), owner.getId());
+        jdbc.update("INSERT INTO book_requests (id, book_id, requester_id, created_at) "
+                + "VALUES (?, ?, ?, NOW(6))", newId(), first.getId(), claimPartner.getId());
         return owner;
     }
 
@@ -147,6 +157,8 @@ class AccountPurgeTest extends AbstractIntegrationTest {
         String id = user.getId();
         return count("SELECT COUNT(*) FROM users WHERE id = ?", id)
                 + count("SELECT COUNT(*) FROM books WHERE owner_id = ?", id)
+                + count("SELECT COUNT(*) FROM book_requests WHERE requester_id = ?", id)
+                + count("SELECT COUNT(*) FROM book_requests br JOIN books b ON b.id = br.book_id WHERE b.owner_id = ?", id)
                 + count("SELECT COUNT(*) FROM shelves WHERE owner_id = ?", id)
                 + count("SELECT COUNT(*) FROM book_shelf WHERE owner_id = ?", id)
                 + count("SELECT COUNT(*) FROM pickup_addresses WHERE owner_id = ?", id)

@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthStatus } from "../../Store/sliceAuth.ts";
+import SessionUnavailable from "../SessionUnavailable/SessionUnavailable.tsx";
 
 /** Shown while the startup session check is running, so no page flashes before the answer. */
 function CheckingSession() {
@@ -13,6 +14,8 @@ export default function RequireAuth() {
   const location = useLocation();
 
   if (status === "checking") return <CheckingSession />;
+  // The server could not answer: we do not know whether the user is logged in, so show nothing protected.
+  if (status === "unavailable") return <SessionUnavailable />;
   if (status === "anonymous") {
     return <Navigate to="/login" replace state={{ from: { pathname: location.pathname, search: location.search } }} />;
   }
@@ -30,6 +33,7 @@ export function RedirectIfAuthenticated() {
   const location = useLocation();
 
   if (status === "checking") return <CheckingSession />;
+  if (status === "unavailable") return <SessionUnavailable />;
   if (status === "authenticated") {
     const from = (location.state as FromState)?.from;
     const path = from?.pathname ?? "/library";

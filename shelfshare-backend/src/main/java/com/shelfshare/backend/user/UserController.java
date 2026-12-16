@@ -27,9 +27,9 @@ public class UserController {
         return userService.getMyProfile();
     }
 
-    @PutMapping("/me/profile")
-    public MyUserResponse updateMyProfile(@Valid @RequestBody ProfileUpdateRequest request) {
-        return userService.updateProfile(request);
+    @PutMapping("/me/profile/firstlastname")
+    public MyUserResponse updateMyProfileFirstnameLasname(@Valid @RequestBody ProfileFirstnameLastnameUpdateRequest request) {
+        return userService.updateProfileFirstnmaeandlLastname(request);
     }
 
     @PutMapping("/me/privacy")

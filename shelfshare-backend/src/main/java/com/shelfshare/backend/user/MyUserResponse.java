@@ -13,6 +13,7 @@ public record MyUserResponse(
         HandoffMethod preferredHandoff,
         String instagramHandle,
         boolean sharesInstagram,
+        String featuredAddressId,
         AccountStatus accountStatus,
         Instant deletionRequestedAt) {
 
@@ -27,6 +28,7 @@ public record MyUserResponse(
                 user.getPreferredHandoff(),
                 user.getInstagramHandle(),
                 user.isSharesInstagram(),
+                user.getFeaturedAddressId(),
                 user.getAccountStatus(),
                 user.getDeletionRequestedAt());
     }

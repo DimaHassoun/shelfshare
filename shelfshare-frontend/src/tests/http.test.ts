@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, request, setUnauthorizedHandler, toUiError } from "../api/http.ts";
+import { ApiError, getFieldErrorMessages, request, setConnectionHandler, setPendingDeletionHandler, setUnauthorizedHandler, toBookListSearchParams, toUiError } from "../api/http.ts";
 
 function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
@@ -134,5 +134,76 @@ describe("http request errors", () => {
     expect(init?.credentials).toBe("include");
     expect(headers["X-XSRF-TOKEN"]).toBe("test-token");
     expect(init?.body).toBe('{"password":"pw"}');
+  });
+
+  it("calls the pending-deletion handler for a 403 ACCOUNT_PENDING_DELETION", async () => {
+    const handler = vi.fn();
+    setPendingDeletionHandler(handler);
+    fetchMock.mockResolvedValue(jsonResponse(403, { code: "ACCOUNT_PENDING_DELETION" }));
+
+    await failure("/api/shelves");
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    setPendingDeletionHandler(null);
+  });
+  
+    it("keeps the field errors of a 400 and maps known keys to frontend-owned messages", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(400, {
+      errors: { passwordNotCommon: "server text that must not be shown", unknownKey: "x" },
+    }));
+
+    const error = await failure("/api/auth/signup", { method: "POST", body: {} });
+    const ui = toUiError(error);
+
+    expect(ui.fieldErrors).toEqual({ passwordNotCommon: "server text that must not be shown", unknownKey: "x" });
+    expect(getFieldErrorMessages(ui)).toEqual({
+      passwordNotCommon: "This password is too common or too easy to guess.",
+    });
+  });
+
+  it("tells the connection handler false when fetch fails and true for any HTTP answer", async () => {
+    const handler = vi.fn();
+    setConnectionHandler(handler);
+
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await failure("/api/shelves");
+    expect(handler).toHaveBeenLastCalledWith(false);
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, {}));
+    await failure("/api/shelves");
+    expect(handler).toHaveBeenLastCalledWith(true);
+
+    setConnectionHandler(null);
+  });
+
+  it("maps ACCESS_DENIED (403) to its own message", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(403, { code: "ACCESS_DENIED" }));
+
+    const error = await failure("/api/shelves");
+
+    expect(toUiError(error).message).toBe("The request was rejected. Refresh the page and try again.");
+  });
+});
+
+describe("toBookListSearchParams", () => {
+  it("sends server-compatible defaults", () => {
+    const params = toBookListSearchParams();
+    expect(params.get("page")).toBe("0");
+    expect(params.get("size")).toBe("24");
+    expect(params.get("sort")).toBe("TITLE");
+    expect(params.get("direction")).toBe("ASC");
+    expect(params.has("q")).toBe(false);
+  });
+
+  it("drops q under 2 characters, trims it and cuts it to 50", () => {
+    expect(toBookListSearchParams({ q: " a " }).has("q")).toBe(false);
+    expect(toBookListSearchParams({ q: "  dune " }).get("q")).toBe("dune");
+    expect(toBookListSearchParams({ q: "x".repeat(80) }).get("q")).toHaveLength(50);
+  });
+
+  it("adds the filters only when given", () => {
+    const params = toBookListSearchParams({ status: "GIVEAWAY", genre: "FANTASY" });
+    expect(params.get("status")).toBe("GIVEAWAY");
+    expect(params.get("genre")).toBe("FANTASY");
   });
 });

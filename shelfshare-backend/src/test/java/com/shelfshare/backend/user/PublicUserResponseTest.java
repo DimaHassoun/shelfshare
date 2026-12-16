@@ -12,11 +12,12 @@ class PublicUserResponseTest {
         User user = new User("reader");
         user.updatePrivacy(false, HandoffMethod.MEET_NEARBY, "reader.one", true);
 
-        PublicUserResponse response = PublicUserResponse.from(user, "Haifa");
+        PublicUserResponse response = PublicUserResponse.from(user, "Haifa", "\u05d7\u05d9\u05e4\u05d4");
 
         assertEquals(false, response.openLibrary());
         assertNull(response.preferredHandoff());
-        assertNull(response.city());
+        assertNull(response.cityNameEn());
+        assertNull(response.cityNameHe());
         assertNull(response.instagramHandle());
     }
 
@@ -25,11 +26,12 @@ class PublicUserResponseTest {
         User user = new User("reader");
         user.updatePrivacy(true, HandoffMethod.MEET_NEARBY, "reader.one", true);
 
-        PublicUserResponse response = PublicUserResponse.from(user, "Haifa");
+        PublicUserResponse response = PublicUserResponse.from(user, "Haifa", "\u05d7\u05d9\u05e4\u05d4");
 
         assertEquals(true, response.openLibrary());
         assertEquals(HandoffMethod.MEET_NEARBY, response.preferredHandoff());
-        assertEquals("Haifa", response.city());
+        assertEquals("Haifa", response.cityNameEn());
+        assertEquals("\u05d7\u05d9\u05e4\u05d4", response.cityNameHe());
         assertEquals("reader.one", response.instagramHandle());
     }
 
@@ -38,6 +40,6 @@ class PublicUserResponseTest {
         User user = new User("reader");
         user.updatePrivacy(true, HandoffMethod.MEET_NEARBY, "reader.one", false);
 
-        assertNull(PublicUserResponse.from(user, null).instagramHandle());
+        assertNull(PublicUserResponse.from(user, null, null).instagramHandle());
     }
 }

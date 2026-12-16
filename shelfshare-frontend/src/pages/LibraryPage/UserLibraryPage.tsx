@@ -1,29 +1,47 @@
-import { useSelector } from "react-redux";
-import { useParams, useNavigate } from "react-router-dom";
-import { selectUserByUsername } from "../../Store/sliceUsers.ts";
-import { selectFullLocation } from "../../Store/sliceLocation.ts";
-import type { RootState } from "../../Store/store.ts";
+import { useEffect } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
+import { selectAuthUser } from "../../Store/sliceAuth.ts";
+import {
+  loadVisitedLibrary, selectVisitedError, selectVisitedProfile, selectVisitedShelves, selectVisitedStatus,
+} from "../../Store/sliceVisitedLibrary.ts";
 import VisitedLibraryHeader from "./VisitedLibraryHeader.tsx";
 import ShelfList from "./ShelfList.tsx";
 import styles from "./ComponentLibraryPage.module.css";
 
 export default function UserLibraryPage() {
-  const { username } = useParams();
+  const { username: usernameParam = "" } = useParams();
+  const username = usernameParam.toLowerCase(); // the server stores usernames in lower case
   const navigate = useNavigate();
-  const user = useSelector((state: RootState) => selectUserByUsername(state, username));
-  const address = useSelector((state: RootState) =>
-    user?.isOpenLibrary && user.publicLocationId
-      ? selectFullLocation(state, user.publicLocationId, user.id)
-      : null,
-  );
-  const isAddressShared = Boolean(user?.isOpenLibrary && user.publicLocationId && address);
+  const dispatch = useAppDispatch();
+  const authUser = useAppSelector(selectAuthUser);
+  const isSelf = authUser?.username === username;
 
-  if (!user) {
+  const profile = useAppSelector((state) => selectVisitedProfile(state, username));
+  const shelves = useAppSelector((state) => selectVisitedShelves(state, username));
+  const status = useAppSelector((state) => selectVisitedStatus(state, username));
+  const error = useAppSelector((state) => selectVisitedError(state, username));
+
+  useEffect(() => {
+    if (isSelf || !username) return;
+    const request = dispatch(loadVisitedLibrary({ username }));
+    return () => { request.abort(); };
+  }, [dispatch, username, isSelf]);
+
+  // Your own library is /library (a closed own library would otherwise answer 404 here).
+  if (isSelf) return <Navigate to="/library" replace />;
+
+  if (status === "idle" || status === "loading") {
+    return <main className={styles.libraryPage}><p>Loading library…</p></main>;
+  }
+
+  if (status === "failed" || !profile) {
+    const notFound = error?.kind === "notFound";
     return (
       <main className={styles.libraryPage}>
         <section className={styles.libraryEmpty}>
-          <h2>Library not found</h2>
-          <p>We could not find a reader with that username.</p>
+          <h2>{notFound ? "Library not found" : "Couldn't load this library"}</h2>
+          <p>{notFound ? "We could not find a reader with that username." : (error?.message ?? "Please try again.")}</p>
         </section>
       </main>
     );
@@ -32,12 +50,10 @@ export default function UserLibraryPage() {
   return (
     <div className={styles.libraryPage}>
       <VisitedLibraryHeader
-        profile={user}
-        address={address}
-        isAddressShared={isAddressShared}
-        onSeeAddress={() => navigate(`/users/${encodeURIComponent(user.username)}/profile`)}
+        profile={profile}
+        onViewProfile={() => navigate(`/users/${encodeURIComponent(profile.username)}/profile`)}
       />
-      <ShelfList userId={user.id} isOpenLip={user.isOpenLibrary}/>
+      <ShelfList shelves={shelves} isLoaded />
     </div>
   );
 }
