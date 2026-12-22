@@ -4,7 +4,7 @@
 
 `Java` · `Spring Boot` · `MySQL` · `React` · `TypeScript` · `Redux Toolkit`
 
-> **Status: work in progress.** Secure image upload and email verification/password reset remain next (see [Roadmap](#roadmap)).
+> **Status: work in progress.** Secure image upload and Secure image upload, email verification and the public demo remain next. (see [Roadmap](#roadmap)).
 
 ## Screenshots
 
@@ -45,7 +45,6 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 
 ## What is implemented
 
-**Frontend (React + TypeScript, mock data)**
 **Frontend (React + TypeScript)**
 - Real login/signup, route guards, session handling and an offline/reconnect banner.
 - Personal library with multiple shelves; add, edit, delete and move books between shelves, with server-side search, sort, status/genre filters and responsive pagination.
@@ -53,6 +52,7 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 - Profile with privacy controls (open library, hand-off preference, Instagram handle) and saved locations. The city is chosen from the official list and shown in English and Hebrew.
 - Account deletion with password confirmation and a 15-day grace period; a dialog at login lets the user cancel it.
 - Image crop UI and toast notifications; a shared modal system (focus handling, nested dialogs). Image storage is not built yet.
+- forgot password and reset pages, change password in Settings.
 
 **Backend (Java + Spring Boot)**
 - REST API for shelves, books (with a closed set of genres), book–shelf links, user locations, user profiles, Discover (users and books) and book requests.
@@ -62,6 +62,7 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 - Request validation and one consistent error format (400, 404, 409, 429, 503).
 - Session-cookie authentication (Spring Security): signup, login, logout, Argon2id hashing, password policy, CSRF protection, rate limiting.
 - Account deletion with a 15-day grace period; a scheduled job permanently removes expired accounts in small transactions.
+- password reset (one-time hashed tokens) and password change, which end every older session.
 
 ## Engineering highlights
 
@@ -75,6 +76,7 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 - **Authentication and abuse protection.** Server-side sessions (`HttpOnly`, `SameSite`, session id rotated on login), CSRF cookie flow for the SPA, identical errors for unknown email and wrong password, token-bucket rate limits, and a semaphore that caps concurrent Argon2 hashes (503 + `Retry-After` when full).
 - **Account lifecycle.** A pending-deletion account is hidden from every public read and restricted to three requests; the purge job locks and re-checks the account in each small transaction, so a late cancel cannot leave a half-deleted account.
 - **Email safety.** Mail is sent only after the database transaction commits and off the request thread; message headers are protected against injection, and recipients and bodies are never logged.
+- **One-time reset tokens.** Password reset tokens are securely handled by storing only their SHA-256 hashes. Each token is single-use and expires after 30 minutes. The credentials_version mechanism invalidates existing sessions following a password reset. The API returns identical responses for known and unknown email addresses to prevent account enumeration. 
 
 ## Tech stack
  
@@ -82,15 +84,15 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 | -------- | ------------------------------------------------------------------------- |
 | Frontend | React, TypeScript, Vite, Redux Toolkit, React Router, CSS Modules, Vitest |
 | Backend  | Java, Spring Boot, Spring Security, Argon2id (spring-security-crypto + Bouncy Castle), Spring Data JPA / Hibernate, Maven |
-| Database | MySQL 8.4, Flyway migrations                                              |
+| Database | MySQL 8.4 (local, tests), TiDB Cloud Starter (public demo), Flyway migrations |
 | Testing  | JUnit 5, MockMvc, Testcontainers with MySQL 8.4, Vitest                   |
-| Tooling  | Git, GitHub, Docker Compose, Caddy                                        |
+| Tooling  | Git, GitHub, Docker Compose, Caddy, Render, Mailpit                       |
 
 ## Architecture
 
 The backend is organized **by feature** (`shelf`, `book`, `bookshelf`, `location`, `user`, `discover`, `auth`, `mail`, `purge`, `common`), with controller → service → repository layers inside each feature. Controllers return DTOs, never entities; services own transactions and business rules; features talk to each other through services, not repositories (the Discover and incoming-request read queries are the documented exceptions).
 
-> **Security note:** every endpoint except signup and login requires a session. State-changing requests need the CSRF header. In production set `server.forward-headers-strategy` and the trusted proxy so rate limits see the real client IP.
+> **Security note:** every endpoint except signup, login, forgot-password and reset-password requires a session. State-changing requests need the CSRF header. In production set `server.forward-headers-strategy` and the trusted proxy so rate limits see the real client IP.
 
 ## Getting started
 
@@ -141,6 +143,38 @@ docker compose up --build
 
 Docker Compose starts MySQL 8.4, the Spring Boot API and the frontend behind Caddy, which serves everything from one origin at `https://localhost` and forwards `/api/*` to the API (the API itself has no published port). The integration test suite starts a separate disposable MySQL 8.4 Testcontainers instance and therefore needs Docker running.
 
+### Local email (Mailpit):
+
+ShelfShare uses Mailpit to capture outgoing emails during local development without sending real emails.
+
+Start Mailpit using Docker: docker run -p 8025:8025 -p 1025:1025 axllent/mailpit
+
+Enable email and configure the local SMTP connection in application-dev.properties:
+
+app.mail.enabled=true
+spring.mail.host=localhost
+spring.mail.port=1025
+
+Open http://localhost:8025 to view captured emails, including password-reset emails.
+
+## Database tracks (MySQL and TiDB)
+
+ShelfShare supports two database tracks: MySQL 8.4 for local development and integration testing, and TiDB Cloud Starter for the public demo. Flyway manages schema changes across both databases.
+
+### Migration structure
+
+Database scripts are organized into three directories:
+
+```text
+src/main/resources/db/
+├── mysql/
+│   └── V1–V20__...sql
+├── tidb/
+│   └── V20__...baseline.sql
+└── migration/
+    └── V21+__...sql
+```
+
 ## Roadmap
 
 - [x] React frontend on mock data
@@ -157,9 +191,9 @@ Docker Compose starts MySQL 8.4, the Spring Boot API and the frontend behind Cad
 - [x] Account-deletion and accepted-request email notifications (SMTP or log-only mode)
 - [x] Frontend connected to the API (auth, shelves, books, Discover, profiles, privacy, locations)
 - [x] Docker Compose with Caddy (single origin, HTTPS)
-- [ ] Book-request screens in the frontend
-- [ ] Email verification and password reset
-- [ ] Secure image upload and storage
+- [X] Password reset
+- [ ] Email verification
+- [ ] Secure image upload
 
 ## About this project
 
