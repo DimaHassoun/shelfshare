@@ -11,7 +11,7 @@ export default function useResponsiveShelfPages(
 ) {
   const [gridElement, setGridElement] = useState<HTMLDivElement | null>(null);
   const [firstCardElement, setFirstCardElement] = useState<HTMLDivElement | null>(null);
-  const [booksPerRow, setBooksPerRow] = useState(1);
+  const [booksPerRow, setBooksPerRow] = useState(2);
 
   const gridRef: RefCallback<HTMLDivElement> = useCallback((element) => {
     setGridElement(element);
@@ -24,7 +24,7 @@ export default function useResponsiveShelfPages(
     if (!gridElement || !firstCardElement) return;
 
     const updateBooksPerRow = () => {
-      const measuredCount = measureShelfFit(gridElement, firstCardElement, null, filteredBooks.length);
+      const measuredCount = measureShelfFit(gridElement, firstCardElement); // drop null and filteredBooks.length
       const fitCount = Number.isFinite(measuredCount) && measuredCount > 0 ? measuredCount : 1;
       setBooksPerRow((currentCount) => currentCount === fitCount ? currentCount : fitCount);
     };
@@ -45,5 +45,5 @@ export default function useResponsiveShelfPages(
     { length: Math.ceil(filteredBooks.length / safeBooksPerRow) },
     (_, i) => filteredBooks.slice(i * safeBooksPerRow, (i + 1) * safeBooksPerRow),
   );
-  return { gridRef, firstCardRef, visibleBookRows: bookRows };
+  return { gridRef, firstCardRef, visibleBookRows: bookRows, booksPerRow: safeBooksPerRow };
 }

@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Check, Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import styles from "./MyDetailsPage.module.css";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
-import { getNameError, getUsernameError } from "../../types/users.ts";
-import { getFieldErrorMessage, getUiErrorMessage } from "../../api/http.ts";
+import { getNameError, getPasswordError, getUsernameError } from "../../types/users.ts";
+import { getFieldErrorMessage, getFieldErrorMessages, getUiErrorMessage } from "../../api/http.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
-import { logoutUser, requestDeletion, selectAuthUser } from "../../Store/sliceAuth.ts";
+import { changePassword, logoutUser, requestDeletion, selectAuthUser } from "../../Store/sliceAuth.ts";
 import DeleteAccountDialog from "../../components/DeleteAccountDialog/DeleteAccountDialog.tsx";
 import { GRACE_PERIOD_DAYS } from "../../utils/accountDeletion.ts";
 import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersProfile.ts";
@@ -18,17 +18,15 @@ import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersPr
  * 1. Account details (first name and last name).
  * 2. Username.
  * 3. Edit profile (bio and photo).
- * 4. Account deletion, which asks for the current password and starts a 15-day grace period.
+ * 4. Change password (current password, new password; every session ends).
+ * 5. Account deletion, which asks for the current password and starts a 15-day grace period.
  */
 export default function MyDetailsPage() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const currentUserId = useCurrentUserId();
     const authUser = useAppSelector(selectAuthUser);
     const { pending: isProfileUpdatePending } = useAppSelector(selectUsersProfile);
-    // Used only to reject a username that another mock user already has.
-    const allUsers = useAppSelector((state) => state.users.mockUsers);
-    
+    const [showPassword, setShowPassword] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
     // Account section drafts.
@@ -41,7 +39,7 @@ export default function MyDetailsPage() {
     // Profile section drafts.
     const [bio, setBio] = useState(authUser?.bio ?? "");
     //const [image, setImage] = useState(profile?.image || DEFAULT_PROFILE_IMAGE);
-    const image=DEFAULT_PROFILE_IMAGE;
+    const image = DEFAULT_PROFILE_IMAGE;
     const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
 
     const isUserFnameLnameChanged = firstName.trim() !== (authUser?.firstName ?? "")
@@ -50,6 +48,12 @@ export default function MyDetailsPage() {
         username.trim().toLowerCase() !== (authUser?.username ?? "")
 
     const isProfileChanged = bio !== (authUser?.bio ?? "");
+
+    // Password section drafts.
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
 
     /** Validates the two names with the server's rules, then saves them together. */
     async function saveUserFnameLname(event: FormEvent<HTMLFormElement>) {
@@ -84,17 +88,15 @@ export default function MyDetailsPage() {
 
         const usernameError = getUsernameError(nextUsername);
         if (usernameError) return setUsernameError(usernameError);
-        if (allUsers.some((user) => user?.username === nextUsername && user.id !== currentUserId)) {
-            return setUsernameError("This username is already taken.");
-        }
+
 
         setUsernameError("");
         notifyToast("Coming soon!");
         // until the backend has a protected endpoint (current password, verification, rate limit).
 
         //coming soon
-       /*  setUsername(nextUsername);
-        notifyToast("Account details updated successfully."); */
+        /*  setUsername(nextUsername);
+         notifyToast("Account details updated successfully."); */
     }
 
     /** Saves the bio and the photo with one button. */
@@ -103,6 +105,32 @@ export default function MyDetailsPage() {
         notifyToast("Coming soon!");
         // setBio(bio.trim());
         // notifyToast("Profile updated successfully.");
+    }
+
+    /** Validates with the server's rules, changes the password, then signs out: the server ended every session. */
+    async function savePassword(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (isChangingPassword) return;
+
+        if (!currentPassword) return setPasswordError("Enter your current password.");
+        const validationError = getPasswordError(newPassword);
+        if (validationError) return setPasswordError(validationError);
+        if (newPassword === currentPassword) {
+            return setPasswordError("Choose a new password that is different from the current one.");
+        }
+
+        setPasswordError("");
+        setIsChangingPassword(true);
+        try {
+            await dispatch(changePassword({ currentPassword, newPassword })).unwrap();
+        } catch (error) {
+            // A field rule problem, WRONG_PASSWORD (403) and 429 all end here with a frontend-owned message.
+            setPasswordError(Object.values(getFieldErrorMessages(error))[0] ?? getUiErrorMessage(error));
+            setIsChangingPassword(false);
+            return;
+        }
+        notifyToast("Password changed. Please log in again.");
+        await dispatch(logoutUser()); // the page unmounts when the store is reset
     }
 
     /** Rejects with an Error whose message the dialog shows inline (for example a wrong password). */
@@ -179,7 +207,7 @@ export default function MyDetailsPage() {
                         <button type="button" className={styles.secondaryButton} onClick={() => setIsImageEditorOpen(true)}>
                             <Pencil size={14} /> Change photo
                         </button>
-                        <button type="button" className={styles.dangerLink} 
+                        <button type="button" className={styles.dangerLink}
                             disabled={image === DEFAULT_PROFILE_IMAGE}>
                             <Trash2 size={14} /> Delete photo
                         </button>
@@ -197,7 +225,47 @@ export default function MyDetailsPage() {
                 </div>
             </section>
 
-            {/* Section 3: delete account (password confirmation, 15-day grace period) */}
+            {/* Section 3: change password (ends every session, so the user logs in again) */}
+            <section className={styles.card}>
+                <p className={styles.eyebrow}>Password</p>
+                <h2>Change password</h2>
+                <p className={styles.lead}>
+                    Use at least 12 characters. After the change you are signed out everywhere and log in again.
+                </p>
+                <form className={styles.fields} onSubmit={savePassword}>
+                    <div className={styles.fieldRow}>
+                        <label htmlFor="currentPassword">Current password</label>
+                        <span className={styles.passwordField}>
+                            <input id="currentPassword" type={showPassword ? "text" : "password"} className={styles.input} value={currentPassword}
+                                maxLength={128} autoComplete="current-password" disabled={isChangingPassword}
+                                onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(""); }} required placeholder="********" />
+                            <button type="button" onClick={() => setShowPassword((visible) => !visible)}>
+                                {showPassword ? "Hide" : "Show"}
+                            </button>
+                        </span>
+                    </div>
+                    <div className={styles.fieldRow}>
+                        <label htmlFor="newPassword">New password</label>
+                        <span className={styles.passwordField}>
+                            <input id="newPassword" type={showPassword ? "text" : "password"} className={styles.input} value={newPassword}
+                                maxLength={128} autoComplete="new-password" disabled={isChangingPassword}
+                                onChange={(event) => { setNewPassword(event.target.value); setPasswordError(""); }} required placeholder="********" />
+                            <button type="button" onClick={() => setShowPassword((visible) => !visible)}>
+                                {showPassword ? "Hide" : "Show"}
+                            </button>
+                        </span>
+                    </div>
+                    {passwordError && <p className={styles.formError} role="alert">{passwordError}</p>}
+                    <div className={styles.sectionActions}>
+                        <button type="submit" className={styles.saveButton}
+                            disabled={!currentPassword || !newPassword || isChangingPassword} aria-busy={isChangingPassword}>
+                            <Check size={15} /> {isChangingPassword ? "Changing…" : "Change password"}
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            {/* Section 4: delete account (password confirmation, 15-day grace period) */}
             <section className={`${styles.card} ${styles.dangerCard}`}>
                 <p className={styles.eyebrow}>Danger zone</p>
                 <h2>Delete account</h2>
@@ -222,7 +290,7 @@ export default function MyDetailsPage() {
             {isImageEditorOpen && (
                 <UpdateUploadImage
                     imageType="profile"
-                    onSave={ ()=>{setIsImageEditorOpen(false);}/* (newImage) => { setImage(newImage); setIsImageEditorOpen(false); } */}
+                    onSave={() => { setIsImageEditorOpen(false); }/* (newImage) => { setImage(newImage); setIsImageEditorOpen(false); } */}
                     onCancel={() => setIsImageEditorOpen(false)}
                 />
             )}

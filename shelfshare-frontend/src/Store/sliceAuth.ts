@@ -1,9 +1,9 @@
 import { createAction, createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
-  cancelAccountDeletion, fetchMe, loginRequest, logoutRequest, requestAccountDeletion, signupRequest,
+  cancelAccountDeletion, fetchMe, loginRequest, logoutRequest, requestAccountDeletion, signupRequest, changePasswordRequest
 } from "../api/authApi.ts";
 import { toUiError, type UiError } from "../api/http.ts";
-import type { LoginRequestDto, MyUserDto, SignupRequestDto } from "../api/dto.ts";
+import type { LoginRequestDto, MyUserDto, SignupRequestDto, ChangePasswordRequestDto } from "../api/dto.ts";
 import type { RootState } from "./store.ts";
 import { updateUserFullName } from "./sliceUsersProfile.ts";
 import { notifyToast } from "../utils/toastEvents.ts";
@@ -123,6 +123,18 @@ export const cancelDeletion = createAsyncThunk<MyUserDto, void, { rejectValue: U
   async (_, { rejectWithValue }) => {
     try {
       return await cancelAccountDeletion();
+    } catch (error) {
+      return rejectWithValue(toUiError(error));
+    }
+  },
+);
+
+/** Changes the password. The server ends every session of the account, so the caller must log out locally afterwards. */
+export const changePassword = createAsyncThunk<void, ChangePasswordRequestDto, { rejectValue: UiError }>(
+  "auth/changePassword",
+  async (body, { rejectWithValue }) => {
+    try {
+      await changePasswordRequest(body);
     } catch (error) {
       return rejectWithValue(toUiError(error));
     }

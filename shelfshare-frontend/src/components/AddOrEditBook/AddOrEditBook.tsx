@@ -214,11 +214,11 @@ export default function AddOrEditBook(props: Props) {
       setIsSubmitting(true);
       try {
         if (draft.status === "sale") {
-          await props.onSave({ ...bookDraft, id: book.id, ownerId: book.ownerId, status: "sale", price: draft.price ?? "₪0" });
+          await props.onSave({ ...bookDraft, id: book.id, ownerUsername: book.ownerUsername, status: "sale", price: draft.price ?? "₪0" });
         } else {
           const { price, ...bookDetails } = bookDraft;
           void price;
-          await props.onSave({ ...bookDetails, id: book.id, ownerId: book.ownerId, status: draft.status });
+          await props.onSave({ ...bookDetails, id: book.id, ownerUsername: book.ownerUsername, status: draft.status });
         }
       } catch (error) {
         setFormError(error instanceof Error ? error.message : "Something went wrong on our side.");

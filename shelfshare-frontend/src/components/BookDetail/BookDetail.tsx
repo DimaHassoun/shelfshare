@@ -2,7 +2,7 @@
 
 //imports:
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useAppDispatch, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useIsOwnBook } from "../../Store/hooks.ts";
 
 //types
 import type { Book } from "../../types/book";
@@ -30,7 +30,7 @@ type Props = {
 
 export default function BookDetail({ shelfId, book, onClose }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const userId = useCurrentUserId();
+  const isOwnBook = useIsOwnBook(book);
   const BookOwnerName = book.ownerUsername ?? "";
 
   // Redux dispatch function
@@ -198,9 +198,9 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
         <div className={styles.actions}>
           {/* If the current user != owner of the book => show a contact button.
             Otherwise => show options to delete or edit the book. */}
-          {userId !== book.ownerId && book.status === "display" ? (
+          {!isOwnBook && book.status === "display" ? (
             <p className={styles.unavailableMessage}>This book is on display and isn't available for sale or sharing.</p>
-          ) : userId !== book.ownerId ? (
+          ) : !isOwnBook ? (
             <button className={styles.contactButton}>{`Contact ${BookOwnerName}`}</button>
           ) : (
             <>

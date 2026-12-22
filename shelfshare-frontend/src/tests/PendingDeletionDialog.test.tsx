@@ -26,6 +26,7 @@ function makeUser(overrides: Partial<MyUserDto> = {}): MyUserDto {
     sharesInstagram: false,
     accountStatus: "ACTIVE",
     deletionRequestedAt: null,
+    featuredAddressId: null,
     ...overrides,
   };
 }

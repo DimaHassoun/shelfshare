@@ -239,6 +239,11 @@
 	transform: none;
 }
 
+.forgotLink {
+	font-size: 0.85rem;
+	justify-self: end;
+}
+
 @media (max-width: 900px) {
 	.page {
 		grid-template-columns: 1fr;

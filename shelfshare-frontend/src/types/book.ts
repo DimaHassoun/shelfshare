@@ -1,11 +1,10 @@
-import type { BookIdBrand, UserIdBrand } from "./brand";
+import type { BookIdBrand } from "./brand";
 
 export const MAX_BOOK_PRICE = 1500;
 
 type BookBase = {
   id: BookIdBrand;
-  ownerId: UserIdBrand;
-  ownerUsername?: string;
+  ownerUsername: string;
   title: string;
   author: string;
   genre: string[];
@@ -20,7 +19,7 @@ export type Book =
   | (BookBase & { status: "sale"; price: string })
   | (BookBase & { status: "display" });
 
-export type NewBook = Omit<Book, "id" | "ownerId" | "status" | "price"> & {
+export type NewBook = Omit<Book, "id" | "ownerUsername" | "status" | "price"> & {
   status: Book["status"];
   price?: string;
 };

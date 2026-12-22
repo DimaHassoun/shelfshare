@@ -263,7 +263,7 @@ class DiscoverBooksApiTest extends AbstractIntegrationTest {
         java.util.Map<String, Object> top = JsonPath.read(response, "$");
         assertThat(top.keySet()).containsExactlyInAnyOrder("items", "page", "size", "total", "totalPages");
         java.util.Map<String, Object> item = JsonPath.read(response, "$.items[0]");
-        assertThat(item.keySet()).containsExactlyInAnyOrder("id", "ownerId", "ownerUsername", "title", "author",
+        assertThat(item.keySet()).containsExactlyInAnyOrder("id","ownerUsername", "title", "author",
                 "description", "genres", "condition", "status", "price", "createdAt");
     }
 

@@ -1,6 +1,6 @@
 //imports
 import { useState } from "react";
-import { useAppDispatch, useAppSelector, useCurrentUserId } from "../../Store/hooks.ts";
+import { useAppDispatch, useAppSelector, useIsOwnBook } from "../../Store/hooks.ts";
 //types
 import type { Book } from "../../types/book.ts";
 import type { ShelfIdBrand } from "../../types/brand.ts";
@@ -22,7 +22,7 @@ type Props = {
 };
 
 export default function MoveBookDialog({ book, currentShelfId, onClose }: Props) {
-  const ownerId = useCurrentUserId();
+  const isOwnBook = useIsOwnBook(book);
   const dispatch = useAppDispatch();
   const { items: ownShelves } = useAppSelector(selectOwnShelves);
   // Every other shelf. The server refuses (409) a shelf that already holds the book.
@@ -33,7 +33,7 @@ export default function MoveBookDialog({ book, currentShelfId, onClose }: Props)
   const [error, setError] = useState("");
 
   // Backstop only: the card shows the move button to the owner.
-  if (book.ownerId !== ownerId) return null;
+  if (!isOwnBook) return null;
 
   async function handleMove() {
     if (targetShelfId === "" || isBusy) return;

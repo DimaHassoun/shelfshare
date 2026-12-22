@@ -38,7 +38,7 @@ import com.shelfshare.backend.user.UserRepository;
 @SpringBootTest(properties = {
         "spring.datasource.hikari.connection-init-sql=SET SESSION innodb_lock_wait_timeout=2",
         "app.purge.enabled=false",
-        "spring.flyway.locations=classpath:db/migration,classpath:db/testdata" })
+        "spring.flyway.locations=classpath:db/migration,classpath:db/mysql,classpath:db/testdata" })
 @Import(TestInfrastructure.class)
 public abstract class AbstractIntegrationTest {
 

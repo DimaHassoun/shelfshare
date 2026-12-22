@@ -78,11 +78,37 @@ class AccountPurgeTest extends AbstractIntegrationTest {
                 fresh.getId())).isEqualTo("PENDING_DELETION");
     }
 
+    @Test
+    void purgeRemovesOnlyExpiredResetTokens_inSeveralChunks() {
+        User a = createUser("tok_a");
+        User b = createUser("tok_b");
+        User c = createUser("tok_c");
+        User valid = createUser("tok_valid");
+        LocalDateTime past = LocalDateTime.now(ZoneOffset.UTC).minusMinutes(1);
+        insertResetToken(a, past);
+        insertResetToken(b, past);
+        insertResetToken(c, past);
+        insertResetToken(valid, LocalDateTime.now(ZoneOffset.UTC).plusMinutes(20));
+
+        // Chunk size 2: three expired rows need two DELETE statements.
+        int removed = new AccountPurgeService(jdbc, txManager, 2).purgeExpiredResetTokens(Instant.now());
+
+        // Other tests may have left expired rows in the shared database, so "at least".
+        assertThat(removed).isGreaterThanOrEqualTo(3);
+        for (User gone : List.of(a, b, c)) {
+            assertThat(count("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id = ?", gone.getId())).isZero();
+        }
+        assertThat(count("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id = ?", valid.getId())).isEqualTo(1);
+    }
+
     /*
      * Outcome set (written first): the account is due, so cancel never succeeds.
-     * Allowed: cancel = 409 (it locked the row before the purge deleted it) or 404 (the user is already gone).
-     * Never 200, never a half-deleted account: at the end every row of the user is gone.
-     * Chunk size 1 makes the purge take many small transactions, so the cancel can arrive between them.
+     * Allowed: cancel = 409 (it locked the row before the purge deleted it) or 404
+     * (the user is already gone).
+     * Never 200, never a half-deleted account: at the end every row of the user is
+     * gone.
+     * Chunk size 1 makes the purge take many small transactions, so the cancel can
+     * arrive between them.
      */
     @RepeatedTest(10)
     void cancelAgainstPurgeOfADueAccountNeverLeavesAHalfDeletedAccount() throws Exception {
@@ -116,7 +142,10 @@ class AccountPurgeTest extends AbstractIntegrationTest {
         return Instant.now().minus(UserService.DELETION_GRACE_PERIOD);
     }
 
-    /* An open user with the given number of books and shelves, a second link for the first book, and an address. */
+    /*
+     * An open user with the given number of books and shelves, a second link for
+     * the first book, and an address.
+     */
     private User userWithData(String prefix, int books, int shelves) {
         User owner = createUser(prefix);
         List<Shelf> ownShelves = new ArrayList<>();
@@ -144,6 +173,7 @@ class AccountPurgeTest extends AbstractIntegrationTest {
                 + "VALUES (?, ?, ?, NOW(6))", newId(), partnerBook.getId(), owner.getId());
         jdbc.update("INSERT INTO book_requests (id, book_id, requester_id, created_at) "
                 + "VALUES (?, ?, ?, NOW(6))", newId(), first.getId(), claimPartner.getId());
+        insertResetToken(owner, LocalDateTime.now(ZoneOffset.UTC).plusMinutes(20)); // must go with the account (ON DELETE CASCADE)
         return owner;
     }
 
@@ -158,10 +188,12 @@ class AccountPurgeTest extends AbstractIntegrationTest {
         return count("SELECT COUNT(*) FROM users WHERE id = ?", id)
                 + count("SELECT COUNT(*) FROM books WHERE owner_id = ?", id)
                 + count("SELECT COUNT(*) FROM book_requests WHERE requester_id = ?", id)
-                + count("SELECT COUNT(*) FROM book_requests br JOIN books b ON b.id = br.book_id WHERE b.owner_id = ?", id)
+                + count("SELECT COUNT(*) FROM book_requests br JOIN books b ON b.id = br.book_id WHERE b.owner_id = ?",
+                        id)
                 + count("SELECT COUNT(*) FROM shelves WHERE owner_id = ?", id)
                 + count("SELECT COUNT(*) FROM book_shelf WHERE owner_id = ?", id)
                 + count("SELECT COUNT(*) FROM pickup_addresses WHERE owner_id = ?", id)
+                + count("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id = ?", id)
                 + count("SELECT COUNT(*) FROM book_genres bg JOIN books b ON b.id = bg.book_id WHERE b.owner_id = ?",
                         id);
     }
@@ -169,5 +201,14 @@ class AccountPurgeTest extends AbstractIntegrationTest {
     private long count(String sql, Object... args) {
         Long n = jdbc.queryForObject(sql, Long.class, args);
         return n == null ? 0 : n;
+    }
+
+    /*
+     * A reset token row with a fake hash (the purge never looks at it) and the
+     * given expiry in UTC.
+     */
+    private void insertResetToken(User user, LocalDateTime expiresAtUtc) {
+        jdbc.update("INSERT INTO password_reset_tokens (token_hash, user_id, expires_at, created_at) "
+                + "VALUES (?, ?, ?, ?)", newId(), user.getId(), expiresAtUtc, LocalDateTime.now(ZoneOffset.UTC));
     }
 }

@@ -35,7 +35,6 @@ export function toShelf(dto: ShelfDto): Shelf {
 export function toBook(dto: BookResponseDto): Book {
   const base = {
     id: dto.id as BookIdBrand,
-    ownerId: dto.ownerId as UserIdBrand,
     ownerUsername: dto.ownerUsername,
     title: dto.title,
     author: dto.author,

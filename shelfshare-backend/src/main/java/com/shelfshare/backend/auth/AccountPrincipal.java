@@ -11,7 +11,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import com.shelfshare.backend.user.LoginAccount;
 
 /*
- * The logged-in identity kept in the session. It holds the user id and the email, never the entity.
+ * The logged-in identity kept in the session. It holds the user id, the email and the credentials
+ * version seen at login, never the entity.
  * The hash is erased by Spring Security right after the password check (CredentialsContainer).
  */
 public final class AccountPrincipal implements UserDetails, CredentialsContainer {
@@ -21,17 +22,24 @@ public final class AccountPrincipal implements UserDetails, CredentialsContainer
 
     private final String id;
     private final String email;
+    private final int credentialsVersion;
     private String passwordHash;
 
     AccountPrincipal(LoginAccount account) {
         this.id = account.id();
         this.email = account.email();
+        this.credentialsVersion = account.credentialsVersion();
         this.passwordHash = account.passwordHash();
     }
 
     /* Exposes the stable user id without leaking the rest of the user entity. */
     public String getId() {
         return id;
+    }
+
+    /* The version this session was created with; ActiveAccountFilter compares it with the user row. */
+    public int getCredentialsVersion() {
+        return credentialsVersion;
     }
 
     /* ShelfShare has no role-based authorization yet, so this principal grants no authorities. */

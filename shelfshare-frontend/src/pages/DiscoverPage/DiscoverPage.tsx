@@ -19,6 +19,7 @@ import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPages.ts";
 import type { Shelf } from "../../types/shelf.ts";
 import type { UserIdBrand } from "../../types/brand.ts";
 import useCityFilter from "../../hooks/useCityFilter.ts";
+import useIsPhone, { MAX_PHONE_ROWS } from "../../hooks/useIsPhone.ts";
 
 const USER_SORTS: { value: UserSortDto; label: string }[] = [
   { value: "USERNAME", label: "Username A-Z" },
@@ -59,12 +60,27 @@ export default function ComponentDiscover() {
     if (citiesStatus === "idle") void dispatch(loadCities());
   }, [citiesStatus, dispatch]);
 
+  // Splits the current page into rows that fit the width.
+  const { gridRef, firstCardRef, visibleBookRows, booksPerRow } = useResponsiveShelfPages(books.items);
+  const isPhone = useIsPhone();
+  const booksPageSize = isPhone ? booksPerRow * MAX_PHONE_ROWS : DISCOVER_BOOKS_PAGE_SIZE;
+
   useEffect(() => {
     const request = dispatch(loadDiscoverBooks({
-      page: bookPage, size: DISCOVER_BOOKS_PAGE_SIZE, sort, direction, status, genre, q, cityCode,
+      page: bookPage, size: booksPageSize, sort, direction, status, genre, q, cityCode,
     }));
     return () => { request.abort(); };
-  }, [dispatch, bookPage, sort, direction, status, genre, q, cityCode]);
+  }, [dispatch, bookPage, booksPageSize, sort, direction, status, genre, q, cityCode]);
+
+  // A bigger page size (rotation) can leave the URL past the last page.
+  useEffect(() => {
+    if (books.status !== "succeeded" || books.items.length || bookPage === 0 || books.totalPages === 0) return;
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("page", String(books.totalPages - 1));
+      return next;
+    }, { replace: true });
+  }, [books.status, books.items.length, books.totalPages, bookPage, setParams]);
 
   /** Changes a filter and goes back to the first page. */
   function updateBookParams(change: (next: URLSearchParams) => void, keepPage = false) {
@@ -135,8 +151,6 @@ export default function ComponentDiscover() {
 
   const bookPages = Math.max(1, books.totalPages);
   const booksLoading = books.status === "idle" || books.status === "loading";
-  // Splits the current page into rows that fit the width, like the full shelf page.
-  const { gridRef, firstCardRef, visibleBookRows } = useResponsiveShelfPages(books.items);
 
   const users = useAppSelector(selectDiscover);
   const userSort = USER_SORTS.find((s) => s.value === params.get("usort"))?.value ?? "USERNAME";
