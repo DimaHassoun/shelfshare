@@ -3,7 +3,7 @@ services:
   db:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_DATABASE: ${DOCKER_DB_NAME}
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
@@ -19,7 +19,8 @@ services:
   api:
     build: .
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME}?connectionTimeZone=UTC&sessionVariables=innodb_lock_wait_timeout=5
+      APP_DB_FLAVOR: mysql
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DOCKER_DB_NAME}?connectionTimeZone=UTC&sessionVariables=innodb_lock_wait_timeout=5
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SERVER_FORWARD_HEADERS_STRATEGY: native

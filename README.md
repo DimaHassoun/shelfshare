@@ -129,9 +129,10 @@ The full stack can be run with Docker Compose. Create a `.env` file in `shelfsha
 
 ```dotenv
 DB_NAME=replace-with-a-DB-Name
+DOCKER_DB_NAME=replace-with-a-DOCKER_DB_NAME
 DB_USER=replace-with-a-UserName
 DB_PASSWORD=replace-with-a-password
-DB_ROOT_PASSWORD=replace-with-a-root-password
+DB_ROOT_PASSWORD=replace-with-a-root-password-DOCKER
 ```
 
 Then run:
