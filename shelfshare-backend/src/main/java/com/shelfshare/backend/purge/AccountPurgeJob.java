@@ -30,8 +30,17 @@ public class AccountPurgeJob {
 
     @Scheduled(cron = "${app.purge.cron:0 0 3 * * *}", zone = "${app.purge.zone:Asia/Jerusalem}")
     public void run() {
-        Instant cutoff = Instant.now(clock).minus(UserService.DELETION_GRACE_PERIOD);
-        int purged = purgeService.purgeExpired(cutoff);
+        Instant now = Instant.now(clock);
+        int purged = purgeService.purgeExpired(now.minus(UserService.DELETION_GRACE_PERIOD));
         log.info("Account purge finished: {} accounts removed", purged);
+
+        try {
+            int tokens = purgeService.purgeExpiredResetTokens(now);
+            log.info("Expired reset tokens removed: {}", tokens);
+        } catch (RuntimeException e) {
+            // A failure here must not affect the account purge above; the next run tries
+            // again.
+            log.warn("Reset token cleanup failed ({})", e.getClass().getSimpleName());
+        }
     }
 }

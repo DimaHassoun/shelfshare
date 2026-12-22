@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { getEmailError, getNameError, getPasswordError, getUsernameError, normalizeEmail } from "../../types/users";
 import styles from "./LoginSignup.module.css";
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { notifyToast } from "../../utils/toastEvents.ts";
 import { getFieldErrorMessages, getUiErrorCode, getUiErrorMessage } from "../../api/http.ts";
 import { useAppDispatch } from "../../Store/hooks.ts";
@@ -192,6 +192,7 @@ function LoginSignUp() {
 						</span>
 						{errors.password && <span className={styles.errorMessage} role="alert">{errors.password}</span>}
 					</label>
+					{!isSignup && <Link to="/forgot-password" className={styles.forgotLink}>Forgot password?</Link>}
 				</div>
 
 				<button className={styles.primaryButton} type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>

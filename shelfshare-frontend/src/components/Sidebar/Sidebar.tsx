@@ -1,8 +1,8 @@
 //imports
+import { NavLink, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { BookOpen, ChevronRight, LogOut, Plus, Settings } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
-import { NavLink } from "react-router-dom";
 //redux store
 import { setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
 import { loadOwnerBookCount, selectOwnerBookCount } from "../../Store/sliceOwnerBooks.ts";
@@ -42,7 +42,7 @@ export default function Sidebar({ isCollapsed }: Props) {
     // Distinct books owned by the user, whatever shelves they are on (null until the server answered).
     const bookCount = useAppSelector(selectOwnerBookCount);
     const bookCountText = bookCount === null ? "…" : String(bookCount);
-
+    const navigate = useNavigate();
     // One tiny request (size=1, only "total" is used). Later changes refresh it from the thunks that add or delete books.
     useEffect(() => {
         if (authUser?.id) void dispatch(loadOwnerBookCount());
@@ -118,7 +118,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                 </div>
 
                 <NavLink to="/settings/profile" className={styles.updateDetails} onClick={closeSidebarOnMobile}>
-                    <Settings size={14} /><span>Update details</span>
+                    <Settings size={14} /><span>Profile Settings</span>
                 </NavLink>
 
                 <button
@@ -126,6 +126,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     className={styles.sidebarLogout}
                     onClick={() => {
                         closeSidebarOnMobile();
+                        navigate("/login", { replace: true }); // no "from" state after a deliberate logout
                         void dispatch(logoutUser());
                     }}
                 >

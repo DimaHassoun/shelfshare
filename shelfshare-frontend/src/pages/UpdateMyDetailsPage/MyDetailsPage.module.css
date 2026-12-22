@@ -213,6 +213,23 @@
     opacity: .55;
 }
 
+.passwordField {
+	position: relative;
+	display: block;
+}
+
+.passwordField button {
+	position: absolute;
+	top: 50%;
+	right: 12px;
+	padding: 3px;
+	color: var(--color-text-accent);
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+	font: 700 0.72rem Arial, sans-serif;
+}
+
 @media (max-width: 520px) {
     .card {
         padding: 24px 20px;

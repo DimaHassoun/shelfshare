@@ -255,6 +255,9 @@ const FIELD_MESSAGES: Record<string, string> = {
     status: "Choose a status.",
     price: "Price must be a number up to 1500.",
     onSaleConsistent: "A book for sale needs a price. Other books must not have one.",
+    newPasswordDifferent: "Choose a new password that is different from the current one.",
+    currentPassword: "Enter your current password.",
+
 };
 
 /** Frontend-owned messages for every known key of the server's field errors. Unknown keys are ignored. */

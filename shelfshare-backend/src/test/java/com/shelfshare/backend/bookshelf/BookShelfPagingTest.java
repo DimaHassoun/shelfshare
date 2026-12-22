@@ -134,7 +134,7 @@ class BookShelfPagingTest extends AbstractIntegrationTest {
         Map<String, Object> top = JsonPath.read(body, "$");
         assertThat(top.keySet()).containsExactlyInAnyOrder("items", "page", "size", "total", "totalPages");
         Map<String, Object> item = JsonPath.read(body, "$.items[0]");
-        assertThat(item.keySet()).containsExactlyInAnyOrder("id", "ownerId", "ownerUsername", "title", "author",
+        assertThat(item.keySet()).containsExactlyInAnyOrder("id", "ownerUsername", "title", "author",
                 "description", "genres", "condition", "status", "price", "createdAt");
     }
 

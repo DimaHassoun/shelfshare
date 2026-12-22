@@ -79,7 +79,8 @@ public class UserService {
     public Optional<LoginAccount> findLoginAccountByEmail(String email) {
         return userRepository.findByEmail(email)
                 .filter(user -> user.getPasswordHash() != null)
-                .map(user -> new LoginAccount(user.getId(), user.getEmail(), user.getPasswordHash()));
+                .map(user -> new LoginAccount(user.getId(), user.getEmail(), user.getPasswordHash(),
+                        user.getCredentialsVersion()));
     }
 
     /*
@@ -90,16 +91,39 @@ public class UserService {
     public Optional<LoginAccount> findLoginAccountById(String id) {
         return userRepository.findById(id)
                 .filter(user -> user.getPasswordHash() != null)
-                .map(user -> new LoginAccount(user.getId(), user.getEmail(), user.getPasswordHash()));
+                .map(user -> new LoginAccount(user.getId(), user.getEmail(), user.getPasswordHash(),
+                        user.getCredentialsVersion()));
     }
 
     /*
-     * Status of one account, empty when the account no longer exists. Read on every
-     * request.
+     * Locks a user row by id. Only for flows where the identity was proven by
+     * something other than
+     * the session (a reset token); every session-based flow uses getByIdForUpdate()
+     * without arguments.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public User getByIdForUpdate(String id) {
+        return userRepository.findUserById_ForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_USER_NOT_FOUND));
+    }
+
+    /*
+     * The caller must hold the row lock. Bumps credentials_version, so every older
+     * session ends.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void replacePasswordHash(User lockedUser, String newPasswordHash) {
+        lockedUser.replacePasswordHash(newPasswordHash);
+    }
+
+    /*
+     * Status and credentials version of one account, empty when the account no
+     * longer exists.
+     * Read on every request.
      */
     @Transactional(readOnly = true)
-    public Optional<AccountStatus> findAccountStatus(String userId) {
-        return userRepository.findAccountStatusById(userId);
+    public Optional<AccountState> findAccountState(String userId) {
+        return userRepository.findAccountStateById(userId);
     }
 
     /*
@@ -153,7 +177,7 @@ public class UserService {
         return MyUserResponse.from(user);
     }
 
-    /* Email Notifications.*/
+    /* Email Notifications. */
     @Transactional(readOnly = true)
     public Optional<String> findEmailById(String id) {
         return userRepository.findById(id).map(User::getEmail);

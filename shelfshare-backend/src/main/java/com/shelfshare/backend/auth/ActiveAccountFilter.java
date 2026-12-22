@@ -10,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.shelfshare.backend.common.ErrorCodes;
+import com.shelfshare.backend.user.AccountState;
 import com.shelfshare.backend.user.AccountStatus;
 import com.shelfshare.backend.user.UserService;
 
@@ -20,8 +21,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 /*
- * Checks the account status of the logged-in user on EVERY request (one primary-key read).
- * - Account gone (purged): the old session ends with 401.
+ * Checks the account of the logged-in user on EVERY request (one primary-key read).
+ * - Account gone (purged), or credentials changed after this session logged in: the session ends with 401.
  * - Account not ACTIVE: 403, except three requests a pending user needs (allowlist).
  * Anonymous requests pass untouched.
  */
@@ -42,8 +43,8 @@ final class ActiveAccountFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof AccountPrincipal principal) {
-            Optional<AccountStatus> status = userService.findAccountStatus(principal.getId());
-            if (status.isEmpty()) {
+            Optional<AccountState> state = userService.findAccountState(principal.getId());
+            if (state.isEmpty() || state.get().credentialsVersion() != principal.getCredentialsVersion()) {
                 SecurityContextHolder.clearContext();
                 HttpSession session = request.getSession(false);
                 if (session != null) {
@@ -52,7 +53,7 @@ final class ActiveAccountFilter extends OncePerRequestFilter {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
-            if (status.get() != AccountStatus.ACTIVE && !isAllowedWhilePending(request)) {
+            if (state.get().status() != AccountStatus.ACTIVE && !isAllowedWhilePending(request)) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
                 response.setCharacterEncoding(StandardCharsets.UTF_8.name());

@@ -76,6 +76,13 @@ public class User {
     @Column(name = "deletion_requested_at")
     private Instant deletionRequestedAt;
 
+    /*
+     * Bumped on every password change. A session whose principal carries an older
+     * value is ended.
+     */
+    @Column(name = "credentials_version", nullable = false)
+    private int credentialsVersion;
+
     protected User() {
     }
 
@@ -184,6 +191,16 @@ public class User {
     void cancelDeletion() {
         this.accountStatus = AccountStatus.ACTIVE;
         this.deletionRequestedAt = null;
+    }
+
+    int getCredentialsVersion() {
+        return credentialsVersion;
+    }
+
+    /* The hash is already encoded. Bumping the version ends every older session. */
+    void replacePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.credentialsVersion++;
     }
 
     void updatePrivacy(boolean openLibrary, HandoffMethod preferredHandoff, String instagramHandle,

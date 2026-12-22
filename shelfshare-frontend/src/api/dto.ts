@@ -107,7 +107,6 @@ export type BookRequestDto = {
 
 export type BookResponseDto = {
   id: string;
-  ownerId: string;
   ownerUsername: string;
   title: string;
   author: string;
@@ -169,3 +168,12 @@ export type LocationRequestDto = {
 };
 
 export const DISCOVER_BOOKS_PAGE_SIZE = 12;
+
+/** Request body of PUT /api/users/me/password. */
+export type ChangePasswordRequestDto = { currentPassword: string; newPassword: string };
+
+/** Request body of POST /api/auth/forgot-password. */
+export type ForgotPasswordRequestDto = { email: string };
+
+/** Request body of POST /api/auth/reset-password. */
+export type ResetPasswordRequestDto = { token: string; newPassword: string };

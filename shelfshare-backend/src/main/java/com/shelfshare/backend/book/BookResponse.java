@@ -6,7 +6,6 @@ import java.util.List;
 
 public record BookResponse(
         String id,
-        String ownerId,
         String ownerUsername,
         String title,
         String author,
@@ -21,7 +20,6 @@ public record BookResponse(
     public static BookResponse from(Book book) {
         return new BookResponse(
                 book.getId(),
-                book.getOwnerId(),
                 book.getOwnerUsername(),
                 book.getTitle(),
                 book.getAuthor(),

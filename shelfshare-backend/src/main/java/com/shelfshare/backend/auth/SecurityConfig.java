@@ -64,7 +64,8 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(authorize -> authorize
                                                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                                                 // Allows anyone to send POST requests to signup and login.
-                                                .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login")
+                                                .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
+                                                                "/api/auth/forgot-password", "/api/auth/reset-password")
                                                 .permitAll()
                                                 // All other requests require an authenticated user.
                                                 .anyRequest().authenticated())

@@ -75,6 +75,25 @@ public class AccountPurgeService {
         return purged;
     }
 
+    /*
+     * Deletes password reset tokens that expired before "now", in chunks of
+     * chunkSize rows.
+     * Expired tokens are already rejected everywhere; this only removes the
+     * leftover rows.
+     * Each DELETE is its own short transaction (autocommit). Returns how many rows
+     * were removed.
+     */
+    public int purgeExpiredResetTokens(Instant now) {
+        int total = 0;
+        int deleted;
+        do {
+            deleted = jdbc.update("DELETE FROM password_reset_tokens WHERE expires_at < ? LIMIT ?",
+                    utc(now), chunkSize);
+            total += deleted;
+        } while (deleted == chunkSize);
+        return total;
+    }
+
     /* One transaction. Returns true when more work is left for this account. */
     private boolean purgeChunk(String userId, Instant cutoff) {
         Boolean more = tx.execute(status -> {

@@ -8,7 +8,7 @@ import { MoreHorizontal } from "lucide-react";
 //types
 import type { Book } from "../../types/book";
 import type { ShelfIdBrand } from "../../types/brand.ts"
-import { useCurrentUserId } from "../../Store/hooks.ts";
+import { useIsOwnBook } from "../../Store/hooks.ts";
 import { DEFAULT_BOOK_IMAGE } from "../../constants/images.ts";
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 //other components
@@ -30,7 +30,7 @@ export default function BookCard({ book, shelfId }: Props) {
   const [showDetail, setShowDetail] = useState(false);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
 
-  const currentUserId = useCurrentUserId();
+  const isOwnBook = useIsOwnBook(book);
   const isAllBooks = shelfId === ALL_BOOKS_SHELF_ID;
 
   // simple random tilt between -10 and 10 degrees for a visual effect
@@ -55,7 +55,7 @@ export default function BookCard({ book, shelfId }: Props) {
 
         {/* check if user is the owner of the books:
       then display the move button (3 dots)*/}
-        {book.ownerId === currentUserId && !isAllBooks && <button type="button" className={styles.moreButton} onClick={(event) => { event.stopPropagation(); setShowMoveDialog(true); }} aria-label={`Move ${book.title}`}>
+        {isOwnBook && !isAllBooks && <button type="button" className={styles.moreButton} onClick={(event) => { event.stopPropagation(); setShowMoveDialog(true); }} aria-label={`Move ${book.title}`}>
           <MoreHorizontal size={18} />
         </button>}
 

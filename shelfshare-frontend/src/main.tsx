@@ -6,8 +6,8 @@ import './index.css'
 import App from './App.tsx'
 import { Provider } from 'react-redux'
 import { store } from "./Store/store.ts"
-import { checkSession, sessionEnded , } from "./Store/sliceAuth.ts"
-import { setPendingDeletionHandler, setUnauthorizedHandler ,setConnectionHandler} from "./api/http.ts"
+import { checkSession, sessionEnded, } from "./Store/sliceAuth.ts"
+import { setPendingDeletionHandler, setUnauthorizedHandler, setConnectionHandler } from "./api/http.ts"
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { connectionReported } from "./Store/sliceConnection.ts"
 import { notifyToast } from "./utils/toastEvents.ts"
@@ -20,6 +20,8 @@ import LoginSignUp from './pages/LoginSignupPage/LoginSignup.tsx'
 import OthersProfile from './pages/Profile/OthersProfile.tsx'
 import MyDetailsPage from './pages/UpdateMyDetailsPage/MyDetailsPage.tsx'
 import MyProfile from './pages/Profile/MyProfile.tsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage/ForgotPasswordPage.tsx'
+import ResetPasswordPage from './pages/ResetPasswordPage/ResetPasswordPage.tsx'
 //frame component for pages
 import Tamplet from './components/Tamplet/Tamplet.tsx'
 //route guards
@@ -80,6 +82,9 @@ const Router = createBrowserRouter([
           },
         ],
       },
+      // Public recovery pages: outside both guards, so a reset link works in any state.
+      { path: "forgot-password", element: <ForgotPasswordPage /> },
+      { path: "reset-password", element: <ResetPasswordPage /> },
       // Any unknown URL goes to /login (a signed-in user is then sent on to /library).
       { path: "*", element: <Navigate to="/login" replace /> },
     ],

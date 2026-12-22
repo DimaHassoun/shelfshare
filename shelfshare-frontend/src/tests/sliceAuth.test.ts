@@ -1,9 +1,9 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as authApi from "../api/authApi.ts";
-import { ApiError } from "../api/http.ts";
+import { ApiError, getFieldErrorMessages } from "../api/http.ts";
 import type { MyUserDto } from "../api/dto.ts";
-import authReducer, { cancelDeletion, requestDeletion, loginUser, logoutUser, checkSession } from "../Store/sliceAuth.ts";
+import authReducer, { cancelDeletion, requestDeletion, loginUser, logoutUser, checkSession, changePassword } from "../Store/sliceAuth.ts";
 
 // Replace HTTP-backed auth methods so each test controls its own response.
 vi.mock("../api/authApi.ts");
@@ -157,5 +157,79 @@ describe("account deletion thunks", () => {
     await store.dispatch(checkSession());
 
     expect(store.getState().auth.status).toBe("anonymous");
+  });
+});
+
+/** Covers the change-password thunk: what is sent, that the auth state is untouched, and how failures look. */
+describe("changePassword thunk", () => {
+  const body = { currentPassword: "old purple hamster 12", newPassword: "new orange walrus 345" };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  // The thunk only talks to the API. Logging out afterwards is the page's job (MyDetailsPage).
+  it("sends the body to the API and leaves the auth state untouched", async () => {
+    vi.mocked(authApi.changePasswordRequest).mockResolvedValue(undefined);
+    const activeUser = makeUser();
+    const store = makeStore(activeUser);
+
+    const result = await store.dispatch(changePassword(body));
+
+    expect(result.type).toBe("auth/changePassword/fulfilled");
+    expect(authApi.changePasswordRequest).toHaveBeenCalledWith(body);
+    expect(store.getState().auth.user).toEqual(activeUser);
+    expect(store.getState().auth.status).toBe("authenticated");
+  });
+
+  // 403, not 401: a wrong current password must never look like a logout.
+  it("rejects with WRONG_PASSWORD and keeps the user logged in", async () => {
+    vi.mocked(authApi.changePasswordRequest)
+      .mockRejectedValue(new ApiError("forbidden", 403, undefined, undefined, "WRONG_PASSWORD"));
+    const store = makeStore(makeUser());
+
+    await expect(store.dispatch(changePassword(body)).unwrap()).rejects.toMatchObject({
+      kind: "forbidden",
+      code: "WRONG_PASSWORD",
+      message: "The password is not correct.",
+    });
+    expect(store.getState().auth.status).toBe("authenticated");
+  });
+
+  it("rejects with a rateLimited error that carries the wait time", async () => {
+    vi.mocked(authApi.changePasswordRequest)
+      .mockRejectedValue(new ApiError("rateLimited", 429, 120, undefined, "RATE_LIMITED"));
+    const store = makeStore(makeUser());
+
+    await expect(store.dispatch(changePassword(body)).unwrap()).rejects.toMatchObject({
+      kind: "rateLimited",
+      retryAfterSeconds: 120,
+      message: "Too many attempts. Try again in 2 minutes.",
+    });
+  });
+
+  // The server only says WHICH rule failed; the text shown to the user is written in the frontend (SEC-32).
+  it("keeps the server's field errors and maps them to frontend-owned messages", async () => {
+    vi.mocked(authApi.changePasswordRequest).mockRejectedValue(
+      new ApiError("validation", 400, undefined, { passwordNotCommon: "server text that must not be shown" }),
+    );
+    const store = makeStore(makeUser());
+
+    const error = await store.dispatch(changePassword(body)).unwrap().catch((caught: unknown) => caught);
+
+    expect(getFieldErrorMessages(error)).toEqual({
+      passwordNotCommon: "This password is too common or too easy to guess.",
+    });
+  });
+
+  it("reject with a network error when the request fails", async () => {
+    vi.mocked(authApi.changePasswordRequest).mockRejectedValue(new ApiError("network", 0));
+    const store = makeStore(makeUser());
+
+    await expect(store.dispatch(changePassword(body)).unwrap()).rejects.toMatchObject({
+      kind: "network",
+      message: "Cannot reach the server. Check your connection.",
+    });
+    expect(store.getState().auth.status).toBe("authenticated");
   });
 });
