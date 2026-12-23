@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { FaInstagram } from "react-icons/fa";
@@ -194,10 +194,22 @@ type PrivacyRowProps = {
 };
 
 function PrivacyRow({ title, description, value, onChange }: PrivacyRowProps) {
+    // Unique ids connect the switch to its visible title and description.
+    const titleId = useId();
+    const descriptionId = useId();
+
     return (
         <div className={styles.privacyRow}>
-            <div><strong>{title}</strong><p>{description}</p></div>
-            <button type="button" role="switch" aria-checked={value} className={`${styles.switch} ${value ? styles.on : ""}`} onClick={() => onChange(!value)}><span /></button>
+            <div>
+                <strong id={titleId}>{title}</strong>
+                <p id={descriptionId}>{description}</p>
+            </div>
+            <button type="button" role="switch" aria-checked={value}
+                aria-labelledby={titleId} aria-describedby={descriptionId}
+                className={`${styles.switch} ${value ? styles.on : ""}`}
+                onClick={() => onChange(!value)}>
+                <span />
+            </button>
         </div>
     );
 }

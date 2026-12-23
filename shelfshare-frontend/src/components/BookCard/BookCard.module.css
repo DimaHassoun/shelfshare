@@ -105,6 +105,27 @@
   opacity: 1;
 }
 
+.openButton {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* Above the image, below the move button */
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.openButton:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}
+
+.card:focus-within {
+  z-index: 100;
+}
+
 @media (max-width: 480px) {
   .info {
     gap: 3px;

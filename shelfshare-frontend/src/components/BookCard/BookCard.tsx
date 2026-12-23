@@ -49,19 +49,23 @@ export default function BookCard({ book, shelfId }: Props) {
     <>
       {/*The main card container with click handler and tilt effect */}
       <div className={styles.card}
-        onClick={handleClicks} /* Handle click to show book details */
         /* Apply the tilt effect using inline styles  */
         style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
 
+        {/* A real button that covers the card, so it works with mouse and keyboard */}
+        <button type="button" className={styles.openButton} onClick={handleClicks}
+          aria-label={`Open details for ${book.title} by ${book.author}`} />
+
         {/* check if user is the owner of the books:
       then display the move button (3 dots)*/}
-        {isOwnBook && !isAllBooks && <button type="button" className={styles.moreButton} onClick={(event) => { event.stopPropagation(); setShowMoveDialog(true); }} aria-label={`Move ${book.title}`}>
+        {isOwnBook && !isAllBooks && <button type="button" className={styles.moreButton} onClick={() => setShowMoveDialog(true)} aria-label={`Move ${book.title}`}>
           <MoreHorizontal size={18} />
         </button>}
 
         {/* Display the book image and status pill */}
         <span className={styles.imageWrap} >
-          <img src={book.photo || DEFAULT_BOOK_IMAGE} alt={book.title} className={styles.image} />
+          {/* Decorative: the title is already written below */}
+          <img src={book.photo || DEFAULT_BOOK_IMAGE} alt="" className={styles.image} />
           {book.status === "sale" ? (
             <StatusPill status="sale" price={book.price} />
           ) : (

@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, EllipsisVertical } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
@@ -21,7 +21,8 @@ export default function OwnShelvesNav({ onClick }: Props) {
     const navigate = useNavigate();
     const currentLocation = useLocation();
     const { items, status, error, pending } = useAppSelector(selectOwnShelves);
-    const [editDelMenu, setEditDelMenu] = useState<{ shelf: ShelfSummary; x: number; y: number } | null>(null);
+    // "trigger" is the element that opened the menu, so focus can return to it.
+    const [editDelMenu, setEditDelMenu] = useState<{ shelf: ShelfSummary; x: number; y: number; trigger: HTMLElement } | null>(null);
     const [editingShelf, setEditingShelf] = useState<ShelfSummary | null>(null);
     const [shelfToDelete, setShelfToDelete] = useState<ShelfSummary | null>(null);
     const shelfMenuRef = useClickOutside<HTMLDivElement>(editDelMenu !== null, () => setEditDelMenu(null));
@@ -49,7 +50,23 @@ export default function OwnShelvesNav({ onClick }: Props) {
         event.preventDefault();
         event.stopPropagation();
         const bounds = event.currentTarget.getBoundingClientRect();
-        setEditDelMenu({ shelf, x: bounds.right - 120, y: bounds.bottom });
+        setEditDelMenu({ shelf, x: bounds.right - 120, y: bounds.bottom, trigger: event.currentTarget });
+    }
+
+    /** Closes the menu and puts focus back on the element that opened it. */
+    function closeShelfMenu() {
+        editDelMenu?.trigger.focus();
+        setEditDelMenu(null);
+    }
+
+    /** Escape closes the menu. Tabbing past either end closes it and continues from the trigger. */
+    function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+        const buttons = event.currentTarget.querySelectorAll("button");
+        const edge = event.shiftKey ? buttons[0] : buttons[buttons.length - 1];
+        const isLeaving = event.key === "Tab" && document.activeElement === edge;
+        if (event.key !== "Escape" && !isLeaving) return;
+        if (event.key === "Escape") event.preventDefault();
+        closeShelfMenu();
     }
 
     function requestShelfDeletion(shelf: ShelfSummary) {
@@ -128,7 +145,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
                             onContextMenu={(event) => {
                                 event.preventDefault();
                                 event.stopPropagation();
-                                setEditDelMenu({ shelf, x: event.clientX, y: event.clientY });
+                                setEditDelMenu({ shelf, x: event.clientX, y: event.clientY, trigger: event.currentTarget });
                             }}
                         >
                             <BookOpen size={14} />
@@ -141,6 +158,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
                             disabled={pending.update || pending.delete}
                             aria-label={`Edit ${shelf.name} shelf options`}
                             onClick={(event) => openShelfMenu(event, shelf)}
+                            aria-expanded={editDelMenu?.shelf.id === shelf.id}
                         >
                             <EllipsisVertical size={18} />
                         </button>
@@ -152,17 +170,25 @@ export default function OwnShelvesNav({ onClick }: Props) {
                     ref={shelfMenuRef}
                     className={styles.shelfMenu}
                     style={{ left: editDelMenu.x, top: editDelMenu.y }}
+                    onKeyDown={handleMenuKeyDown}
                 >
                     <button
                         type="button"
+                        autoFocus
                         onClick={() => {
                             setEditingShelf(editDelMenu.shelf);
-                            setEditDelMenu(null);
+                            closeShelfMenu();
                         }}
                     >
                         Edit
                     </button>
-                    <button type="button" onClick={() => requestShelfDeletion(editDelMenu.shelf)}>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            closeShelfMenu();
+                            requestShelfDeletion(editDelMenu.shelf);
+                        }}
+                    >
                         Delete
                     </button>
                 </div>

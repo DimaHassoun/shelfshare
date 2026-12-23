@@ -1,8 +1,198 @@
-.dialog { padding: 24px; }
-.heading { display: flex; align-items: start; justify-content: space-between; gap: 20px; }.kicker { color: var(--color-text-accent); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }.heading h2 { margin-top: 6px; font-family: var(--font-display); font-size: 25px; }
-.iconButton { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
-.uploadBox { display: grid; place-items: center; gap: 9px; min-height: 220px; margin-top: 22px; padding: 25px; border: 1px dashed oklch(0.7 0.06 60); border-radius: 8px; color: oklch(0.42 0.04 56); text-align: center; cursor: pointer; }.uploadBox span { color: oklch(0.52 0.03 60); font-size: 11px; }.uploadBox input { display: none; }
-.cropArea { position: relative; width: min(100%, 360px); aspect-ratio: 6 / 5; overflow: hidden; margin: 22px auto 0; background: var(--color-text-strong); touch-action: none; }.cropArea img { position: absolute; max-width: none; user-select: none; }.cropGuide { position: absolute; z-index: 1; border: 2px solid white; box-shadow: 0 0 0 999px oklch(0.1 0 0 / .28); cursor: grab; touch-action: none; }.cropGuide:active { cursor: grabbing; }.cropGuide span { position: absolute; inset: 0; border: 1px solid oklch(1 0 0 / .35); pointer-events: none; }
-.resizeHandle { position: absolute !important; inset: auto !important; z-index: 2; width: 12px; height: 12px; border: 2px solid white !important; border-radius: 50%; background: var(--color-primary); pointer-events: auto !important; touch-action: none; }
-.resizeHandle.nw { top: -7px !important; left: -7px !important; cursor: nwse-resize; }.resizeHandle.ne { top: -7px !important; right: -7px !important; cursor: nesw-resize; }.resizeHandle.sw { bottom: -7px !important; left: -7px !important; cursor: nesw-resize; }.resizeHandle.se { right: -7px !important; bottom: -7px !important; cursor: nwse-resize; }
-.cropHint { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 9px; color: var(--color-text-muted); font-size: 11px; }.actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }.secondaryButton, .primaryButton, .cancelButton { display: inline-flex; align-items: center; gap: 6px; border: 0; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }.secondaryButton { padding: 10px 0; background: transparent; color: var(--color-text-secondary); }.primaryButton { padding: 10px 14px; border-radius: 6px; background: var(--color-primary); color: var(--color-on-primary); }.cancelButton { display: block; margin: 17px auto 0; padding: 0; background: transparent; color: var(--color-text-muted); }.error { margin-top: 12px; color: var(--color-danger); font-size: 12px; }
+.dialog {
+    padding: 24px;
+}
+
+.heading {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.kicker {
+    color: var(--color-text-accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.heading h2 {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 25px;
+}
+
+.iconButton {
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.uploadBox {
+    display: grid;
+    place-items: center;
+    gap: 9px;
+    min-height: 220px;
+    margin-top: 22px;
+    padding: 25px;
+    border: 1px dashed oklch(0.7 0.06 60);
+    border-radius: 8px;
+    color: oklch(0.42 0.04 56);
+    text-align: center;
+    cursor: pointer;
+}
+
+.uploadBox span {
+    color: oklch(0.52 0.03 60);
+    font-size: 11px;
+}
+
+/* Visually hidden, but still focusable by keyboard. */
+.uploadBox { position: relative; }
+.uploadBox input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+}
+.uploadBox:focus-within {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.cropArea {
+    position: relative;
+    width: min(100%, 360px);
+    aspect-ratio: 6 / 5;
+    overflow: hidden;
+    margin: 22px auto 0;
+    background: var(--color-text-strong);
+    touch-action: none;
+}
+
+.cropArea img {
+    position: absolute;
+    max-width: none;
+    user-select: none;
+}
+
+.cropGuide {
+    position: absolute;
+    z-index: 1;
+    border: 2px solid white;
+    box-shadow: 0 0 0 999px oklch(0.1 0 0 / .28);
+    cursor: grab;
+    touch-action: none;
+}
+
+.cropGuide:active {
+    cursor: grabbing;
+}
+
+.cropGuide span {
+    position: absolute;
+    inset: 0;
+    border: 1px solid oklch(1 0 0 / .35);
+    pointer-events: none;
+}
+
+.resizeHandle {
+    position: absolute !important;
+    inset: auto !important;
+    z-index: 2;
+    width: 12px;
+    height: 12px;
+    border: 2px solid white !important;
+    border-radius: 50%;
+    background: var(--color-primary);
+    pointer-events: auto !important;
+    touch-action: none;
+}
+
+.resizeHandle.nw {
+    top: -7px !important;
+    left: -7px !important;
+    cursor: nwse-resize;
+}
+
+.resizeHandle.ne {
+    top: -7px !important;
+    right: -7px !important;
+    cursor: nesw-resize;
+}
+
+.resizeHandle.sw {
+    bottom: -7px !important;
+    left: -7px !important;
+    cursor: nesw-resize;
+}
+
+.resizeHandle.se {
+    right: -7px !important;
+    bottom: -7px !important;
+    cursor: nwse-resize;
+}
+
+.cropHint {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-top: 9px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.secondaryButton,
+.primaryButton,
+.cancelButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.secondaryButton {
+    padding: 10px 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+
+.primaryButton {
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.cancelButton {
+    display: block;
+    margin: 17px auto 0;
+    padding: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+}
+
+.error {
+    margin-top: 12px;
+    color: var(--color-danger);
+    font-size: 12px;
+}
