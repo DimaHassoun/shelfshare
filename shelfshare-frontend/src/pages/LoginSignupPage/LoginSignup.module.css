@@ -88,7 +88,7 @@
 
 .authFoot {
 	margin-bottom: 30px;
-	color: oklch(0.54 0.03 61);
+	color: oklch(0.52 0.03 61);
 	font-size: 0.95rem;
 	font-style: italic;
 }
@@ -167,7 +167,7 @@
 }
 
 .fieldLabel input::placeholder {
-	color: oklch(0.66 0.021 64);
+	color: oklch(0.55 0.021 64);
 }
 
 .fieldLabel select,

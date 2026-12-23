@@ -137,17 +137,30 @@
 }
 
 .filterFlex {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-evenly;
-    column-gap: 55px;
-    row-gap: 20px;
+    display: grid;
+    /* Equal columns that fill the row and wrap when narrower than 200px. */
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    gap: 14px 20px;
     padding-top: 20px;
 }
 
 .filterControl {
     display: grid;
     gap: 6px;
+    min-width: 0;
+}
+
+.filterControl input,
+.filterControl select {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 15px;
+    border: 1px solid var(--color-border-input);
+    border-radius: 8px;
+    background: var(--color-surface-bright);
+    color: inherit;
+    font-size: 12px;
 }
 
 .filterControl>span {
@@ -156,18 +169,6 @@
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-}
-
-.filterControl input,
-.filterControl select {
-    width: 140%;
-    height: 42px;
-    padding: 0 15px;
-    border: 1px solid var(--color-border-input);
-    border-radius: 8px;
-    background: var(--color-surface-bright);
-    color: inherit;
-    font-size: 12px;
 }
 
 .filterControl input::placeholder {
@@ -229,22 +230,6 @@
     .discoverIntro {
         grid-template-columns: minmax(0, 1fr) 190px;
     }
-
-    .filterFlex {
-        display: flex;
-        flex-wrap: wrap;
-        flex-direction: column;
-        justify-items: flex-start;
-        gap: 18px 24px;
-    }
-
-    .filterControl,
-    .filterControl input,
-    .filterControl select {
-        width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-    }
 }
 
 @media (max-width: 600px) {
@@ -302,10 +287,6 @@
         font-size: 22px;
     }
 
-    .filterFlex {
-        gap: 14px;
-    }
-
     .recentSection,
     .libraryCardsSection {
         margin-top: 42px;
@@ -349,10 +330,6 @@
 
     .searchTop h2 {
         font-size: 19px;
-    }
-
-    .filterFlex {
-        grid-template-columns: minmax(0, 1fr);
     }
 }
 

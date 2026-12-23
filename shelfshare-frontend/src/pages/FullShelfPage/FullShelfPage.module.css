@@ -196,7 +196,7 @@
 }
 
 .searchField input::placeholder {
-	color: oklch(0.56 0.04 56);
+	color: oklch(0.53 0.04 56);
 }
 
 .selectField {
