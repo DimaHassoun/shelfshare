@@ -26,6 +26,22 @@
     width: 100%;
 }
 
+.skipLink {
+    position: fixed;
+    top: 8px;
+    inset-inline-start: 8px;
+    z-index: 30;
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    transform: translateY(-200%); /* Off screen until it receives focus */
+}
+
+.skipLink:focus {
+    transform: none;
+}
+
 /* Keep this breakpoint aligned with MOBILE_BREAKPOINT in src/constants/breakpoints.ts. */
 @media (max-width: 680px) {
     .gridContainer {

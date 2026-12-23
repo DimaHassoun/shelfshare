@@ -32,18 +32,18 @@ export default function UserLibraryPage() {
   if (isSelf) return <Navigate to="/library" replace />;
 
   if (status === "idle" || status === "loading") {
-    return <main className={styles.libraryPage}><p>Loading library…</p></main>;
+    return <div className={styles.libraryPage}><p>Loading library…</p></div>;
   }
 
   if (status === "failed" || !profile) {
     const notFound = error?.kind === "notFound";
     return (
-      <main className={styles.libraryPage}>
+      <div className={styles.libraryPage}>
         <section className={styles.libraryEmpty}>
           <h2>{notFound ? "Library not found" : "Couldn't load this library"}</h2>
           <p>{notFound ? "We could not find a reader with that username." : (error?.message ?? "Please try again.")}</p>
         </section>
-      </main>
+      </div>
     );
   }
 

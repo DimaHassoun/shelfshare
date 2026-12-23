@@ -46,18 +46,18 @@ export default function OthersProfile() {
     );
 
     if (!current) {
-        return <main className={styles.profilePage}>{back}<p>Loading profile…</p></main>;
+        return <div className={styles.profilePage}>{back}<p>Loading profile…</p></div>;
     }
     if (!current.profile) {
         const notFound = current.error?.kind === "notFound";
         return (
-            <main className={styles.profilePage}>
+            <div className={styles.profilePage}>
                 {back}
                 <section className={styles.privacyCard}>
                     <h1>{notFound ? "Profile not found" : "Couldn't load this profile"}</h1>
                     <p>{notFound ? "We could not find a reader with that username." : (current.error?.message ?? "Please try again.")}</p>
                 </section>
-            </main>
+            </div>
         );
     }
 
@@ -73,7 +73,7 @@ export default function OthersProfile() {
     const libraryPath = `/users/${encodeURIComponent(profile.username)}`;
 
     return (
-        <main className={styles.profilePage}>
+        <div className={styles.profilePage}>
             {back}
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>
@@ -132,6 +132,6 @@ export default function OthersProfile() {
                     />
                 </section>
             </section>
-        </main>
+        </div>
     );
 }

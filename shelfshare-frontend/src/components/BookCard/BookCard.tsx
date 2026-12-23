@@ -4,7 +4,7 @@
 
 //imports:
 import { useState } from 'react';
-import { MoreHorizontal } from "lucide-react";
+import { ArrowRightLeft } from "lucide-react";
 //types
 import type { Book } from "../../types/book";
 import type { ShelfIdBrand } from "../../types/brand.ts"
@@ -59,7 +59,7 @@ export default function BookCard({ book, shelfId }: Props) {
         {/* check if user is the owner of the books:
       then display the move button (3 dots)*/}
         {isOwnBook && !isAllBooks && <button type="button" className={styles.moreButton} onClick={() => setShowMoveDialog(true)} aria-label={`Move ${book.title}`}>
-          <MoreHorizontal size={18} />
+          <ArrowRightLeft size={14} aria-hidden="true" />
         </button>}
 
         {/* Display the book image and status pill */}

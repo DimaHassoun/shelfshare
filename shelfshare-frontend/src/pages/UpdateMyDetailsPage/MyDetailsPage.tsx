@@ -146,7 +146,7 @@ export default function MyDetailsPage() {
     }
 
     return (
-        <main className={styles.page}>
+        <div className={styles.page}>
             <button type="button" className={styles.backButton} onClick={() => navigate("/library")}>
                 <ArrowLeft size={16} /> Back to my library
             </button>
@@ -294,6 +294,6 @@ export default function MyDetailsPage() {
                     onCancel={() => setIsImageEditorOpen(false)}
                 />
             )}
-        </main>
+        </div>
     );
 }

@@ -92,7 +92,7 @@ export default function MyProfile() {
     }
 
     return (
-        <main className={styles.profilePage}>
+        <div className={styles.profilePage}>
             <button type="button" className={styles.backButton} onClick={() => navigate("/library")}>
                 <ArrowLeft size={16} /> Back to my library
             </button>
@@ -182,7 +182,7 @@ export default function MyProfile() {
                     />
                 </Modal>
             )}
-        </main>
+        </div>
     );
 }
 
