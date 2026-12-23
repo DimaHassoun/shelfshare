@@ -60,14 +60,21 @@ public class SecurityConfig {
                 http
                                 // communication between React and Spring Boot.
                                 .cors(Customizer.withDefaults())
-                                // Allows internal error dispatches without authentication.
                                 .authorizeHttpRequests(authorize -> authorize
+                                                // Allows internal error dispatches without authentication.
                                                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                                                // Allows anyone to send POST requests to signup and login.
+                                                // Public auth endpoints. Must stay above the /api/** rule.
                                                 .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
                                                                 "/api/auth/forgot-password", "/api/auth/reset-password")
                                                 .permitAll()
-                                                // All other requests require an authenticated user.
+                                                // Every other API request requires an authenticated user.
+                                                .requestMatchers("/api/**").authenticated()
+                                                // Only the health check is public; all other actuator endpoints are
+                                                // blocked.
+                                                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                                                .requestMatchers("/actuator/**").denyAll()
+                                                // SPA routes and static files.
+                                                .requestMatchers(HttpMethod.GET, "/**").permitAll()
                                                 .anyRequest().authenticated())
                                 // Stores the CSRF token in a cookie that JavaScript can read
                                 .csrf(csrf -> csrf
