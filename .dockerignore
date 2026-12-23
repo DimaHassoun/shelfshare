@@ -1,0 +1,11 @@
+# Secrets and local data must never enter the build.
+**/.env
+**/.env.*
+seed/
+
+# Rebuilt inside the image.
+**/node_modules
+**/dist
+**/target
+
+.git
