@@ -1,0 +1,31 @@
+.screen {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 14px;
+    min-height: 60vh;
+    padding: 24px;
+    text-align: center;
+    color: var(--color-text-primary);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+}
+
+.actions button {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    cursor: pointer;
+}
+
+.actions a {
+    color: var(--color-primary);
+}

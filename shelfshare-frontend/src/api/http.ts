@@ -188,7 +188,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     }
     if (response.status === 204) return undefined as T;
     const text = await response.text();
-    return (text ? JSON.parse(text) : undefined) as T;
+    if (!text) return undefined as T;
+    try {
+        return JSON.parse(text) as T;
+    } catch {
+        // For example an HTML page answered with 200.
+        throw new ApiError("server", response.status);
+    }
 }
 
 /** Serializable error for Redux state (class instances are not). */

@@ -11,7 +11,7 @@ import { setPendingDeletionHandler, setUnauthorizedHandler, setConnectionHandler
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { connectionReported } from "./Store/sliceConnection.ts"
 import { notifyToast } from "./utils/toastEvents.ts"
-//pages
+//pages component for pages
 import MyLibraryPage from './pages/LibraryPage/MyLibraryPage.tsx'
 import UserLibraryPage from './pages/LibraryPage/UserLibraryPage.tsx'
 import ComponentDiscover from './pages/DiscoverPage/DiscoverPage.tsx'
@@ -22,7 +22,9 @@ import MyDetailsPage from './pages/UpdateMyDetailsPage/MyDetailsPage.tsx'
 import MyProfile from './pages/Profile/MyProfile.tsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage/ForgotPasswordPage.tsx'
 import ResetPasswordPage from './pages/ResetPasswordPage/ResetPasswordPage.tsx'
-//frame component for pages
+import ErrorFallback from './components/ErrorFallback/ErrorFallback.tsx'
+import AppErrorBoundary from './components/ErrorFallback/AppErrorBoundary.tsx'
+
 import Tamplet from './components/Tamplet/Tamplet.tsx'
 //route guards
 import RequireAuth, { RedirectIfAuthenticated } from './components/RequireAuth/RequireAuth.tsx'
@@ -48,6 +50,7 @@ const Router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    errorElement: <ErrorFallback isPageRoot />,
     children: [
       { index: true, element: <Navigate to="/login" replace /> },
       {
@@ -66,18 +69,24 @@ const Router = createBrowserRouter([
             // Use the shared layout as a parent route so its navbar and sidebar stay mounted as child routes change.
             element: <Tamplet />,
             children: [
-              { path: "library", element: <MyLibraryPage /> },
-              { path: "shelves/:shelfId", element: <FullShelfPage /> },
-              { path: "users/:username", element: <UserLibraryPage /> },
-              { path: "users/:username/profile", element: <OthersProfile /> },
               {
-                path: "settings",
+                // A crashed page keeps the navbar and sidebar usable.
+                errorElement: <ErrorFallback />,
                 children: [
-                  { path: "profile", element: <MyDetailsPage /> },
-                  { path: "privacy", element: <MyProfile /> },
+                  { path: "library", element: <MyLibraryPage /> },
+                  { path: "shelves/:shelfId", element: <FullShelfPage /> },
+                  { path: "users/:username", element: <UserLibraryPage /> },
+                  { path: "users/:username/profile", element: <OthersProfile /> },
+                  {
+                    path: "settings",
+                    children: [
+                      { path: "profile", element: <MyDetailsPage /> },
+                      { path: "privacy", element: <MyProfile /> },
+                    ],
+                  },
+                  { path: "discover", element: <ComponentDiscover /> },
                 ],
               },
-              { path: "discover", element: <ComponentDiscover /> },
             ],
           },
         ],
@@ -93,8 +102,10 @@ const Router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Provider store={store}>
-      <RouterProvider router={Router} />
-    </Provider>
+    <AppErrorBoundary>
+      <Provider store={store}>
+        <RouterProvider router={Router} />
+      </Provider>
+    </AppErrorBoundary>
   </StrictMode>,
 )

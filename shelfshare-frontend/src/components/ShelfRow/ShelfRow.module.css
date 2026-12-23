@@ -31,7 +31,7 @@
   container-type: inline-size;
   height: fit-content;
   display: flex;
-  align-items: end;
+  align-items: center;
   gap: clamp(12px, 2.1vw, 27px);
   padding: 14px 6% 1%;
   background: linear-gradient(180deg, transparent 82%, var(--color-shadow-shelf));

@@ -17,6 +17,8 @@ import AddOrEditBook from "../AddOrEditBook/AddOrEditBook.tsx";
 import ConfirmationMessage from "../ConfirmationMessage/ConfirmationMessage.tsx";
 import Modal from "../Modal/Modal.tsx";
 import { notifyToast } from "../../utils/toastEvents.ts";
+
+import { formatDate } from "../../utils/formatDate.ts";
 //styles
 import styles from "./BookDetail.module.css";
 import { getFieldErrorMessages, getUiErrorMessage } from "../../api/http.ts";
@@ -174,7 +176,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
           </span>
           {/* Added date */}
           <span className={styles.metaItem}>
-            Added <b>{book.createdAt}</b>
+            Added <b><time dateTime={book.createdAt}>{formatDate(book.createdAt)}</time></b>
           </span>
         </div>
 
@@ -183,7 +185,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
 
         {/* Owner information */}
         <div
-          
+
           className={styles.ownerStrip}
           onClick={onClose}
           aria-label={`Open the library of ${BookOwnerName}`}
