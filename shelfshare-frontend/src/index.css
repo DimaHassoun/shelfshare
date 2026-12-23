@@ -66,6 +66,7 @@
   --font-body: Georgia, "Times New Roman", serif;
   --font-display: "Playfair Display", Georgia, serif;
 }
+
 /* Reset */
 * {
   margin: 0;
@@ -82,4 +83,15 @@ body {
 button,
 input {
   font: inherit;
+}
+
+/* One visible keyboard focus style. !important overrides "outline: 0" in module files. */
+:focus-visible {
+  outline: 3px solid #1a73e8 !important;
+  outline-offset: 2px;
+}
+
+/* Elements focused only by code (page content, dialog panel, error heading). */
+[tabindex="-1"]:focus-visible {
+  outline: none !important;
 }

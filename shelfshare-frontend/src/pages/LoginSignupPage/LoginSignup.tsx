@@ -126,7 +126,7 @@ function LoginSignUp() {
 	};
 
 	return (
-		<main className={styles.page}>
+		<main id="main-content" tabIndex={-1} className={styles.page}>
 			<section className={styles.authCopy}>
 				<div className={styles.authBrand}>
 					<span className={styles.brandMark} aria-hidden="true">

@@ -418,6 +418,10 @@
     color: var(--color-sidebar-text); /* Readable contrast on the dark background */
 }
 
+.sidebar :focus-visible {
+    outline-offset: -3px;
+}
+
 /* Keep this breakpoint aligned with MOBILE_BREAKPOINT in src/constants/breakpoints.ts. */
 @media (max-width: 680px) {
     .sidebar {
