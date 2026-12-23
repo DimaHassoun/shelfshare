@@ -42,6 +42,10 @@
     transform: none;
 }
 
+.content:focus {
+    outline: none;
+}
+
 /* Keep this breakpoint aligned with MOBILE_BREAKPOINT in src/constants/breakpoints.ts. */
 @media (max-width: 680px) {
     .gridContainer {

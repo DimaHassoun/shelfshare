@@ -57,8 +57,8 @@ const Router = createBrowserRouter([
         // Only for signed-out visitors; a signed-in user is redirected away.
         element: <RedirectIfAuthenticated />,
         children: [
-          { path: "login", element: <LoginSignUp /> },
-          { path: "signup", element: <LoginSignUp /> },
+          { path: "login", element: <LoginSignUp />, handle: { title: "Log in" } },
+          { path: "signup", element: <LoginSignUp />, handle: { title: "Sign up" } },
         ],
       },
       {
@@ -73,18 +73,20 @@ const Router = createBrowserRouter([
                 // A crashed page keeps the navbar and sidebar usable.
                 errorElement: <ErrorFallback />,
                 children: [
-                  { path: "library", element: <MyLibraryPage /> },
-                  { path: "shelves/:shelfId", element: <FullShelfPage /> },
-                  { path: "users/:username", element: <UserLibraryPage /> },
-                  { path: "users/:username/profile", element: <OthersProfile /> },
+                  { path: "library", element: <MyLibraryPage />, handle: { title: "My library" } },
+                  { path: "shelves/:shelfId", element: <FullShelfPage />, handle: { title: "Shelf" } },
+                  { path: "users/:username", element: <UserLibraryPage />, handle: { title: ({ username }: { username?: string }) => `${username}'s library` } },
+                  { path: "users/:username/profile", element: <OthersProfile />, handle: { title: ({ username }: { username?: string }) => `${username}'s profile` } },
+
                   {
                     path: "settings",
                     children: [
-                      { path: "profile", element: <MyDetailsPage /> },
-                      { path: "privacy", element: <MyProfile /> },
+                      { path: "profile", element: <MyDetailsPage />, handle: { title: "Profile settings" } },
+                      { path: "privacy", element: <MyProfile />, handle: { title: "Privacy settings" } },
+
                     ],
                   },
-                  { path: "discover", element: <ComponentDiscover /> },
+                  { path: "discover", element: <ComponentDiscover />, handle: { title: "Discover" } },
                 ],
               },
             ],
@@ -92,8 +94,8 @@ const Router = createBrowserRouter([
         ],
       },
       // Public recovery pages: outside both guards, so a reset link works in any state.
-      { path: "forgot-password", element: <ForgotPasswordPage /> },
-      { path: "reset-password", element: <ResetPasswordPage /> },
+      { path: "forgot-password", element: <ForgotPasswordPage />, handle: { title: "Forgot password" } },
+      { path: "reset-password", element: <ResetPasswordPage />, handle: { title: "Reset password" } },
       // Any unknown URL goes to /login (a signed-in user is then sent on to /library).
       { path: "*", element: <Navigate to="/login" replace /> },
     ],
