@@ -31,8 +31,9 @@ export class ApiError extends Error {
     }
 }
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8080";
-
+// Dev uses the local backend; production builds call the same origin that served the app.
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)
+    ?? (import.meta.env.DEV ? "http://localhost:8080" : "");
 /**
  * Builds the shared URL parameters for paged and filtered book-list endpoints.
  * Uses server-compatible defaults and adds optional filters only when provided.
