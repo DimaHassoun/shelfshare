@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
 import {
@@ -12,7 +12,6 @@ import styles from "./ComponentLibraryPage.module.css";
 export default function UserLibraryPage() {
   const { username: usernameParam = "" } = useParams();
   const username = usernameParam.toLowerCase(); // the server stores usernames in lower case
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const authUser = useAppSelector(selectAuthUser);
   const isSelf = authUser?.username === username;
@@ -49,10 +48,7 @@ export default function UserLibraryPage() {
 
   return (
     <div className={styles.libraryPage}>
-      <VisitedLibraryHeader
-        profile={profile}
-        onViewProfile={() => navigate(`/users/${encodeURIComponent(profile.username)}/profile`)}
-      />
+      <VisitedLibraryHeader profile={profile}/>
       <ShelfList shelves={shelves} isLoaded />
     </div>
   );

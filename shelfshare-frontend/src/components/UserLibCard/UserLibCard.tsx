@@ -1,6 +1,6 @@
 //imports
 import { ArrowRight, MapPin } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 //types
 import type { UserCardDto } from "../../api/dto.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
@@ -11,7 +11,6 @@ type Props = { card: UserCardDto };
 
 /** One library in Discover. Everything shown comes from the server card; a missing field is absent. */
 export default function UserLibCard({ card }: Props) {
-  const navigate = useNavigate();
   const fullName = [card.firstName, card.lastName].filter(Boolean).join(" ") || card.username;
   const city = card.cityNameEn
     ? `${card.cityNameEn}${card.cityNameHe ? ` · ${card.cityNameHe}` : ""}`
@@ -29,9 +28,9 @@ export default function UserLibCard({ card }: Props) {
         <div>
           <span className={styles.availabilityDot} /> {card.freeBookCount} free {card.freeBookCount === 1 ? "book" : "books"}
         </div>
-        <button type="button" onClick={() => navigate(`/users/${encodeURIComponent(card.username)}`)}>
+        <Link to={`/users/${encodeURIComponent(card.username)}`} aria-label={`View library of ${card.username}`}>
           View library <ArrowRight size={15} />
-        </button>
+        </Link>
       </div>
     </article>
   );

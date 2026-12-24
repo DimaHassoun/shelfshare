@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAppSelector } from "../../Store/hooks.ts";
 import { selectOwnerBookCount } from "../../Store/sliceOwnerBooks.ts";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
@@ -15,7 +14,6 @@ import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 
 export default function MyLibraryPage() {
-  const navigate = useNavigate();
   // Loaded by the Sidebar (always mounted in the layout); the real server count.
   const bookCount = useAppSelector(selectOwnerBookCount) ?? 0;
   const [isAddingShelf, setIsAddingShelf] = useState(false);
@@ -34,7 +32,7 @@ export default function MyLibraryPage() {
         bookCount={bookCount}
         image={DEFAULT_PROFILE_IMAGE}
         onAddBook={openAddBook}
-        onViewProfile={() => navigate(`/users/${encodeURIComponent(authUser?.username ?? "")}/profile`)}
+        profilePath={`/users/${encodeURIComponent(authUser?.username ?? "")}/profile`}
         onCreateShelf={() => setIsAddingShelf(true)}
       />
 

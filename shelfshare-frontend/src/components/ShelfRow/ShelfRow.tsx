@@ -37,12 +37,12 @@ type Props = {
 };
 
 export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: externalGridRef, firstCardRef, total }: Props) {
- 
+
   // Reference to the grid container.
   // Used to measure its available width and observe size changes.
   const gridRef = useRef<HTMLDivElement>(null);
   const firstSlotRef = useRef<HTMLDivElement>(null);
-  const seeAllRef = useRef<HTMLButtonElement>(null);
+  const seeAllRef = useRef<HTMLAnchorElement>(null);
   const setGridRef = useCallback((element: HTMLDivElement | null) => {
     gridRef.current = element;
     externalGridRef?.(element);
@@ -100,7 +100,7 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
   }, [books.length, FullVisible, hasMoreBooks]);
 
   // Full mode displays every book; preview mode displays only the books that fit.
-  const visibleBooks = FullVisible ? books: books.slice(0, Math.max(1, visibleBookCount));
+  const visibleBooks = FullVisible ? books : books.slice(0, Math.max(1, visibleBookCount));
 
   return (
     <section className={styles.section}>
@@ -131,7 +131,7 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
           <div className={styles.emptyShelf}>This shelf is waiting for a book.</div>
         )}
         {hasMoreBooks && !FullVisible && (
-          <SeeAllButton shelfId={bookshelf.id} buttonRef={seeAllRef} />
+          <SeeAllButton shelfId={bookshelf.id} shelfName={bookshelf.name} linkRef={seeAllRef} />
         )}
       </div>
 

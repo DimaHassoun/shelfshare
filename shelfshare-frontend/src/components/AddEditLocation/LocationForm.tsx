@@ -44,8 +44,8 @@ export default function LocationForm({
       <datalist id="city-options">
         {cityOptions.map((option) => <option key={option.code} value={option.label} />)}
       </datalist>
-      <label aria-invalid={error.includes("street") || undefined} aria-describedby={error ? "location-error" : undefined}>Street <span className={styles.optional}>(optional)</span>
-        <input value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)}
+      <label>Street <span className={styles.optional}>(optional)</span>
+        <input aria-invalid={error.includes("street") || undefined} aria-describedby={error ? "location-error" : undefined} value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)}
           placeholder="Street" autoComplete="address-line1" maxLength={100} disabled={isSaving} />
       </label>
       <div className={styles.twoFields}>
@@ -58,8 +58,8 @@ export default function LocationForm({
             onChange={(event) => onFieldChange("apartmentNum", event.target.value)} placeholder="Apartment number" />
         </label>
       </div>
-      {error && <p className={styles.formError} role="alert">{error}</p>}
-      <div className={styles.actions} id="location-error">
+      {error && <p  id="location-error" className={styles.formError} role="alert">{error}</p>}
+      <div className={styles.actions}>
         <button type="button" className={styles.cancelButton} onClick={onBack} disabled={isSaving}>Back</button>
         <button type="button" className={styles.cancelButton} onClick={onCancel} disabled={isSaving}>Cancel</button>
         <button type="submit" className={styles.saveButton} disabled={isSaving} aria-busy={isSaving}>

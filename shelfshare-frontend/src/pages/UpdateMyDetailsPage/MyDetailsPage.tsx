@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Check, Pencil, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import styles from "./MyDetailsPage.module.css";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
@@ -22,7 +22,6 @@ import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersPr
  * 5. Account deletion, which asks for the current password and starts a 15-day grace period.
  */
 export default function MyDetailsPage() {
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const authUser = useAppSelector(selectAuthUser);
     const { pending: isProfileUpdatePending } = useAppSelector(selectUsersProfile);
@@ -147,9 +146,9 @@ export default function MyDetailsPage() {
 
     return (
         <div className={styles.page}>
-            <button type="button" className={styles.backButton} onClick={() => navigate("/library")}>
+            <Link className={styles.backButton} to={"/library"}>
                 <ArrowLeft size={16} /> Back to my library
-            </button>
+            </Link>
 
             {/* Section 1: account details */}
             <section className={styles.card}>
@@ -159,18 +158,18 @@ export default function MyDetailsPage() {
                 <form className={styles.fields} onSubmit={saveUserFnameLname}>
 
                     <div className={styles.twoFields}>
-                        <div className={styles.fieldRow} aria-invalid={accountError.startsWith("First name") || undefined} aria-describedby={accountError ? "account-error" : undefined}>
+                        <div className={styles.fieldRow}>
                             <label htmlFor="firstName">First name</label>
-                            <input id="firstName" className={styles.input} value={firstName} maxLength={50}
+                            <input id="firstName" aria-invalid={accountError.startsWith("First name") || undefined} aria-describedby={accountError ? "account-error" : undefined} className={styles.input} value={firstName} maxLength={50}
                                 autoComplete="given-name" onChange={(event) => { setFirstName(event.target.value); setAccountError(""); }} required />
                         </div>
-                        <div className={styles.fieldRow} aria-invalid={accountError.startsWith("Last name") || undefined} aria-describedby={accountError ? "account-error" : undefined}>
+                        <div className={styles.fieldRow}>
                             <label htmlFor="lastName">Last name</label>
-                            <input id="lastName" className={styles.input} value={lastName} maxLength={50}
+                            <input aria-invalid={accountError.startsWith("Last name") || undefined} aria-describedby={accountError ? "account-error" : undefined} id="lastName" className={styles.input} value={lastName} maxLength={50}
                                 autoComplete="family-name" onChange={(event) => { setLastName(event.target.value); setAccountError(""); }} required />
                         </div>
                     </div>
-                    {accountError && <p className={styles.formError} role="alert">{accountError}</p>}
+                    {accountError && <p id="account-error" className={styles.formError} role="alert">{accountError}</p>}
                     <div className={styles.sectionActions}>
                         <button type="submit" className={styles.saveButton} disabled={!isUserFnameLnameChanged || isProfileUpdatePending}>
                             <Check size={15} /> Save account details
@@ -183,12 +182,12 @@ export default function MyDetailsPage() {
                 <h2>Change username</h2>
                 <p className={styles.lead}>Choose how other readers find you.</p>
                 <form className={styles.fields} onSubmit={saveUsername}>
-                    <div className={styles.fieldRow} aria-invalid={usernameError ? true : undefined} aria-describedby={usernameError ? "username-error" : undefined}>
+                    <div className={styles.fieldRow}>
                         <label htmlFor="username">Username</label>
-                        <input id="username" className={styles.input} value={username} maxLength={30}
+                        <input aria-invalid={usernameError ? true : undefined} aria-describedby={usernameError ? "username-error" : undefined} id="username" className={styles.input} value={username} maxLength={30}
                             autoComplete="username" onChange={(event) => { setUsername(event.target.value); setUsernameError(""); }} required />
                     </div>
-                    {usernameError && <p className={styles.formError} role="alert">{usernameError}</p>}
+                    {usernameError && <p id="username-error" className={styles.formError} role="alert">{usernameError}</p>}
                     <div className={styles.sectionActions}>
                         <button type="submit" className={styles.saveButton} disabled={!isUsernameChanged}>
                             <Check size={15} /> Save username - coming soon
@@ -233,29 +232,29 @@ export default function MyDetailsPage() {
                     Use at least 12 characters. After the change you are signed out everywhere and log in again.
                 </p>
                 <form className={styles.fields} onSubmit={savePassword}>
-                    <div className={styles.fieldRow} aria-invalid={/current password|not correct/.test(passwordError) || undefined} aria-describedby={passwordError ? "password-error" : undefined}>
+                    <div className={styles.fieldRow}>
                         <label htmlFor="currentPassword">Current password</label>
                         <span className={styles.passwordField}>
-                            <input id="currentPassword" type={showPassword ? "text" : "password"} className={styles.input} value={currentPassword}
+                            <input aria-invalid={/current password|not correct/.test(passwordError) || undefined} aria-describedby={passwordError ? "password-error" : undefined} id="currentPassword" type={showPassword ? "text" : "password"} className={styles.input} value={currentPassword}
                                 maxLength={128} autoComplete="current-password" disabled={isChangingPassword}
                                 onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(""); }} required placeholder="********" />
-                            <button type="button" onClick={() => setShowPassword((visible) => !visible)}>
+                            <button aria-label={showPassword ? "Hide passwords" : "Show passwords"} type="button" onClick={() => setShowPassword((visible) => !visible)}>
                                 {showPassword ? "Hide" : "Show"}
                             </button>
                         </span>
                     </div>
-                    <div className={styles.fieldRow} aria-invalid={(passwordError !== "" && !/current password|not correct/.test(passwordError)) || undefined} aria-describedby={passwordError ? "password-error" : undefined}>
+                    <div className={styles.fieldRow}>
                         <label htmlFor="newPassword">New password</label>
                         <span className={styles.passwordField}>
-                            <input id="newPassword" type={showPassword ? "text" : "password"} className={styles.input} value={newPassword}
+                            <input aria-invalid={(passwordError !== "" && !/current password|not correct/.test(passwordError)) || undefined} aria-describedby={passwordError ? "password-error" : undefined} id="newPassword" type={showPassword ? "text" : "password"} className={styles.input} value={newPassword}
                                 maxLength={128} autoComplete="new-password" disabled={isChangingPassword}
                                 onChange={(event) => { setNewPassword(event.target.value); setPasswordError(""); }} required placeholder="********" />
-                            <button type="button" onClick={() => setShowPassword((visible) => !visible)}>
+                            <button aria-label={showPassword ? "Hide passwords" : "Show passwords"} type="button" onClick={() => setShowPassword((visible) => !visible)}>
                                 {showPassword ? "Hide" : "Show"}
                             </button>
                         </span>
                     </div>
-                    {passwordError && <p className={styles.formError} role="alert">{passwordError}</p>}
+                    {passwordError && <p id="password-error" className={styles.formError} role="alert">{passwordError}</p>}
                     <div className={styles.sectionActions}>
                         <button type="submit" className={styles.saveButton}
                             disabled={!currentPassword || !newPassword || isChangingPassword} aria-busy={isChangingPassword}>

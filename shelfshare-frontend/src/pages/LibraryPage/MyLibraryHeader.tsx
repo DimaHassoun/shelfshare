@@ -1,5 +1,6 @@
 import styles from "./ComponentLibraryPage.module.css";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
+import { Link } from "react-router-dom";
 
 type Props = {
   userName: string;
@@ -7,8 +8,8 @@ type Props = {
   bookCount: number;
   image?: string;
   onAddBook: () => void;
-  onViewProfile: () => void;
   onCreateShelf: () => void;
+  profilePath: string;
 };
 
 export default function MyLibraryHeader({
@@ -17,8 +18,8 @@ export default function MyLibraryHeader({
   bookCount,
   image,
   onAddBook,
-  onViewProfile,
   onCreateShelf,
+  profilePath,
 }: Props) {
   return (
     <section className={styles.libraryHeader}>
@@ -36,7 +37,7 @@ export default function MyLibraryHeader({
         <div>
           <span>Currently browsing as</span>
           <strong>{userName}</strong>
-          <button type="button" onClick={onViewProfile}>View profile</button>
+          <Link to={profilePath}>View profile</Link>
         </div>
       </div>
       <section className={styles.shelfManagement}>

@@ -127,7 +127,7 @@
     font-size: 18px;
 }
 
-.profileCard button {
+.profileCard a {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -139,6 +139,8 @@
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
+    text-decoration: none;
+    justify-self: start;
 }
 
 /* Shelf management bar */
@@ -304,7 +306,7 @@
     line-height: 1.5;
 }
 
-.openLibraryNote button {
+.openLibraryNote a {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -316,6 +318,7 @@
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .pager {

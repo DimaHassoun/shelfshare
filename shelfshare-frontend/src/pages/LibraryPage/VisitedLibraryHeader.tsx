@@ -1,14 +1,14 @@
 import { ArrowRight, MapPin, Store } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { PublicUserDto } from "../../api/dto.ts";
 import styles from "./ComponentLibraryPage.module.css";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 
 type Props = {
   profile: PublicUserDto;
-  onViewProfile: () => void;
 };
 
-export default function VisitedLibraryHeader({ profile, onViewProfile }: Props) {
+export default function VisitedLibraryHeader({ profile }: Props) {
   const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || profile.username;
 
   return (
@@ -33,7 +33,7 @@ export default function VisitedLibraryHeader({ profile, onViewProfile }: Props) 
         <Store size={19} />
         <strong>This is an open library</strong>
         <p>Visitors are welcome to collect free books in person.</p>
-        <button type="button" onClick={onViewProfile}>View profile <ArrowRight size={15} /></button>
+        <Link to={`/users/${encodeURIComponent(profile.username)}/profile`}>View profile <ArrowRight size={15} /></Link>
       </aside>
     </section>
   );

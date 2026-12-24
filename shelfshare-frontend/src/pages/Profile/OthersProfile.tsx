@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Globe, MapPin, ShieldCheck } from "lucide-react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { FaInstagram } from "react-icons/fa";
 import styles from "./Profile.module.css";
 import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
@@ -17,7 +17,6 @@ type Loaded = { username: string; profile: PublicUserDto | null; error: UiError 
 
 /** Another reader's public profile. Only what the server sends is shown; a closed library is a 404. */
 export default function OthersProfile() {
-    const navigate = useNavigate();
     const { username: usernameParam = "" } = useParams();
     const username = usernameParam.toLowerCase();
     const authUser = useAppSelector(selectAuthUser);
@@ -40,9 +39,9 @@ export default function OthersProfile() {
 
     const current = loaded?.username === username ? loaded : null;
     const back = (
-        <button type="button" className={styles.backButton} onClick={() => navigate("/discover")}>
+        <Link to="/discover" className={styles.backButton}>
             <ArrowLeft size={16} /> Back to discover
-        </button>
+        </Link>
     );
 
     if (!current) {
@@ -87,9 +86,9 @@ export default function OthersProfile() {
                     <h1>{fullName}</h1>
                     <span className={styles.handle}>@{profile.username}</span>
                     <p>{profile.bio ?? "No bio available."}</p>
-                    <button type="button" className={styles.backButton} onClick={() => navigate(libraryPath)}>
+                    <Link to={libraryPath} className={styles.backButton}>
                         View library
-                    </button>
+                    </Link>
                 </aside>
 
                 <section className={styles.privacyCard}>

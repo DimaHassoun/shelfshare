@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FaInstagram } from "react-icons/fa";
 import styles from "./Profile.module.css";
 import AddEditLocation from "../../components/AddEditLocation/AddEditLocation.tsx";
@@ -20,7 +20,6 @@ import { getUiErrorMessage } from "../../api/http.ts";
 
 /** Shows the signed-in user's profile and lets them edit sharing settings. */
 export default function MyProfile() {
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
     const authUser = useAppSelector(selectAuthUser);
@@ -93,9 +92,9 @@ export default function MyProfile() {
 
     return (
         <div className={styles.profilePage}>
-            <button type="button" className={styles.backButton} onClick={() => navigate("/library")}>
+            <Link className={styles.backButton} to={"/library"}>
                 <ArrowLeft size={16} /> Back to my library
-            </button>
+            </Link>
 
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>

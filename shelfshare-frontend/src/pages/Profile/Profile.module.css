@@ -21,6 +21,7 @@
 	background: transparent;
 	color: oklch(0.43 0.05 58);
 	font-size: 12px;
+	text-decoration: none;
 }
 
 .profileLayout {
