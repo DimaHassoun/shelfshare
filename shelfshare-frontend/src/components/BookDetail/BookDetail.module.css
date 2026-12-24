@@ -236,6 +236,11 @@
   padding: 0;
 }
 
+.ownerStrip {
+  color: inherit;
+  text-decoration: none;
+}
+
 @media (max-width: 640px) {
   .panel {
     width: min(420px, 90%);

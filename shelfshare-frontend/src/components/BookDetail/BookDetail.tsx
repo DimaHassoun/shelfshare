@@ -1,6 +1,5 @@
-/**Created By Dima H App BookShelf*/
-
 //imports:
+import { Link } from "react-router-dom";
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useIsOwnBook } from "../../Store/hooks.ts";
 
@@ -145,7 +144,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
     // Modal overlay for book details
     <Modal onClose={onClose} panelClassName={styles.panel} ariaLabel={`Details for ${book.title}`}>
       {/* Close button to exit the book detail view */}
-      <button className={styles.closeButton} onClick={onClose}>
+      <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close">
         X
       </button>
 
@@ -167,7 +166,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
         {/* Title */}
         <h2 ref={titleRef} className={styles.title}>{book.title}</h2>
         {/* Author */}
-        <h3 className={styles.author}>by {book.author}</h3>
+        <p className={styles.author}>by {book.author}</p>
 
         {/* Book's condition and the date it was added */}
         <div className={styles.meta}>
@@ -184,18 +183,13 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
         <p className={styles.description}>{book.description}</p>
 
         {/* Owner information */}
-        <div
-
-          className={styles.ownerStrip}
-          onClick={onClose}
-          aria-label={`Open the library of ${BookOwnerName}`}
-        >
-          <div className={styles.avatarLetter}>{BookOwnerName.charAt(0).toUpperCase()}</div>
-          <div className={styles.ownerMeta}>
+        <Link to={`/users/${encodeURIComponent(BookOwnerName)}`} className={styles.ownerStrip} onClick={onClose}>
+          <span className={styles.avatarLetter} aria-hidden="true">{BookOwnerName.charAt(0).toUpperCase()}</span>
+          <span className={styles.ownerMeta}>
             <small>Offered by</small>
             <strong>@{BookOwnerName}</strong>
-          </div>
-        </div>
+          </span>
+        </Link>
 
         <div className={styles.actions}>
           {/* If the current user != owner of the book => show a contact button.
@@ -203,7 +197,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
           {!isOwnBook && book.status === "display" ? (
             <p className={styles.unavailableMessage}>This book is on display and isn't available for sale or sharing.</p>
           ) : !isOwnBook ? (
-            <button className={styles.contactButton}>{`Contact ${BookOwnerName}`}</button>
+            <button className={styles.contactButton}>{`Contact ${BookOwnerName} - comming soon`}</button>
           ) : (
             <>
               <span className={styles.ownerTag}>You</span>

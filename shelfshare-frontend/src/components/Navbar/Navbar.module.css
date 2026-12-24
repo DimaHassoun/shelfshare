@@ -142,6 +142,11 @@
     object-fit: cover;
 }
 
+.brand,
+.accountButton {
+    text-decoration: none;
+}
+
 /* ---------- Responsive ---------- */
 
 /* Tablets / small laptops */
@@ -163,7 +168,9 @@
         max-width: 90px;
     }
 
-    .links {gap: 50px; }
+    .links {
+        gap: 50px;
+    }
 }
 
 /* Large phones / small tablets: links become icon-only */

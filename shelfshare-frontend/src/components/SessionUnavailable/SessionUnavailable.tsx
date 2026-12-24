@@ -46,11 +46,11 @@ export default function SessionUnavailable() {
   }
 
   return (
-    <main className={styles.screen} role="alert">
+    <main className={styles.screen}>
       <section className={styles.card}>
         <WifiOff className={styles.icon} size={30} aria-hidden="true" />
         <h1>We can't reach ShelfShare</h1>
-        <p>Check your connection. We keep trying, and this page continues by itself as soon as the server answers.</p>
+        <p role="alert">Check your connection. We keep trying, and this page continues by itself as soon as the server answers.</p>
         <span className={styles.status} aria-live="polite">
           {isRetrying ? <><Spinner size={14} /> Reconnecting…</> : "Trying again shortly"}
         </span>
