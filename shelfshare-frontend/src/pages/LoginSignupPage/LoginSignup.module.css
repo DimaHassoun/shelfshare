@@ -5,21 +5,28 @@
 	gap: clamp(48px, 9vw, 150px);
 	align-items: center;
 	padding: clamp(32px, 7vw, 96px) clamp(24px, 9vw, 140px);
-	overflow: hidden;
+	overflow-x: clip;
 	background: var(--color-page-background);
 }
 
 .authCopy {
+	grid-column: 1;
+	grid-row: 1;
+	align-self: stretch;
 	max-width: 590px;
-	position: fixed;
-	left: clamp(24px, 9vw, 140px);
-	top: clamp(32px, 7vw, 96px);
-	width: min(590px, calc(50vw - clamp(48px, 9vw, 150px)));
-	height: calc(100vh - 2 * clamp(32px, 7vw, 96px));
-	min-height: 540px;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
+}
+
+/* Keep the intro in view only when the window is tall enough to show all of it. */
+@media (min-width: 901px) and (min-height: 700px) {
+	.authCopy {
+		position: sticky;
+		top: clamp(32px, 7vw, 96px);
+		align-self: start;
+		min-height: calc(100vh - 2 * clamp(32px, 7vw, 96px));
+	}
 }
 
 .authBrand {
@@ -255,14 +262,6 @@
 		grid-template-columns: 1fr;
 		gap: 6px;
 		padding: 24px 22px 36px;
-	}
-
-	.authCopy {
-		position: static;
-		left: auto;
-		width: auto;
-		height: auto;
-		min-height: auto;
 	}
 
 	.authBrand {

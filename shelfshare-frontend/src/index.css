@@ -13,7 +13,7 @@
   --color-on-primary: oklch(0.982 0.012 82);
   --color-border: oklch(0.84 0.024 72);
   --color-border-muted: oklch(0.78 0.03 70);
-  --color-border-input: oklch(0.83 0.034 74);
+  --color-border-input:oklch(0.62 0.03 70);
   --color-border-warm: oklch(0.84 0.04 75);
   --color-border-accent: oklch(0.61 0.053 66);
   --color-border-soft: oklch(0.78 0.04 72);
@@ -95,4 +95,13 @@ input {
 /* Elements focused only by code (page content, dialog panel, error heading). */
 [tabindex="-1"]:focus-visible {
   outline: none !important;
+}
+
+/* People who asked for less motion get instant state changes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
