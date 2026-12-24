@@ -16,7 +16,7 @@ import AddOrEditBook from "../AddOrEditBook/AddOrEditBook.tsx";
 import ConfirmationMessage from "../ConfirmationMessage/ConfirmationMessage.tsx";
 import Modal from "../Modal/Modal.tsx";
 import { notifyToast } from "../../utils/toastEvents.ts";
-
+import { focusAfterRemoval } from "../../utils/focusAfterRemoval.ts";
 import { formatDate } from "../../utils/formatDate.ts";
 //styles
 import styles from "./BookDetail.module.css";
@@ -115,6 +115,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
         notifyToast("Book deleted.");
       }
       onClose();
+      focusAfterRemoval("#main-content h1");
     } catch (error) {
       notifyToast(getUiErrorMessage(error), "error");
       setConfirmAction(null);

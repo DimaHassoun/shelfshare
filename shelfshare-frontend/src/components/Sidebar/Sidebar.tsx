@@ -85,7 +85,8 @@ export default function Sidebar({ isCollapsed }: Props) {
                         <div><strong>{ownShelves.length}</strong><span>shelves</span></div>
                     </div>
 
-                    <button type="button" className={styles.shelvesToggle} onClick={() => setShelvesOpen((open) => !open)}>
+                    <button type="button" className={styles.shelvesToggle} onClick={() => setShelvesOpen((open) => !open)} id="shelves-toggle"
+                        aria-expanded={shelvesOpen}>
                         <span>My shelves</span>
                         <ChevronRight size={13} className={shelvesOpen ? styles.rotated : ""} />
                     </button>

@@ -1,7 +1,7 @@
 
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, MoreHorizontal, Pencil, Plus } from "lucide-react";
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import AddOrEditBook from "../../components/AddOrEditBook/AddOrEditBook.tsx";
@@ -51,6 +51,7 @@ export default function FullShelfPage() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isShelfEditOpen, setIsShelfEditOpen] = useState(false);
   const settingsMenuRef = useClickOutside<HTMLDivElement>(isSettingsOpen, () => setIsSettingsOpen(false));
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
 
   // Load the requested shelf, the user's shelves, and the books to display.
   const ownShelves = useAppSelector(selectOwnShelves);
@@ -237,20 +238,40 @@ export default function FullShelfPage() {
             )}
             {/* Stored shelves can be edited; the synthetic All books view cannot. */}
             {shelf && isOwner && !isAllBooks && (
-              <div className={styles.shelfSettings} ref={settingsMenuRef}>
+              <div
+                className={styles.shelfSettings}
+                ref={settingsMenuRef}
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape" || !isSettingsOpen) return;
+                  settingsButtonRef.current?.focus();
+                  setIsSettingsOpen(false);
+                }}
+                onBlur={(event) => {
+                  // Some browsers give no relatedTarget on a mouse click, so close only when focus really moved elsewhere.
+                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsSettingsOpen(false);
+                }}
+              >
                 <button
+                  ref={settingsButtonRef}
                   type="button"
                   className={styles.settingsButton}
                   onClick={() => setIsSettingsOpen((open) => !open)}
                   aria-label="Shelf settings"
                   aria-expanded={isSettingsOpen}
-                  aria-haspopup="menu"
                 >
                   <MoreHorizontal size={18} />
                 </button>
                 {isSettingsOpen && (
-                  <div className={styles.settingsMenu} role="menu" aria-label="Shelf settings">
-                    <button type="button" role="menuitem" onClick={() => { setIsSettingsOpen(false); setIsShelfEditOpen(true); }}>
+                  <div className={styles.settingsMenu}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // Focus the trigger first, so the dialog returns focus to it on close.
+                        settingsButtonRef.current?.focus();
+                        setIsSettingsOpen(false);
+                        setIsShelfEditOpen(true);
+                      }}
+                    >
                       <Pencil size={15} /> Edit name
                     </button>
                   </div>

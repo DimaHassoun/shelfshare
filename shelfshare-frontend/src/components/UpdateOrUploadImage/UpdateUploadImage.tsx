@@ -1,7 +1,7 @@
 //imports
 import { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Move, RotateCcw, X } from "lucide-react";
-//styles
+import { moveFrame, resizeFrame } from "./cropFrame.ts";
 import styles from "./UpdateUploadImage.module.css";
 import Modal from "../Modal/Modal.tsx";
 
@@ -95,6 +95,9 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
     // References to the image and preview container.
     const imageRef = useRef<HTMLImageElement>(null);
     const stageRef = useRef<HTMLDivElement>(null);
+    const frameRef = useRef<HTMLDivElement>(null);
+    // Spoken only after keyboard changes, so pointer dragging does not flood the screen reader.
+    const [announcement, setAnnouncement] = useState("");
 
     const loaded = imageSize.width > 0 && imageSize.height > 0;
     const geometry = getGeometry(imageSize, stageSize);
@@ -248,6 +251,34 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
         });
     }
 
+    /** Arrows move the frame (Shift for fine steps); + and - resize it. */
+    function handleFrameKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+        if (!loaded || event.altKey || event.ctrlKey || event.metaKey) return;
+
+        const step = event.shiftKey ? 1 : 10;
+        const moves: Record<string, [number, number]> = {
+            ArrowLeft: [-step, 0],
+            ArrowRight: [step, 0],
+            ArrowUp: [0, -step],
+            ArrowDown: [0, step],
+        };
+        const move = moves[event.key];
+        const grow = event.key === "+" || event.key === "=" ? 1 : event.key === "-" || event.key === "_" ? -1 : 0;
+        if (!move && !grow) return;
+        event.preventDefault();
+
+        const next = move
+            ? moveFrame(frame, geometry, ...move)
+            : resizeFrame(frame, geometry, grow * 10, cropAspectRatio, MIN_FRAME_WIDTH);
+        setFrame(next);
+
+        const percent = (value: number) => Math.round(value * 100);
+        setAnnouncement(
+            `Frame width ${percent(next.width / geometry.width)}%, `
+            + `left ${percent((next.x - geometry.left) / geometry.width)}%, `
+            + `top ${percent((next.y - geometry.top) / geometry.height)}%`
+        );
+    }
     return (
         <Modal onClose={onCancel} size="compact" layer="nested" panelClassName={styles.dialog} ariaLabelledBy="image-dialog-title">
             <div className={styles.heading}>
@@ -265,7 +296,7 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
                     <ImagePlus size={28} />
                     <strong>Upload a {imageLabel} photo</strong>
                     <span>JPG, PNG, or WEBP up to 10 MB</span>
-                    <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onChange={(event) => selectImage(event.target.files?.[0])} />
+                    <input autoFocus type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onChange={(event) => selectImage(event.target.files?.[0])} />
                 </label>
             ) : (
                 <>
@@ -293,6 +324,7 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
                                 setImageSize(size);
                                 setStageSize(stageDimensions);
                                 setFrame((current) => centerFrame(current, size, stageDimensions));
+                                frameRef.current?.focus();
                             }}
                             onError={() => {
                                 setImageSize({ width: 0, height: 0 });
@@ -304,6 +336,12 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
                             className={styles.cropGuide}
                             style={{ width: frame.width, height: frame.height, left: frame.x, top: frame.y }}
                             onPointerDown={startDrag}
+                            ref={frameRef}
+                            role="application"
+                            tabIndex={0}
+                            aria-label="Crop frame"
+                            aria-describedby="crop-hint"
+                            onKeyDown={handleFrameKeyDown}
                         >
                             {CORNERS.map((corner) => (
                                 <span
@@ -314,9 +352,10 @@ export default function UpdateUploadImage({ onSave, onCancel, imageType }: Props
                             ))}
                         </div>
                     </div>
-                    <div className={styles.cropHint}>
-                        <Move size={14} /> Drag the frame to move it, or drag a corner to resize it
+                    <div className={styles.cropHint} id="crop-hint">
+                        <Move size={14} aria-hidden="true" /> Drag the frame or a corner, or use the arrow keys to move and + or - to resize
                     </div>
+                    <p className={styles.srOnly} role="status">{announcement}</p>
                     <div className={styles.actions}>
                         <button type="button" className={styles.secondaryButton} onClick={() => { setSource(undefined); setError(""); }}>
                             <RotateCcw size={15} /> Choose another

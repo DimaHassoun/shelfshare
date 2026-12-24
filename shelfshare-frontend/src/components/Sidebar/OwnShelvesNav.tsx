@@ -11,6 +11,7 @@ import { notifyToast } from "../../utils/toastEvents.ts";
 import useClickOutside from "../../hooks/useClickOutside.ts";
 import styles from "./Sidebar.module.css";
 import type { ShelfSummary } from "../../types/shelfSummary.ts";
+import { focusAfterRemoval } from "../../utils/focusAfterRemoval.ts";
 
 type Props = {
     onClick?: () => void;
@@ -97,9 +98,11 @@ export default function OwnShelvesNav({ onClick }: Props) {
         try {
             await dispatch(deleteOwnShelf({ id: shelf.id })).unwrap();
             notifyToast(`Shelf "${shelf.name}" deleted.`);
-            // Leave the page of the shelf that no longer exists.
+            // Leave the page of the shelf that no longer exists; the route change then moves focus.
             if (currentLocation.pathname === `/shelves/${encodeURIComponent(shelf.id)}`) {
                 navigate("/library");
+            } else {
+                focusAfterRemoval("#shelves-toggle");
             }
         } catch (deleteError) {
             notifyToast(getUiErrorMessage(deleteError), "error");
