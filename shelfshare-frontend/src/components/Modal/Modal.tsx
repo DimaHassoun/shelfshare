@@ -13,6 +13,7 @@ type Props = {
   panelClassName?: string;
   layer?: "base" | "nested";
   closeOnBackdrop?: boolean;
+  ariaDescribedBy?: string;
 };
 
 // Only the topmost modal responds to keyboard input when dialogs are nested.
@@ -34,6 +35,7 @@ export default function Modal({
   panelClassName,
   layer = "base",
   closeOnBackdrop = false,
+  ariaDescribedBy,
 }: Props) {
   const panelRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
@@ -153,6 +155,7 @@ export default function Modal({
         aria-labelledby={ariaLabelledBy}
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
+        aria-describedby={ariaDescribedBy}
       >
         {children}
       </section>

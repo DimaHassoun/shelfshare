@@ -159,12 +159,12 @@ export default function MyDetailsPage() {
                 <form className={styles.fields} onSubmit={saveUserFnameLname}>
 
                     <div className={styles.twoFields}>
-                        <div className={styles.fieldRow}>
+                        <div className={styles.fieldRow} aria-invalid={accountError.startsWith("First name") || undefined} aria-describedby={accountError ? "account-error" : undefined}>
                             <label htmlFor="firstName">First name</label>
                             <input id="firstName" className={styles.input} value={firstName} maxLength={50}
                                 autoComplete="given-name" onChange={(event) => { setFirstName(event.target.value); setAccountError(""); }} required />
                         </div>
-                        <div className={styles.fieldRow}>
+                        <div className={styles.fieldRow} aria-invalid={accountError.startsWith("Last name") || undefined} aria-describedby={accountError ? "account-error" : undefined}>
                             <label htmlFor="lastName">Last name</label>
                             <input id="lastName" className={styles.input} value={lastName} maxLength={50}
                                 autoComplete="family-name" onChange={(event) => { setLastName(event.target.value); setAccountError(""); }} required />
@@ -183,7 +183,7 @@ export default function MyDetailsPage() {
                 <h2>Change username</h2>
                 <p className={styles.lead}>Choose how other readers find you.</p>
                 <form className={styles.fields} onSubmit={saveUsername}>
-                    <div className={styles.fieldRow}>
+                    <div className={styles.fieldRow} aria-invalid={usernameError ? true : undefined} aria-describedby={usernameError ? "username-error" : undefined}>
                         <label htmlFor="username">Username</label>
                         <input id="username" className={styles.input} value={username} maxLength={30}
                             autoComplete="username" onChange={(event) => { setUsername(event.target.value); setUsernameError(""); }} required />
@@ -191,7 +191,7 @@ export default function MyDetailsPage() {
                     {usernameError && <p className={styles.formError} role="alert">{usernameError}</p>}
                     <div className={styles.sectionActions}>
                         <button type="submit" className={styles.saveButton} disabled={!isUsernameChanged}>
-                            <Check size={15} /> Save username
+                            <Check size={15} /> Save username - coming soon
                         </button>
                     </div>
                 </form>
@@ -233,7 +233,7 @@ export default function MyDetailsPage() {
                     Use at least 12 characters. After the change you are signed out everywhere and log in again.
                 </p>
                 <form className={styles.fields} onSubmit={savePassword}>
-                    <div className={styles.fieldRow}>
+                    <div className={styles.fieldRow} aria-invalid={/current password|not correct/.test(passwordError) || undefined} aria-describedby={passwordError ? "password-error" : undefined}>
                         <label htmlFor="currentPassword">Current password</label>
                         <span className={styles.passwordField}>
                             <input id="currentPassword" type={showPassword ? "text" : "password"} className={styles.input} value={currentPassword}
@@ -244,7 +244,7 @@ export default function MyDetailsPage() {
                             </button>
                         </span>
                     </div>
-                    <div className={styles.fieldRow}>
+                    <div className={styles.fieldRow} aria-invalid={(passwordError !== "" && !/current password|not correct/.test(passwordError)) || undefined} aria-describedby={passwordError ? "password-error" : undefined}>
                         <label htmlFor="newPassword">New password</label>
                         <span className={styles.passwordField}>
                             <input id="newPassword" type={showPassword ? "text" : "password"} className={styles.input} value={newPassword}

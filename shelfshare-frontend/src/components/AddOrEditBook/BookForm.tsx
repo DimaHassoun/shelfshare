@@ -1,6 +1,6 @@
 //imports
 //react
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 //types
 import type { Book, NewBook } from "../../types/book.ts";
 import { genreOptions } from "../../types/genres.ts";
@@ -61,6 +61,7 @@ export default function BookForm({
   onErrorClear,
   isSubmitting,
 }: Props) {
+  const genreId = useId();
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isImageEditorOpen, setIsImageEditorOpen] = useState(false);
   const genreRef = useClickOutside<HTMLDivElement>(isGenreOpen, () => setIsGenreOpen(false));
@@ -90,7 +91,8 @@ export default function BookForm({
       <label>Author<input placeholder="Who wrote it?" value={draft.author} maxLength={100} onChange={(event) => onFieldChange("author", event.target.value)} required /></label>
 
       <div className={styles.twoFields}>
-        <label>Genre
+        <div className={styles.field}>
+          <span id={`${genreId}-label`}>Genre</span>
           <div className={styles.genreSelect} ref={genreRef}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !isGenreOpen) return;
@@ -100,14 +102,15 @@ export default function BookForm({
               setIsGenreOpen(false);
               event.currentTarget.querySelector("button")?.focus();
             }}>
-            <button type="button" className={styles.genreSelectTrigger} onClick={() => setIsGenreOpen((open) => !open)} aria-haspopup="listbox" aria-expanded={isGenreOpen}>
-              <span className={draft.genre.length ? undefined : styles.genrePlaceholder}>
+            <button type="button" className={styles.genreSelectTrigger} onClick={() => setIsGenreOpen((open) => !open)}
+              aria-expanded={isGenreOpen} aria-labelledby={`${genreId}-label ${genreId}-value`}>
+              <span id={`${genreId}-value`} className={draft.genre.length ? undefined : styles.genrePlaceholder}>
                 {draft.genre.length ? draft.genre.join(", ") : "Select a genre"}
               </span>
               <span className={styles.genreCaret} aria-hidden="true">▾</span>
             </button>
             {isGenreOpen && (
-              <ul className={styles.genreOptions} role="listbox" aria-multiselectable="true">
+              <ul className={styles.genreOptions} aria-labelledby={`${genreId}-label`}>
                 {genreOptions.map((genre) => (
                   <li key={genre}>
                     <label className={styles.genreOption}>
@@ -119,7 +122,7 @@ export default function BookForm({
               </ul>
             )}
           </div>
-        </label>
+        </div>
         <label>Condition<select value={draft.condition} onChange={(event) => onFieldChange("condition", event.target.value)}>
           <option>Like new</option><option>Very good</option><option>Good</option><option>Well loved</option>
         </select></label>
@@ -135,9 +138,9 @@ export default function BookForm({
       <div className={styles.statusChooser}>
         <span>Offering</span>
         <div className={styles.statusButtons}>
-          <button type="button" className={draft.status === "sale" ? styles.selected : ""} onClick={() => onStatusChange("sale")}>For sale</button>
-          <button type="button" className={draft.status === "free" ? styles.selected : ""} onClick={() => onStatusChange("free")}>Free / giveaway</button>
-          <button type="button" className={draft.status === "display" ? styles.selected : ""} onClick={() => onStatusChange("display")}>Display only</button>
+          <button aria-pressed={draft.status === "sale"} type="button" className={draft.status === "sale" ? styles.selected : ""} onClick={() => onStatusChange("sale")}>For sale</button>
+          <button aria-pressed={draft.status === "free"} type="button" className={draft.status === "free" ? styles.selected : ""} onClick={() => onStatusChange("free")}>Free / giveaway</button>
+          <button aria-pressed={draft.status === "display"} type="button" className={draft.status === "display" ? styles.selected : ""} onClick={() => onStatusChange("display")}>Display only</button>
         </div>
         {draft.status === "sale" && <label className={styles.priceField}>Price<input value={withNisSymbol(draft.price)} onChange={(event) => onPriceChange(withNisSymbol(event.target.value))} placeholder="₪0" required /></label>}
       </div>

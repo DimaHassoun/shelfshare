@@ -1,7 +1,7 @@
 import { MapPin, Pencil, Trash2 } from "lucide-react";
 import type { Location } from "../../types/location.ts";
 import type { LocationIdBrand } from "../../types/brand.ts";
-import { formatAddress, formatCity } from "../../Store/sliceLocation.ts";
+import { formatAddress } from "../../Store/sliceLocation.ts";
 import styles from "./AddEditLocation.module.css";
 
 type Props = {
@@ -25,7 +25,7 @@ export default function LocationPicker({
         <div><p className={styles.eyebrow}>Your saved places</p><h2>Select a location</h2></div>
       </div>
       {locations.length === 0 && <p className={styles.emptyMessage}>You do not have any saved locations.</p>}
-      <div className={styles.locationList}>
+      <div className={styles.locationList} role="group" aria-label="Saved locations">
         {locations.map((saved) => (
           <div key={saved.id} className={`${styles.locationOption} ${selectedLocationId === saved.id ? styles.selected : ""}`}>
             <label className={styles.locationChoice}>
@@ -40,11 +40,11 @@ export default function LocationPicker({
               <span><strong>{formatAddress(saved)}</strong></span>
             </label>
             <button type="button" className={styles.editButton} onClick={() => onEdit(saved)}
-              aria-label={`Edit ${formatCity(saved.city)}`}>
+              aria-label={`Edit ${formatAddress(saved)}`}>
               <Pencil size={16} />
             </button>
             <button type="button" className={styles.deleteButton} onClick={() => onDelete(saved)}
-              aria-label={`Delete ${formatCity(saved.city)}`}>
+              aria-label={`Delete ${formatAddress(saved)}`}>
               <Trash2 size={16} />
             </button>
           </div>

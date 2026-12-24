@@ -59,7 +59,7 @@ export default function MyProfile() {
         setIsLocationEditorOpen(false);
         try {
             await dispatch(setPublicLocation({ id: locationId })).unwrap();
-            notifyToast("Shared city updated.");
+            notifyToast("Shared location updated.");
         } catch (error) {
             notifyToast(getUiErrorMessage(error), "error");
         }

@@ -33,13 +33,14 @@ export default function ConfirmationMessage({
       ariaLabelledBy="confirmation-title"
       panelClassName={styles.dialog}
       layer="nested"
+      ariaDescribedBy="confirmation-message"
     >
       <div className={styles.heading}>
         {variant === "danger" && <span className={styles.deleteIcon}><AlertTriangle size={19} /></span>}
         <button type="button" className={styles.closeButton} onClick={onCancel} aria-label="Close confirmation"><X size={17} /></button>
       </div>
       <h2 id="confirmation-title">{message}</h2>
-      <p>{confirmationMessage}</p>
+      <p id="confirmation-message">{confirmationMessage}</p>
       <div className={styles.actions}>
         <button type="button" className={styles.cancelButton} onClick={onCancel}>{cancelLabel}</button>
         <button
