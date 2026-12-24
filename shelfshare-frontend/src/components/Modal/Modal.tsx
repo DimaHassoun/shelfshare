@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./Modal.module.css";
 
@@ -37,28 +37,36 @@ export default function Modal({
 }: Props) {
   const panelRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
+  // Read during the first render: React applies autoFocus before effects run.
+  const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null));
+  const initialFocusRef = useRef<HTMLElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   // Keep the keyboard listener stable while calling the latest close handler.
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Move focus into the dialog on open and restore the previously focused element on close.
+  // Move focus into the dialog on open and give it back on close.
   useLayoutEffect(() => {
-    const previousFocus = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
     const panel = panelRef.current;
-    const firstFocusable = panel?.querySelector<HTMLElement>("[autofocus]")
-      ?? panel?.querySelector<HTMLElement>(
-        "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])",
-      );
-    (firstFocusable ?? panel)?.focus();
+    if (!panel) return;
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const activeIsInside = panel.contains(active);
+    // An element with autoFocus already has the focus.
+    if (activeIsInside) initialFocusRef.current = active;
+    // If the opener is gone (one dialog replaced another), use where the old dialog put the focus.
+    returnFocusRef.current ??= opener?.isConnected ? opener : activeIsInside ? null : active;
+
+    const target = initialFocusRef.current ?? panel.querySelector<HTMLElement>(
+      "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])",
+    ) ?? panel;
+    target.focus();
 
     return () => {
-      if (previousFocus?.isConnected) previousFocus.focus();
+      if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
     };
-  }, []);
+  }, [opener]);
 
   // Keep the page from scrolling while any modal, including a nested one, is open.
   useEffect(() => {

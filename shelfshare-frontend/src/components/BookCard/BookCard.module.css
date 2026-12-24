@@ -28,6 +28,7 @@
   box-shadow:
     8px 14px 17px var(--color-shadow-card),
     2px 4px 5px var(--color-shadow-card-soft);
+  container-type: inline-size;
 }
 
 .imageWrap::after {

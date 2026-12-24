@@ -91,7 +91,15 @@ export default function BookForm({
 
       <div className={styles.twoFields}>
         <label>Genre
-          <div className={styles.genreSelect} ref={genreRef}>
+          <div className={styles.genreSelect} ref={genreRef}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape" || !isGenreOpen) return;
+              // Close only the list, not the whole dialog.
+              event.preventDefault();
+              event.stopPropagation();
+              setIsGenreOpen(false);
+              event.currentTarget.querySelector("button")?.focus();
+            }}>
             <button type="button" className={styles.genreSelectTrigger} onClick={() => setIsGenreOpen((open) => !open)} aria-haspopup="listbox" aria-expanded={isGenreOpen}>
               <span className={draft.genre.length ? undefined : styles.genrePlaceholder}>
                 {draft.genre.length ? draft.genre.join(", ") : "Select a genre"}
