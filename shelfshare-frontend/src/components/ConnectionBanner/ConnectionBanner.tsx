@@ -69,22 +69,23 @@ export default function ConnectionBanner() {
     return () => window.clearTimeout(timer);
   }, [status, dispatch]);
 
-  if (status === "online" || (status === "offline" && hasOwnRetryScreen)) return null;
+  const isHidden = status === "online" || (status === "offline" && hasOwnRetryScreen);
 
-  if (status === "recovered") {
-    return (
-      <div className={`${styles.banner} ${styles.recovered}`} role="status" aria-live="polite">
-        <Check className={styles.recoveredIcon} size={16} aria-hidden="true" />
-        <span>Back online</span>
-      </div>
-    );
-  }
-
+  // The status region stays mounted, so screen readers announce what appears inside it.
   return (
-    <div className={`${styles.banner} ${styles.offline}`} role="status" aria-live="polite">
-      <WifiOff size={16} aria-hidden="true" />
-      <span>Can't reach the server. Trying to reconnect…</span>
-      <Spinner size={14} />
+    <div role="status">
+      {!isHidden && (status === "recovered" ? (
+        <div className={`${styles.banner} ${styles.recovered}`}>
+          <Check className={styles.recoveredIcon} size={16} aria-hidden="true" />
+          <span>Back online</span>
+        </div>
+      ) : (
+        <div className={`${styles.banner} ${styles.offline}`}>
+          <WifiOff size={16} aria-hidden="true" />
+          <span>Can't reach the server. Trying to reconnect…</span>
+          <Spinner size={14} />
+        </div>
+      ))}
     </div>
   );
 }

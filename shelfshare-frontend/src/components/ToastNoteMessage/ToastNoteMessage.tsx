@@ -17,7 +17,7 @@ type Props = {
 export default function ToastNoteMessage({ message, onClose, actionType = "confirm" }: Props) {
 	const isError = actionType === "error";
 	return (
-		<div className={`${styles.message} ${isError ? styles.error : ""}`} role={isError ? "alert" : "status"} aria-live={isError ? "assertive" : "polite"}>
+		<div className={`${styles.message} ${isError ? styles.error : ""}`}>
 			<span className={styles.icon}>{isError ? <AlertTriangle size={15} /> : <Check size={15} />}</span>
 			<span>{message}</span>
 			<button type="button" className={styles.closeButton} onClick={onClose} aria-label="Dismiss message">

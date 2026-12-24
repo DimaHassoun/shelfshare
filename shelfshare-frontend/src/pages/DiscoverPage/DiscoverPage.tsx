@@ -313,7 +313,7 @@ export default function ComponentDiscover() {
       </section>
 
       <section className={styles.booksSection}>
-        <div>
+        <div role="status">
           <p className={styles.eyebrow}>{hasFilters ? "Matching books" : "Just placed on a shelf"}</p>
           <h2>{hasFilters ? `${books.total} ${books.total === 1 ? "book" : "books"} found` : "Fresh from real libraries"}</h2>
         </div>
