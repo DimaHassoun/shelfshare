@@ -22,7 +22,7 @@ export default function LocationPicker({
   return (
     <section className={styles.form}>
       <div className={styles.heading}>
-        <div><p className={styles.eyebrow}>Your saved places</p><h2>Select a location</h2></div>
+        <div><p className={styles.eyebrow}>Your saved places</p><h2 data-view-heading tabIndex={-1}>Select a location</h2></div>
       </div>
       {locations.length === 0 && <p className={styles.emptyMessage}>You do not have any saved locations.</p>}
       <div className={styles.locationList} role="group" aria-label="Saved locations">

@@ -27,7 +27,7 @@ export default function LocationForm({
       <div className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>Your saved places</p>
-          <h2>{mode === "edit" ? "Edit location" : "Add a location"}</h2>
+          <h2 data-view-heading tabIndex={-1}>{mode === "edit" ? "Edit location" : "Add a location"}</h2>
         </div>
       </div>
       <label aria-invalid={error.includes("city") || undefined} aria-describedby={error ? "location-error" : undefined}>City

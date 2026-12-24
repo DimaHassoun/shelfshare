@@ -14,7 +14,7 @@ export default function VisitedLibraryHeader({ profile }: Props) {
   return (
     <section className={styles.otherLibraryHero}>
       <div className={styles.otherPerson}>
-        <img src={DEFAULT_PROFILE_IMAGE} alt={fullName} />
+        <img src={DEFAULT_PROFILE_IMAGE} alt=""/>
         <div>
           <p className={styles.eyebrow}>@{profile.username}</p>
           <h1 className={styles.heading}>{fullName}<br /><em> Library.</em></h1>

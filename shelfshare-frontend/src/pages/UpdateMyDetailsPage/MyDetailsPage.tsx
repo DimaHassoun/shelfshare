@@ -201,7 +201,7 @@ export default function MyDetailsPage() {
                 <p className={styles.eyebrow}>Your profile</p>
                 <h2>Edit profile</h2>
                 <div className={styles.photoRow}>
-                    <img className={styles.photo} src={image} alt={authUser?.username ?? "Profile"} />
+                    <img className={styles.photo} src={image} alt="Current profile photo" />
                     <div className={styles.photoActions}>
                         <button type="button" className={styles.secondaryButton} onClick={() => setIsImageEditorOpen(true)}>
                             <Pencil size={14} /> Change photo

@@ -81,7 +81,7 @@ export default function OthersProfile() {
             {back}
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>
-                    <img src={DEFAULT_PROFILE_IMAGE} alt={fullName} />
+                    <img src={DEFAULT_PROFILE_IMAGE} alt="" />
                     <p className={styles.eyebrow}>{`${profile.username}'s ShelfShare profile`}</p>
                     <h1>{fullName}</h1>
                     <span className={styles.handle}>@{profile.username}</span>

@@ -71,7 +71,7 @@ export default function Sidebar({ isCollapsed }: Props) {
                     </div>
                 </div>
                 <NavLink to={`/users/${encodeURIComponent(authUser?.username ?? "")}/profile`} className={styles.userSummary} onClick={closeSidebarOnMobile}>
-                    <img src={DEFAULT_PROFILE_IMAGE} alt={authUser?.username ?? "Profile"} />
+                    <img src={DEFAULT_PROFILE_IMAGE} alt="" />
                     <span>
                         <strong>{displayName}</strong>
                         <small>@{authUser?.username ?? "Profile"}</small>

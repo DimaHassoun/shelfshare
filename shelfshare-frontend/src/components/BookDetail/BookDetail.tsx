@@ -152,7 +152,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
       {/* Display the book image and status pill */}
       <div className={styles.photoWrap}>
         <img className={styles.photo}
-          src={book.photo || DEFAULT_BOOK_IMAGE} alt={`Photo of ${book.title}`} />
+          src={book.photo || DEFAULT_BOOK_IMAGE} alt={book.photo ? `Photo of ${book.title}` : ""} />
         {book.status === "sale" ? (
           <StatusPill status="sale" price={book.price} />
         ) : (

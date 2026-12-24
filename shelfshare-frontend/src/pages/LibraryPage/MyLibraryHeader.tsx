@@ -33,7 +33,7 @@ export default function MyLibraryHeader({
         </div>
       </div>
       <div className={styles.profileCard}>
-        <img src={image || DEFAULT_PROFILE_IMAGE} alt={userName} />
+        <img src={image || DEFAULT_PROFILE_IMAGE} alt="" />
         <div>
           <span>Currently browsing as</span>
           <strong>{userName}</strong>

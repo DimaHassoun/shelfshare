@@ -50,7 +50,7 @@ export default function ExistingBookPicker({
   return (
     <section className={styles.form}>
       <div className={styles.heading}>
-        <div><p className={styles.eyebrow}>Your books</p><h2>Choose a book</h2></div>
+        <div><p className={styles.eyebrow}>Your books</p><h2 data-view-heading tabIndex={-1}>Choose a book</h2></div>
       </div>
       <label>
         Which shelf?

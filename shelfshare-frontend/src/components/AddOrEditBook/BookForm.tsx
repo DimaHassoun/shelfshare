@@ -83,7 +83,7 @@ export default function BookForm({
       <div className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>Your shelf, your story</p>
-          <h2>{book && actionType === "edit" ? "Edit book" : "Add a physical book"}</h2>
+          <h2 data-view-heading tabIndex={-1}>{book && actionType === "edit" ? "Edit book" : "Add a physical book"}</h2>
         </div>
         <button type="button" className={styles.closeButton} onClick={onCancel} aria-label="Close edit form">X</button>
       </div>
@@ -148,7 +148,7 @@ export default function BookForm({
       <label>A little note<textarea placeholder="What should its next reader know?" value={draft.description} maxLength={1000} onChange={(event) => { onFieldChange("description", event.target.value); if (event.target.value.trim()) onErrorClear(); }} rows={3} required /></label>
 
       <div className={styles.imageSection}>
-        <img src={draft.photo || DEFAULT_BOOK_IMAGE} alt="Book preview" className={styles.imagePreview} />
+        <img src={draft.photo || DEFAULT_BOOK_IMAGE} alt={draft.photo && draft.photo !== DEFAULT_BOOK_IMAGE ? "Book preview" : ""} className={styles.imagePreview} />
         <div>
           <button type="button" className={styles.changeImageButton} onClick={() => setIsImageEditorOpen(true)}>Change photo</button>
           {draft.photo !== DEFAULT_BOOK_IMAGE && <button type="button" className={styles.changeImageButton} onClick={() => onPhotoChange(DEFAULT_BOOK_IMAGE)}>Remove photo</button>}
