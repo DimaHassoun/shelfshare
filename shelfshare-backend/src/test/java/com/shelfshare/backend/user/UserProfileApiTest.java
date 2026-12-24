@@ -95,27 +95,37 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         }
 
         @Test
-        void cityAppearsOnlyWhenPointerIsSet_andNoStreetEver() throws Exception {
+        void addressAppearsOnlyWhenPointerIsSet() throws Exception {
                 User u = userWithPrivacy(false);
                 Location loc = locationRepository.save(
-                                new Location(u, findCityByNameEn("Haifa"), "SecretStreet", "Z77Z", "Q9Q"));
+                                new Location(u, findCityByNameEn("Haifa"), "Herzl", "12", "4"));
 
-                // pointer not set: no city even though the address exists
                 mvc.perform(get("/api/users/{n}", u.getUsername()))
                                 .andExpect(jsonPath("$.cityNameEn").doesNotExist())
-                                .andExpect(jsonPath("$.cityNameHe").doesNotExist());
+                                .andExpect(jsonPath("$.street").doesNotExist());
 
                 jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", loc.getId(), u.getId());
 
-                String body = mvc.perform(get("/api/users/{n}", u.getUsername()))
+                mvc.perform(get("/api/users/{n}", u.getUsername()))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.cityNameEn").value("Haifa"))
-                                .andExpect(jsonPath("$.cityNameHe").value("\u05d7\u05d9\u05e4\u05d4"))
+                                .andExpect(jsonPath("$.street").value("Herzl"))
+                                .andExpect(jsonPath("$.houseNum").value("12"))
+                                .andExpect(jsonPath("$.apartmentNum").value("4"));
+        }
+
+        @Test
+        void emptyAddressPartsAreAbsent() throws Exception {
+                User u = userWithPrivacy(false);
+                Location loc = locationRepository.save(
+                                new Location(u, findCityByNameEn("Haifa"), null, null, null));
+                jdbc.update("UPDATE users SET featured_address_id = ? WHERE id = ?", loc.getId(), u.getId());
+
+                mvc.perform(get("/api/users/{n}", u.getUsername()))
+                                .andExpect(jsonPath("$.cityNameEn").value("Haifa"))
                                 .andExpect(jsonPath("$.street").doesNotExist())
                                 .andExpect(jsonPath("$.houseNum").doesNotExist())
-                                .andExpect(jsonPath("$.apartmentNum").doesNotExist())
-                                .andReturn().getResponse().getContentAsString();
-                assertThat(body).doesNotContain("SecretStreet").doesNotContain("Z77Z").doesNotContain("Q9Q");
+                                .andExpect(jsonPath("$.apartmentNum").doesNotExist());
         }
 
         @Test

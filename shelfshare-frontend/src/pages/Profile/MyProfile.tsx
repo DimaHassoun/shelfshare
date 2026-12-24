@@ -8,7 +8,7 @@ import Modal from "../../components/Modal/Modal.tsx";
 import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
-import { clearPublicLocation, formatCity, loadLocations, selectLocations, setPublicLocation } from "../../Store/sliceLocation.ts";
+import { clearPublicLocation, formatAddress, loadLocations, selectLocations, setPublicLocation } from "../../Store/sliceLocation.ts";
 import { updateUserPrivacy } from "../../Store/sliceUsersPrivacy.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
@@ -44,7 +44,7 @@ export default function MyProfile() {
     // The public pointer is server state (GET /api/users/me); the owner sees which saved place it is.
     const featuredId = authUser?.featuredAddressId ?? null;
     const featured = locations.find((location) => location.id === featuredId) ?? null;
-    const sharesCity = featuredId !== null;
+    const sharesLocation = featuredId !== null;
 
     async function stopSharingCity() {
         try {
@@ -125,24 +125,24 @@ export default function MyProfile() {
                     />
 
                     <PrivacyRow
-                        title="Share my city"
-                        description="Choose one saved location. Only its city is public; your street and numbers are never shown. Changes apply immediately."
-                        value={sharesCity}
+                        title="Share my location"
+                        description="Choose one saved location. Its city, street and numbers appear on your profile. Changes apply immediately."
+                        value={sharesLocation}
                         onChange={(isShared) => {
                             if (!isShared) void stopSharingCity();
-                            else if (!sharesCity) setIsLocationEditorOpen(true);
+                            else if (!sharesLocation) setIsLocationEditorOpen(true);
                         }}
                     />
                     <PrivacyRow title="Share my Instagram username" description="Readers can message you on Instagram. No phone number is needed." value={sharesInstagramProfile} onChange={setSharesInstagramProfile} />
 
                     <SharedDetailRow
-                        label={sharesCity ? "Your city is shared" : "Your city is private"}
-                        isShared={sharesCity}
-                        value={featured ? formatCity(featured.city) : undefined}
-                        valueLabel="City"
-                        description={sharesCity ? "Visitors can see only your city." : "No city is shown on your profile."}
+                        label={sharesLocation ? "Your location is shared" : "Your location is private"}
+                        isShared={sharesLocation}
+                        value={featured ? formatAddress(featured) : undefined}
+                        valueLabel="Location"
+                        description={sharesLocation ? "Visitors can see this location." : "No location is shown on your profile."}
                         icon={<MapPin size={18} />}
-                        action={sharesCity ? (
+                        action={sharesLocation ? (
                             <button type="button" className={styles.addressEditButton} onClick={() => setIsLocationEditorOpen(true)}>
                                 <Pencil size={14} /> Change
                             </button>

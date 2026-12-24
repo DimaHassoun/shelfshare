@@ -45,8 +45,8 @@ public class LocationService {
      * client.
      */
     @Transactional(readOnly = true)
-    public Optional<CityNameResponse> findCityById(String id) {
-        return locationRepository.findCityById(id);
+    public Optional<PublicLocationResponse> findPublicLocationById(String id) {
+        return locationRepository.findPublicLocationById(id);
     }
 
     /*

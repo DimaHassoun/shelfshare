@@ -66,6 +66,11 @@ export default function OthersProfile() {
     const city = profile.cityNameEn
         ? `${profile.cityNameEn}${profile.cityNameHe ? ` · ${profile.cityNameHe}` : ""}`
         : undefined;
+    const streetLine = profile.street
+        ? [profile.street, profile.houseNum].filter(Boolean).join(" ")
+        : undefined;
+    const apartment = profile.street && profile.apartmentNum ? `Apt ${profile.apartmentNum}` : undefined;
+    const address = city ? [city, streetLine, apartment].filter(Boolean).join(", ") : undefined;
     const instagram = profile.instagramHandle;
     const handoff = profile.preferredHandoff && profile.preferredHandoff !== "NO_PREFERENCE"
         ? HANDOFF_LABEL[profile.preferredHandoff]
@@ -104,11 +109,9 @@ export default function OthersProfile() {
                         icon={<Globe size={18} />}
                     />
                     <SharedDetailRow
-                        label={city ? "User city is shared" : "User city is private"}
-                        isShared={Boolean(city)}
-                        value={city}
-                        valueLabel="City"
-                        description={city ? "Only the city is public. The street is never shown." : "People can still contact the user about a book."}
+                        label={address ? "User location is shared" : "User location is private"}
+                        isShared={Boolean(address)}
+                        description={address ?? "People can still contact the user about a book."}
                         icon={<MapPin size={18} />}
                     />
                     <SharedDetailRow

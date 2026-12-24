@@ -17,7 +17,7 @@ import com.shelfshare.backend.common.CurrentUser;
 import com.shelfshare.backend.common.PageResponse;
 import com.shelfshare.backend.common.PageRules;
 import com.shelfshare.backend.location.LocationService;
-import com.shelfshare.backend.location.CityNameResponse;
+import com.shelfshare.backend.location.PublicLocationResponse;
 import com.shelfshare.backend.user.PublicUserResponse;
 import com.shelfshare.backend.user.User;
 import com.shelfshare.backend.user.UserService;
@@ -61,13 +61,14 @@ public class DiscoverService {
     @Transactional(readOnly = true)
     public PublicUserResponse getPublicProfile(String username) {
         User user = userService.getByUsername(username);
-        CityNameResponse city = user.getFeaturedAddressId() == null
+        PublicLocationResponse city = user.getFeaturedAddressId() == null
                 ? null
-                : locationService.findCityById(user.getFeaturedAddressId()).orElse(null);
-        return PublicUserResponse.from(
-                user,
-                city == null ? null : city.nameEn(),
-                city == null ? null : city.nameHe());
+                : locationService.findPublicLocationById(user.getFeaturedAddressId()).orElse(null);
+        if (city == null) {
+            return PublicUserResponse.from(user, null, null);
+        }
+        return PublicUserResponse.from(user, city.nameEn(), city.nameHe(),
+                city.street(), city.houseNum(), city.apartmentNum());
     }
 
     /*
