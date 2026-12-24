@@ -9,6 +9,7 @@ import { useAppDispatch } from "../../Store/hooks.ts";
 import { isAccountCreated, loginUser, signupUser } from "../../Store/sliceAuth.ts";
 import PendingDeletionDialog from "../../components/PendingDeletionDialog/PendingDeletionDialog.tsx";
 import Spinner from "../../components/Spinner/Spinner.tsx";
+import FormField from "../../components/FormField/FormField.tsx";
 
 type AuthMode = "login" | "signup";
 type FieldName = "firstName" | "lastName" | "username" | "email" | "password";
@@ -31,17 +32,27 @@ function LoginSignUp() {
 	const [showPassword, setShowPassword] = useState(false);
 	const [errors, setErrors] = useState<FieldErrors>({});
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [formError, setFormError] = useState("");
 
 	const mode: AuthMode = location.pathname === "/login" ? "login" : "signup";
 	const isSignup = mode === "signup";
 
 	/** Removes the error of one field as soon as the user edits it. */
-	const clearError = (field: FieldName) =>
+	const clearError = (field: FieldName) => {
+		setFormError("");
 		setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
+	};
+
+	/** Moves focus to the first field that has an error. */
+	const focusFirstError = (form: HTMLFormElement, fieldErrors: FieldErrors) => {
+		const first = Object.keys(fieldErrors)[0];
+		if (first) (form.elements.namedItem(first) as HTMLInputElement | null)?.focus();
+	};
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (isSubmitting) return;
+		setFormError("");
 
 		const form = event.currentTarget;
 		const formData = new FormData(form);
@@ -54,7 +65,7 @@ function LoginSignUp() {
 				await dispatch(loginUser({ email, password })).unwrap();
 				form.reset();
 			} catch (error) {
-				notifyToast(getUiErrorMessage(error), "error");
+				setFormError(getUiErrorMessage(error));
 			} finally {
 				setIsSubmitting(false);
 			}
@@ -79,9 +90,8 @@ function LoginSignUp() {
 		if (passwordError) nextErrors.password = passwordError;
 
 		setErrors(nextErrors);
-		const firstMessage = Object.values(nextErrors)[0];
-		if (firstMessage) {
-			notifyToast(firstMessage, "error");
+		if (Object.keys(nextErrors).length) {
+			focusFirstError(form, nextErrors);
 			return;
 		}
 
@@ -113,7 +123,8 @@ function LoginSignUp() {
 			if (code === "EMAIL_TAKEN") serverErrors.email = getUiErrorMessage(error);
 
 			setErrors(serverErrors);
-			notifyToast(Object.values(serverErrors)[0] ?? getUiErrorMessage(error), "error");
+			if (Object.keys(serverErrors).length) focusFirstError(form, serverErrors);
+			else setFormError(getUiErrorMessage(error));
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -123,6 +134,7 @@ function LoginSignUp() {
 	const changeMode = (nextMode: AuthMode) => {
 		setErrors({});
 		navigate(nextMode === "login" ? "/login" : "/signup");
+		setFormError("");
 	};
 
 	return (
@@ -146,10 +158,10 @@ function LoginSignUp() {
 
 			<form className={styles.authCard} onSubmit={handleSubmit}>
 				<div className={styles.authTabs} aria-label="Authentication option">
-					<button className={!isSignup ? styles.activeTab : ""} type="button" onClick={() => changeMode("login")}>
+					<button aria-pressed={!isSignup} className={!isSignup ? styles.activeTab : ""} type="button" onClick={() => changeMode("login")}>
 						Log in
 					</button>
-					<button className={isSignup ? styles.activeTab : ""} type="button" onClick={() => changeMode("signup")}>
+					<button aria-pressed={isSignup} className={isSignup ? styles.activeTab : ""} type="button" onClick={() => changeMode("signup")}>
 						Sign up
 					</button>
 				</div>
@@ -159,40 +171,30 @@ function LoginSignUp() {
 					{isSignup && (
 						<>
 							<div className={styles.fieldGrid}>
-								<label className={styles.fieldLabel}>
-									First name
-									<input name="firstName" required placeholder="First name" maxLength={50} onChange={() => clearError("firstName")} />
-									{errors.firstName && <span className={styles.errorMessage} role="alert">{errors.firstName}</span>}
-								</label>
-								<label className={styles.fieldLabel}>
-									Last name
-									<input name="lastName" required placeholder="Last name" maxLength={50} onChange={() => clearError("lastName")} />
-									{errors.lastName && <span className={styles.errorMessage} role="alert">{errors.lastName}</span>}
-								</label>
+								<FormField label="First name" name="firstName" required placeholder="First name" maxLength={50}
+									autoComplete="given-name" hint="No spaces" error={errors.firstName} onChange={() => clearError("firstName")} />
+								<FormField label="Last name" name="lastName" required placeholder="Last name" maxLength={50}
+									autoComplete="family-name" hint="No spaces" error={errors.lastName} onChange={() => clearError("lastName")} />
 							</div>
-							<label className={styles.fieldLabel}>
-								Username
-								<input name="username" required placeholder="Choose a library name" maxLength={30} autoComplete="username" onChange={() => clearError("username")} />
-								{errors.username && <span className={styles.errorMessage} role="alert">{errors.username}</span>}
-							</label>
+							<FormField label="Username" name="username" required placeholder="Choose a library name" maxLength={30}
+								autoComplete="username" hint="3–30 English letters, numbers or underscores"
+								error={errors.username} onChange={() => clearError("username")} />
 						</>
 					)}
-					<label className={styles.fieldLabel}>
-						Email
-						<input name="email" required placeholder="you@example.com" type="email" autoComplete="email" maxLength={254} onChange={() => clearError("email")} />
-						{errors.email && <span className={styles.errorMessage} role="alert">{errors.email}</span>}
-					</label>
-					<label className={styles.fieldLabel}>
-						Password
-						<span className={styles.passwordField}>
-							<input name="password" required placeholder="********" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} maxLength={128} onChange={() => clearError("password")} />
-							<button type="button" onClick={() => setShowPassword((visible) => !visible)}>
+					<FormField label="Email" name="email" required placeholder="you@example.com" type="email" autoComplete="email"
+						maxLength={254} error={errors.email} onChange={() => clearError("email")} />
+					<FormField label="Password" name="password" required placeholder="********" maxLength={128}
+						type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"}
+						hint={isSignup ? "At least 12 characters: English letters, numbers, spaces and symbols" : undefined}
+						error={errors.password} onChange={() => clearError("password")}
+						action={
+							<button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+								onClick={() => setShowPassword((visible) => !visible)}>
 								{showPassword ? "Hide" : "Show"}
 							</button>
-						</span>
-						{errors.password && <span className={styles.errorMessage} role="alert">{errors.password}</span>}
-					</label>
+						} />
 					{!isSignup && <Link to="/forgot-password" className={styles.forgotLink}>Forgot password?</Link>}
+					{formError && <p className={styles.errorMessage} role="alert">{formError}</p>}
 				</div>
 
 				<button className={styles.primaryButton} type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>

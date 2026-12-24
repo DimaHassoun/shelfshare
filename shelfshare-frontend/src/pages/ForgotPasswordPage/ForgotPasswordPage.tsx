@@ -7,6 +7,7 @@ import { forgotPasswordRequest } from "../../api/authApi.ts";
 import { toUiError } from "../../api/http.ts";
 import { getEmailError, normalizeEmail } from "../../types/users.ts";
 import styles from "../LoginSignupPage/LoginSignup.module.css";
+import FormField from "../../components/FormField/FormField.tsx";
 
 /** Always shows the same confirmation: the page never tells whether the email has an account. */
 export default function ForgotPasswordPage() {
@@ -48,13 +49,9 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit}>
           <div className={styles.fields}>
-            <label className={styles.fieldLabel}>
-              Email
-              <input type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com"
-                value={email} disabled={isSending}
-                onChange={(event) => { setEmail(event.target.value); setError(""); }} />
-              {error && <span className={styles.errorMessage} role="alert">{error}</span>}
-            </label>
+            <FormField label="Email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com"
+              value={email} disabled={isSending} error={error || undefined}
+              onChange={(event) => { setEmail(event.target.value); setError(""); }} />
           </div>
           <button className={styles.primaryButton} type="submit" disabled={isSending} aria-busy={isSending}>
             {isSending ? "Sending…" : "Send reset link"}
