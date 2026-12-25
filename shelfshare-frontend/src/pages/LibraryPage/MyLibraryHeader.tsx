@@ -26,7 +26,7 @@ export default function MyLibraryHeader({
       <div>
         <p className={styles.eyebrow}>{userName} Personal library</p>
         <h1 className={styles.heading}>The shelves I'm<br /><em>sharing</em></h1>
-        <p className={styles.subtext}>{bio}</p>
+        <p dir="auto" className={styles.subtext}>{bio}</p>
         <div className={styles.headActions}>
           <button className={styles.primaryButton} onClick={onAddBook}>Add a book</button>
           <span>{bookCount} {bookCount === 1 ? "book" : "books"} posted</span>

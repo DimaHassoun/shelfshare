@@ -165,9 +165,9 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
         {/* Genre */}
         <p className={styles.eyebrow}>{book.genre.join(", ")}</p>
         {/* Title */}
-        <h2 ref={titleRef} className={styles.title}>{book.title}</h2>
+        <h2 dir="auto" ref={titleRef} className={styles.title}>{book.title}</h2>
         {/* Author */}
-        <p className={styles.author}>by {book.author}</p>
+        <p className={styles.author}>by <bdi>{book.author}</bdi></p>
 
         {/* Book's condition and the date it was added */}
         <div className={styles.meta}>
@@ -181,7 +181,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
         </div>
 
         {/* Description */}
-        <p className={styles.description}>{book.description}</p>
+        <p dir="auto" className={styles.description}>{book.description}</p>
 
         {/* Owner information */}
         <Link to={`/users/${encodeURIComponent(BookOwnerName)}`} className={styles.ownerStrip} onClick={onClose}>

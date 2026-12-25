@@ -108,7 +108,7 @@ export default function ShelfRow({ books, bookshelf, FullVisible, gridRef: exter
       {!FullVisible && (
         <div className={styles.heading}>
           <div>
-            <h2 className={styles.title}>{bookshelf.name}</h2>
+            <h2 dir="auto" className={styles.title}>{bookshelf.name}</h2>
           </div>
         </div>
       )}

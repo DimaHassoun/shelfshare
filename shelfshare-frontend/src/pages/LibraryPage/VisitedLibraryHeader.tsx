@@ -17,8 +17,8 @@ export default function VisitedLibraryHeader({ profile }: Props) {
         <img src={DEFAULT_PROFILE_IMAGE} alt=""/>
         <div>
           <p className={styles.eyebrow}>@{profile.username}</p>
-          <h1 className={styles.heading}>{fullName}<br /><em> Library.</em></h1>
-          <p className={styles.subtext}>{profile.bio ?? "A reader with a shelf ready to share."} Come say hello if a book calls to you.</p>
+          <h1 className={styles.heading}> <bdi>{fullName}</bdi> <br /><em> Library.</em></h1>
+          <p className={styles.subtext}><bdi>{profile.bio ?? "A reader with a shelf ready to share."}</bdi> Come say hello if a book calls to you.</p>
           <div className={styles.otherLibraryMeta}>
             <span>
               <MapPin size={15} />{" "}

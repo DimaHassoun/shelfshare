@@ -230,7 +230,7 @@ export default function FullShelfPage() {
         <div>
           <p className={styles.eyebrow}>The Collection</p>
           <div className={styles.titleRow}>
-            <h1>{shelf?.name ?? "Shelf not found"}</h1>
+            <h1 dir="auto">{shelf?.name ?? "Shelf not found"}</h1>
             {shelf && isOwner && (
               <button type="button" className={styles.addBookButton} onClick={openAddBook}>
                 <Plus size={17} /> Add a book

@@ -83,9 +83,9 @@ export default function OthersProfile() {
                 <aside className={styles.profileCard}>
                     <img src={DEFAULT_PROFILE_IMAGE} alt="" />
                     <p className={styles.eyebrow}>{`${profile.username}'s ShelfShare profile`}</p>
-                    <h1>{fullName}</h1>
+                    <h1 dir="auto">{fullName}</h1>
                     <span className={styles.handle}>@{profile.username}</span>
-                    <p>{profile.bio ?? "No bio available."}</p>
+                    <p dir="auto">{profile.bio ?? "No bio available."}</p>
                     <Link to={libraryPath} className={styles.backButton}>
                         View library
                     </Link>

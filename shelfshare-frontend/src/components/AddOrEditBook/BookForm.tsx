@@ -87,8 +87,8 @@ export default function BookForm({
         </div>
         <button type="button" className={styles.closeButton} onClick={onCancel} aria-label="Close edit form">X</button>
       </div>
-      <label>Title<input placeholder="The book's title" value={draft.title} maxLength={150} onChange={(event) => onFieldChange("title", event.target.value)} required /></label>
-      <label>Author<input placeholder="Who wrote it?" value={draft.author} maxLength={100} onChange={(event) => onFieldChange("author", event.target.value)} required /></label>
+      <label>Title<input dir="auto" placeholder="The book's title" value={draft.title} maxLength={150} onChange={(event) => onFieldChange("title", event.target.value)} required /></label>
+      <label>Author<input dir="auto" placeholder="Who wrote it?" value={draft.author} maxLength={100} onChange={(event) => onFieldChange("author", event.target.value)} required /></label>
 
       <div className={styles.twoFields}>
         <div className={styles.field}>
@@ -145,7 +145,7 @@ export default function BookForm({
         {draft.status === "sale" && <label className={styles.priceField}>Price<input value={withNisSymbol(draft.price)} onChange={(event) => onPriceChange(withNisSymbol(event.target.value))} placeholder="₪0" required /></label>}
       </div>
 
-      <label>A little note<textarea placeholder="What should its next reader know?" value={draft.description} maxLength={1000} onChange={(event) => { onFieldChange("description", event.target.value); if (event.target.value.trim()) onErrorClear(); }} rows={3} required /></label>
+      <label>A little note<textarea dir="auto" placeholder="What should its next reader know?" value={draft.description} maxLength={1000} onChange={(event) => { onFieldChange("description", event.target.value); if (event.target.value.trim()) onErrorClear(); }} rows={3} required /></label>
 
       <div className={styles.imageSection}>
         <img src={draft.photo || DEFAULT_BOOK_IMAGE} alt={draft.photo && draft.photo !== DEFAULT_BOOK_IMAGE ? "Book preview" : ""} className={styles.imagePreview} />

@@ -160,12 +160,12 @@ export default function MyDetailsPage() {
                     <div className={styles.twoFields}>
                         <div className={styles.fieldRow}>
                             <label htmlFor="firstName">First name</label>
-                            <input id="firstName" aria-invalid={accountError.startsWith("First name") || undefined} aria-describedby={accountError ? "account-error" : undefined} className={styles.input} value={firstName} maxLength={50}
+                            <input dir="auto" id="firstName" aria-invalid={accountError.startsWith("First name") || undefined} aria-describedby={accountError ? "account-error" : undefined} className={styles.input} value={firstName} maxLength={50}
                                 autoComplete="given-name" onChange={(event) => { setFirstName(event.target.value); setAccountError(""); }} required />
                         </div>
                         <div className={styles.fieldRow}>
                             <label htmlFor="lastName">Last name</label>
-                            <input aria-invalid={accountError.startsWith("Last name") || undefined} aria-describedby={accountError ? "account-error" : undefined} id="lastName" className={styles.input} value={lastName} maxLength={50}
+                            <input dir="auto" aria-invalid={accountError.startsWith("Last name") || undefined} aria-describedby={accountError ? "account-error" : undefined} id="lastName" className={styles.input} value={lastName} maxLength={50}
                                 autoComplete="family-name" onChange={(event) => { setLastName(event.target.value); setAccountError(""); }} required />
                         </div>
                     </div>
@@ -214,7 +214,7 @@ export default function MyDetailsPage() {
                 </div>
                 <div className={styles.fieldRow}>
                     <label htmlFor="bio">Bio</label>
-                    <textarea id="bio" className={styles.textarea} value={bio} maxLength={500} rows={5}
+                    <textarea dir="auto" id="bio" className={styles.textarea} value={bio} maxLength={500} rows={5}
                         placeholder="Tell readers a little about you" onChange={(event) => setBio(event.target.value)} />
                 </div>
                 <div className={styles.sectionActions}>

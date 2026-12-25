@@ -100,9 +100,9 @@ export default function MyProfile() {
                 <aside className={styles.profileCard}>
                     <img src={DEFAULT_PROFILE_IMAGE} alt="" />
                     <p className={styles.eyebrow}>Your ShelfShare profile</p>
-                    <h1>{fullName}</h1>
+                    <h1 dir="auto">{fullName}</h1>
                     <span className={styles.handle}>@{authUser?.username ?? "reader"}</span>
-                    <p>{bio}</p>
+                    <p dir="auto">{bio}</p>
                 </aside>
 
                 {/* Privacy controls preview which contact details are public before saving. */}

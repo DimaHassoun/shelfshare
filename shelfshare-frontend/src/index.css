@@ -13,7 +13,7 @@
   --color-on-primary: oklch(0.982 0.012 82);
   --color-border: oklch(0.84 0.024 72);
   --color-border-muted: oklch(0.78 0.03 70);
-  --color-border-input:oklch(0.62 0.03 70);
+  --color-border-input: oklch(0.62 0.03 70);
   --color-border-warm: oklch(0.84 0.04 75);
   --color-border-accent: oklch(0.61 0.053 66);
   --color-border-soft: oklch(0.78 0.04 72);
@@ -64,8 +64,8 @@
   --radius-panel: 12px 4px 12px 4px;
   --radius-card: 7px 2px 7px 2px;
 
-  --font-body: Georgia, "Times New Roman", serif;
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: Georgia, "Noto Sans Hebrew", "Noto Sans Arabic", "Times New Roman", serif;
+  --font-display: "Playfair Display", "Noto Sans Hebrew", "Noto Sans Arabic", Georgia, serif;
 }
 
 /* Reset */
@@ -99,6 +99,7 @@ input {
 
 /* People who asked for less motion get instant state changes. */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

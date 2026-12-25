@@ -171,9 +171,9 @@ function LoginSignUp() {
 					{isSignup && (
 						<>
 							<div className={styles.fieldGrid}>
-								<FormField label="First name" name="firstName" required placeholder="First name" maxLength={50}
+								<FormField dir="auto" label="First name" name="firstName" required placeholder="First name" maxLength={50}
 									autoComplete="given-name" hint="No spaces" error={errors.firstName} onChange={() => clearError("firstName")} />
-								<FormField label="Last name" name="lastName" required placeholder="Last name" maxLength={50}
+								<FormField dir="auto" label="Last name" name="lastName" required placeholder="Last name" maxLength={50}
 									autoComplete="family-name" hint="No spaces" error={errors.lastName} onChange={() => clearError("lastName")} />
 							</div>
 							<FormField label="Username" name="username" required placeholder="Choose a library name" maxLength={30}

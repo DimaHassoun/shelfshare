@@ -45,7 +45,7 @@ export default function LocationForm({
         {cityOptions.map((option) => <option key={option.code} value={option.label} />)}
       </datalist>
       <label>Street <span className={styles.optional}>(optional)</span>
-        <input aria-invalid={error.includes("street") || undefined} aria-describedby={error ? "location-error" : undefined} value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)}
+        <input dir="auto" aria-invalid={error.includes("street") || undefined} aria-describedby={error ? "location-error" : undefined} value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)}
           placeholder="Street" autoComplete="address-line1" maxLength={100} disabled={isSaving} />
       </label>
       <div className={styles.twoFields}>

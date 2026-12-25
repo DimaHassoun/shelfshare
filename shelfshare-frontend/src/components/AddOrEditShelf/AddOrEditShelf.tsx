@@ -49,6 +49,7 @@ export default function AddOrEditShelf({ shelf, onSave, onCancel }: Props) {
 			{/*Shelf */}
 			<label className={styles.label} htmlFor="shelf-name">Shelf name</label>
 			<input
+				dir="auto"
 				id="shelf-name"
 				className={styles.input}
 				value={name}

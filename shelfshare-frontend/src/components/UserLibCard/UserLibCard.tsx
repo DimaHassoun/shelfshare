@@ -20,9 +20,9 @@ export default function UserLibCard({ card }: Props) {
     <article className={styles.discoveryCard}>
       <div className={styles.personLine}>
         <img src={DEFAULT_PROFILE_IMAGE} alt="" />
-        <div><h3>{fullName}</h3><span>@{card.username}</span></div>
+        <div><h3 dir="auto">{fullName}</h3><span>@{card.username}</span></div>
       </div>
-      <p>{card.bio ?? "A reader with a shelf ready to share."}</p>
+      <p dir="auto">{card.bio ?? "A reader with a shelf ready to share."}</p>
       <div className={styles.locationLine}><MapPin size={14} /> {city}</div>
       <div className={styles.discoveryCardBottom}>
         <div>

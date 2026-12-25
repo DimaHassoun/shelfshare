@@ -87,7 +87,7 @@ export default function ExistingBookPicker({
                 disabled={isSaving}
                 onChange={() => onToggleBook(book.id)}
               />
-              <span>{book.title}<small>{book.author}</small></span>
+              <span><bdi>{book.title}</bdi><small>{book.author}</small></span>
             </label>
           ))}
         </div>

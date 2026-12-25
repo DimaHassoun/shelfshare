@@ -63,7 +63,7 @@
 
 .profileCard h1 {
 	margin-top: 7px;
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: 34px;
 }
 
@@ -132,7 +132,7 @@
 
 .privacyTitle h2 {
 	margin-top: 8px;
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: 27px;
 }
 

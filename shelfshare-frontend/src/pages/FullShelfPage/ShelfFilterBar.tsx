@@ -20,6 +20,7 @@ export default function ShelfFilterBar({ filters, setFilter, clearFilters, onSea
         <div className={styles.searchField}>
           <Search size={14} aria-hidden="true" />
           <input
+            dir="auto"
             type="search"
             value={filters.searchTerm}
             onChange={(event) => onSearchChange(event.target.value)}

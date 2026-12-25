@@ -242,6 +242,7 @@ export default function ComponentDiscover() {
           <label className={styles.filterControl}>
             <span>Title or author</span>
             <input
+              dir="auto"
               type="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}

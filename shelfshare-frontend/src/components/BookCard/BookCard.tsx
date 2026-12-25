@@ -75,8 +75,8 @@ export default function BookCard({ book, shelfId }: Props) {
 
         {/* Display the book title and author */}
         <div className={styles.info}>
-          <strong className={styles.title}>{book.title}</strong>
-          <small className={styles.author}>{book.author}</small>
+          <strong dir="auto" className={styles.title}>{book.title}</strong>
+          <small dir="auto" className={styles.author}>{book.author}</small>
         </div>
 
       </div>

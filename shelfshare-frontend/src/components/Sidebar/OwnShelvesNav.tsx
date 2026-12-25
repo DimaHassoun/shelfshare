@@ -152,7 +152,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
                             }}
                         >
                             <BookOpen size={14} />
-                            <span>{shelf.name}</span>
+                            <span dir="auto">{shelf.name}</span>
                             <strong>{shelf.bookCount}</strong>
                         </NavLink>
                         <button
