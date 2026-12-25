@@ -22,7 +22,7 @@ import LocationPicker from "./LocationPicker.tsx";
 //styles
 import styles from "./AddEditLocation.module.css";
 
-/** onSave receives the location whose city should become public. */
+/** onSave receives the location whose location should become public. */
 type Props = {
   onSave: (locationId: LocationIdBrand) => void;
   onCancel: () => void;
@@ -134,7 +134,7 @@ export default function AddEditLocation({ onSave, onCancel }: Props) {
       <ConfirmationMessage
         variant="danger"
         message="Delete this location?"
-        confirmationMessage="It will be removed, and your city stops being shared if this was the shared one."
+        confirmationMessage="It will be removed, and your location stops being shared if this was the shared one."
         confirmLabel="Delete location"
         cancelLabel="Keep location"
         onConfirm={confirmDelete}
