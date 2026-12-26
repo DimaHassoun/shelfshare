@@ -4,7 +4,7 @@
 
 //imports:
 import { useState } from 'react';
-import { MoreHorizontal } from "lucide-react";
+import { ArrowRightLeft } from "lucide-react";
 //types
 import type { Book } from "../../types/book";
 import type { ShelfIdBrand } from "../../types/brand.ts"
@@ -49,19 +49,23 @@ export default function BookCard({ book, shelfId }: Props) {
     <>
       {/*The main card container with click handler and tilt effect */}
       <div className={styles.card}
-        onClick={handleClicks} /* Handle click to show book details */
         /* Apply the tilt effect using inline styles  */
         style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
 
+        {/* A real button that covers the card, so it works with mouse and keyboard */}
+        <button type="button" className={styles.openButton} onClick={handleClicks}
+          aria-label={`Open details for ${book.title} by ${book.author}`} />
+
         {/* check if user is the owner of the books:
       then display the move button (3 dots)*/}
-        {isOwnBook && !isAllBooks && <button type="button" className={styles.moreButton} onClick={(event) => { event.stopPropagation(); setShowMoveDialog(true); }} aria-label={`Move ${book.title}`}>
-          <MoreHorizontal size={18} />
+        {isOwnBook && !isAllBooks && <button type="button" className={styles.moreButton} onClick={() => setShowMoveDialog(true)} aria-label={`Move ${book.title}`}>
+          <ArrowRightLeft size={14} aria-hidden="true" />
         </button>}
 
         {/* Display the book image and status pill */}
         <span className={styles.imageWrap} >
-          <img src={book.photo || DEFAULT_BOOK_IMAGE} alt={book.title} className={styles.image} />
+          {/* Decorative: the title is already written below */}
+          <img src={book.photo || DEFAULT_BOOK_IMAGE} alt="" className={styles.image} />
           {book.status === "sale" ? (
             <StatusPill status="sale" price={book.price} />
           ) : (
@@ -71,8 +75,8 @@ export default function BookCard({ book, shelfId }: Props) {
 
         {/* Display the book title and author */}
         <div className={styles.info}>
-          <strong className={styles.title}>{book.title}</strong>
-          <small className={styles.author}>{book.author}</small>
+          <strong dir="auto" className={styles.title}>{book.title}</strong>
+          <small dir="auto" className={styles.author}>{book.author}</small>
         </div>
 
       </div>

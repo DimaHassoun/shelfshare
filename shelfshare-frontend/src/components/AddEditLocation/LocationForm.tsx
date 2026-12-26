@@ -27,11 +27,13 @@ export default function LocationForm({
       <div className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>Your saved places</p>
-          <h2>{mode === "edit" ? "Edit location" : "Add a location"}</h2>
+          <h2 data-view-heading tabIndex={-1}>{mode === "edit" ? "Edit location" : "Add a location"}</h2>
         </div>
       </div>
       <label>City
         <input
+          aria-invalid={error.includes("city") || undefined}
+          aria-describedby={error ? "location-error" : undefined}
           list="city-options"
           value={draft.cityText}
           onChange={(event) => onFieldChange("cityText", event.target.value)}
@@ -45,7 +47,7 @@ export default function LocationForm({
         {cityOptions.map((option) => <option key={option.code} value={option.label} />)}
       </datalist>
       <label>Street <span className={styles.optional}>(optional)</span>
-        <input value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)}
+        <input dir="auto" aria-invalid={error.includes("street") || undefined} aria-describedby={error ? "location-error" : undefined} value={draft.street} onChange={(event) => onFieldChange("street", event.target.value)}
           placeholder="Street" autoComplete="address-line1" maxLength={100} disabled={isSaving} />
       </label>
       <div className={styles.twoFields}>
@@ -58,7 +60,7 @@ export default function LocationForm({
             onChange={(event) => onFieldChange("apartmentNum", event.target.value)} placeholder="Apartment number" />
         </label>
       </div>
-      {error && <p className={styles.formError} role="alert">{error}</p>}
+      {error && <p id="location-error" className={styles.formError} role="alert">{error}</p>}
       <div className={styles.actions}>
         <button type="button" className={styles.cancelButton} onClick={onBack} disabled={isSaving}>Back</button>
         <button type="button" className={styles.cancelButton} onClick={onCancel} disabled={isSaving}>Cancel</button>

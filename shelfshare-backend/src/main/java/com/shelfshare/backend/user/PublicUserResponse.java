@@ -17,9 +17,18 @@ public record PublicUserResponse(
         HandoffMethod preferredHandoff,
         String cityNameEn,
         String cityNameHe,
+        String street,
+        String houseNum,
+        String apartmentNum,
         String instagramHandle) {
 
+    /* City only: for places that must not show the address (the claim email). */
     public static PublicUserResponse from(User user, String cityNameEn, String cityNameHe) {
+        return from(user, cityNameEn, cityNameHe, null, null, null);
+    }
+
+    public static PublicUserResponse from(User user, String cityNameEn, String cityNameHe,
+            String street, String houseNum, String apartmentNum) {
         boolean openLibrary = user.isOpenLibrary();
         return new PublicUserResponse(
                 user.getUsername(),
@@ -30,6 +39,9 @@ public record PublicUserResponse(
                 openLibrary ? user.getPreferredHandoff() : null,
                 openLibrary ? cityNameEn : null,
                 openLibrary ? cityNameHe : null,
+                openLibrary ? street : null,
+                openLibrary ? houseNum : null,
+                openLibrary ? apartmentNum : null,
                 openLibrary && user.isSharesInstagram() ? user.getInstagramHandle() : null);
     }
 }

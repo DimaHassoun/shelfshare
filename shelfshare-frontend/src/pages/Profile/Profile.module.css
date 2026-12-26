@@ -21,6 +21,7 @@
 	background: transparent;
 	color: oklch(0.43 0.05 58);
 	font-size: 12px;
+	text-decoration: none;
 }
 
 .profileLayout {
@@ -62,7 +63,7 @@
 
 .profileCard h1 {
 	margin-top: 7px;
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: 34px;
 }
 
@@ -131,7 +132,7 @@
 
 .privacyTitle h2 {
 	margin-top: 8px;
-	font-family: "Playfair Display", Georgia, serif;
+	font-family: var(--font-display);
 	font-size: 27px;
 }
 
@@ -175,6 +176,7 @@
 	border-radius: 99px;
 	background: oklch(0.78 0.025 73);
 	cursor: pointer;
+	background: oklch(0.62 0.025 73);
 }
 
 .switch span {
@@ -236,7 +238,7 @@
 	width: 90%;
 	height: 40px;
 	padding: 0 10px;
-	border: 1px solid oklch(0.83 0.034 74);
+	border: 1px solid var(--color-border-input);
 	border-radius: 6px;
 	background: oklch(0.995 0.008 80);
 	color: inherit;

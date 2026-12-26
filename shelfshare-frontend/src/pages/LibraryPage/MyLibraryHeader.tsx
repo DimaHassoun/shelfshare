@@ -1,5 +1,6 @@
 import styles from "./ComponentLibraryPage.module.css";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
+import { Link } from "react-router-dom";
 
 type Props = {
   userName: string;
@@ -7,8 +8,8 @@ type Props = {
   bookCount: number;
   image?: string;
   onAddBook: () => void;
-  onViewProfile: () => void;
   onCreateShelf: () => void;
+  profilePath: string;
 };
 
 export default function MyLibraryHeader({
@@ -17,26 +18,26 @@ export default function MyLibraryHeader({
   bookCount,
   image,
   onAddBook,
-  onViewProfile,
   onCreateShelf,
+  profilePath,
 }: Props) {
   return (
     <section className={styles.libraryHeader}>
       <div>
         <p className={styles.eyebrow}>{userName} Personal library</p>
         <h1 className={styles.heading}>The shelves I'm<br /><em>sharing</em></h1>
-        <p className={styles.subtext}>{bio}</p>
+        <p dir="auto" className={styles.subtext}>{bio}</p>
         <div className={styles.headActions}>
           <button className={styles.primaryButton} onClick={onAddBook}>Add a book</button>
           <span>{bookCount} {bookCount === 1 ? "book" : "books"} posted</span>
         </div>
       </div>
       <div className={styles.profileCard}>
-        <img src={image || DEFAULT_PROFILE_IMAGE} alt={userName} />
+        <img src={image || DEFAULT_PROFILE_IMAGE} alt="" />
         <div>
           <span>Currently browsing as</span>
           <strong>{userName}</strong>
-          <button type="button" onClick={onViewProfile}>View profile</button>
+          <Link to={profilePath}>View profile</Link>
         </div>
       </div>
       <section className={styles.shelfManagement}>

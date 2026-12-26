@@ -146,8 +146,8 @@ describe("http request errors", () => {
     expect(handler).toHaveBeenCalledTimes(1);
     setPendingDeletionHandler(null);
   });
-  
-    it("keeps the field errors of a 400 and maps known keys to frontend-owned messages", async () => {
+
+  it("keeps the field errors of a 400 and maps known keys to frontend-owned messages", async () => {
     fetchMock.mockResolvedValue(jsonResponse(400, {
       errors: { passwordNotCommon: "server text that must not be shown", unknownKey: "x" },
     }));
@@ -182,6 +182,14 @@ describe("http request errors", () => {
     const error = await failure("/api/shelves");
 
     expect(toUiError(error).message).toBe("The request was rejected. Refresh the page and try again.");
+  });
+
+  it("turns a successful non-JSON answer into a server error", async () => {
+    fetchMock.mockResolvedValue(new Response("<html></html>", { status: 200 }));
+
+    const error = await failure("/api/shelves");
+
+    expect(error).toMatchObject({ kind: "server", status: 200 });
   });
 });
 

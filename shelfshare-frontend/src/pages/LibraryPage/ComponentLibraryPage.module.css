@@ -127,7 +127,7 @@
     font-size: 18px;
 }
 
-.profileCard button {
+.profileCard a {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -139,6 +139,8 @@
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
+    text-decoration: none;
+    justify-self: start;
 }
 
 /* Shelf management bar */
@@ -192,6 +194,7 @@
     color: oklch(0.58 0.08 68);
 }
 
+.libraryEmpty h1,
 .libraryEmpty h2 {
     margin-top: 10px;
     font-family: var(--font-display);
@@ -304,7 +307,7 @@
     line-height: 1.5;
 }
 
-.openLibraryNote button {
+.openLibraryNote a {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -316,6 +319,7 @@
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .pager {

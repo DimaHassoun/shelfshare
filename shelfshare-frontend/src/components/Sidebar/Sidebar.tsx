@@ -60,20 +60,20 @@ export default function Sidebar({ isCollapsed }: Props) {
 
     return (
         <>
-            <aside className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ""}`}>
+            <aside id="app-sidebar" className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ""}`}>
                 <div className={styles.brand}>
                     <div className={styles.logoBox}>
                         <span className={styles.logoInitial}>S</span>
                     </div>
                     <div>
-                        <h1 className={styles.brandTitle}>Shelf Share</h1>
+                        <p className={styles.brandTitle}>Shelf Share</p>
                         <p className={styles.brandSubtitle}>Your shelves, your story</p>
                     </div>
                 </div>
                 <NavLink to={`/users/${encodeURIComponent(authUser?.username ?? "")}/profile`} className={styles.userSummary} onClick={closeSidebarOnMobile}>
-                    <img src={DEFAULT_PROFILE_IMAGE} alt={authUser?.username ?? "Profile"} />
+                    <img src={DEFAULT_PROFILE_IMAGE} alt="" />
                     <span>
-                        <strong>{displayName}</strong>
+                        <strong dir="auto">{displayName}</strong>
                         <small>@{authUser?.username ?? "Profile"}</small>
                     </span>
                 </NavLink>
@@ -85,7 +85,8 @@ export default function Sidebar({ isCollapsed }: Props) {
                         <div><strong>{ownShelves.length}</strong><span>shelves</span></div>
                     </div>
 
-                    <button type="button" className={styles.shelvesToggle} onClick={() => setShelvesOpen((open) => !open)}>
+                    <button type="button" className={styles.shelvesToggle} onClick={() => setShelvesOpen((open) => !open)} id="shelves-toggle"
+                        aria-expanded={shelvesOpen}>
                         <span>My shelves</span>
                         <ChevronRight size={13} className={shelvesOpen ? styles.rotated : ""} />
                     </button>

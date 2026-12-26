@@ -128,6 +128,9 @@ export type PublicUserDto = {
   preferredHandoff?: HandoffMethodDto;
   cityNameEn?: string;
   cityNameHe?: string;
+  street?: string;
+  houseNum?: string;
+  apartmentNum?: string;
   instagramHandle?: string;
 };
 

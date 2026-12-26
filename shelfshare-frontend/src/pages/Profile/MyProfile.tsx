@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ArrowLeft, Check, MapPin, Pencil, ShieldCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FaInstagram } from "react-icons/fa";
 import styles from "./Profile.module.css";
 import AddEditLocation from "../../components/AddEditLocation/AddEditLocation.tsx";
@@ -8,7 +8,7 @@ import Modal from "../../components/Modal/Modal.tsx";
 import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
-import { clearPublicLocation, formatCity, loadLocations, selectLocations, setPublicLocation } from "../../Store/sliceLocation.ts";
+import { clearPublicLocation, formatAddress, loadLocations, selectLocations, setPublicLocation } from "../../Store/sliceLocation.ts";
 import { updateUserPrivacy } from "../../Store/sliceUsersPrivacy.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
@@ -20,7 +20,6 @@ import { getUiErrorMessage } from "../../api/http.ts";
 
 /** Shows the signed-in user's profile and lets them edit sharing settings. */
 export default function MyProfile() {
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
     const authUser = useAppSelector(selectAuthUser);
@@ -44,7 +43,7 @@ export default function MyProfile() {
     // The public pointer is server state (GET /api/users/me); the owner sees which saved place it is.
     const featuredId = authUser?.featuredAddressId ?? null;
     const featured = locations.find((location) => location.id === featuredId) ?? null;
-    const sharesCity = featuredId !== null;
+    const sharesLocation = featuredId !== null;
 
     async function stopSharingCity() {
         try {
@@ -59,7 +58,7 @@ export default function MyProfile() {
         setIsLocationEditorOpen(false);
         try {
             await dispatch(setPublicLocation({ id: locationId })).unwrap();
-            notifyToast("Shared city updated.");
+            notifyToast("Shared location updated.");
         } catch (error) {
             notifyToast(getUiErrorMessage(error), "error");
         }
@@ -92,18 +91,18 @@ export default function MyProfile() {
     }
 
     return (
-        <main className={styles.profilePage}>
-            <button type="button" className={styles.backButton} onClick={() => navigate("/library")}>
+        <div className={styles.profilePage}>
+            <Link className={styles.backButton} to={"/library"}>
                 <ArrowLeft size={16} /> Back to my library
-            </button>
+            </Link>
 
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>
-                    <img src={DEFAULT_PROFILE_IMAGE} alt={fullName} />
+                    <img src={DEFAULT_PROFILE_IMAGE} alt="" />
                     <p className={styles.eyebrow}>Your ShelfShare profile</p>
-                    <h1>{fullName}</h1>
+                    <h1 dir="auto">{fullName}</h1>
                     <span className={styles.handle}>@{authUser?.username ?? "reader"}</span>
-                    <p>{bio}</p>
+                    <p dir="auto">{bio}</p>
                 </aside>
 
                 {/* Privacy controls preview which contact details are public before saving. */}
@@ -125,24 +124,24 @@ export default function MyProfile() {
                     />
 
                     <PrivacyRow
-                        title="Share my city"
-                        description="Choose one saved location. Only its city is public; your street and numbers are never shown. Changes apply immediately."
-                        value={sharesCity}
+                        title="Share my location"
+                        description="Choose one saved location. Its city, street and numbers appear on your profile. Changes apply immediately."
+                        value={sharesLocation}
                         onChange={(isShared) => {
                             if (!isShared) void stopSharingCity();
-                            else if (!sharesCity) setIsLocationEditorOpen(true);
+                            else if (!sharesLocation) setIsLocationEditorOpen(true);
                         }}
                     />
                     <PrivacyRow title="Share my Instagram username" description="Readers can message you on Instagram. No phone number is needed." value={sharesInstagramProfile} onChange={setSharesInstagramProfile} />
 
                     <SharedDetailRow
-                        label={sharesCity ? "Your city is shared" : "Your city is private"}
-                        isShared={sharesCity}
-                        value={featured ? formatCity(featured.city) : undefined}
-                        valueLabel="City"
-                        description={sharesCity ? "Visitors can see only your city." : "No city is shown on your profile."}
+                        label={sharesLocation ? "Your location is shared" : "Your location is private"}
+                        isShared={sharesLocation}
+                        value={featured ? formatAddress(featured) : undefined}
+                        valueLabel="Location"
+                        description={sharesLocation ? "Visitors can see this location." : "No location is shown on your profile."}
                         icon={<MapPin size={18} />}
-                        action={sharesCity ? (
+                        action={sharesLocation ? (
                             <button type="button" className={styles.addressEditButton} onClick={() => setIsLocationEditorOpen(true)}>
                                 <Pencil size={14} /> Change
                             </button>
@@ -182,7 +181,7 @@ export default function MyProfile() {
                     />
                 </Modal>
             )}
-        </main>
+        </div>
     );
 }
 
@@ -194,10 +193,22 @@ type PrivacyRowProps = {
 };
 
 function PrivacyRow({ title, description, value, onChange }: PrivacyRowProps) {
+    // Unique ids connect the switch to its visible title and description.
+    const titleId = useId();
+    const descriptionId = useId();
+
     return (
         <div className={styles.privacyRow}>
-            <div><strong>{title}</strong><p>{description}</p></div>
-            <button type="button" role="switch" aria-checked={value} className={`${styles.switch} ${value ? styles.on : ""}`} onClick={() => onChange(!value)}><span /></button>
+            <div>
+                <strong id={titleId}>{title}</strong>
+                <p id={descriptionId}>{description}</p>
+            </div>
+            <button type="button" role="switch" aria-checked={value}
+                aria-labelledby={titleId} aria-describedby={descriptionId}
+                className={`${styles.switch} ${value ? styles.on : ""}`}
+                onClick={() => onChange(!value)}>
+                <span />
+            </button>
         </div>
     );
 }

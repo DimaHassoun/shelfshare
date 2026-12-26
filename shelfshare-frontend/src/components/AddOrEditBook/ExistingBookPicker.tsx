@@ -50,7 +50,7 @@ export default function ExistingBookPicker({
   return (
     <section className={styles.form}>
       <div className={styles.heading}>
-        <div><p className={styles.eyebrow}>Your books</p><h2>Choose a book</h2></div>
+        <div><p className={styles.eyebrow}>Your books</p><h2 data-view-heading tabIndex={-1}>Choose a book</h2></div>
       </div>
       <label>
         Which shelf?
@@ -76,6 +76,7 @@ export default function ExistingBookPicker({
           aria-label="Search owned books"
           disabled={isSaving}
         />
+        <p className="sr-only" role="status">{isLoading ? "Loading your books…" : `${books.length} books listed`}</p>
         <div className={styles.existingBookList}>
           {isLoading && <p>Loading your books…</p>}
           {!isLoading && books.length === 0 && <p>No matching books found.</p>}
@@ -87,7 +88,7 @@ export default function ExistingBookPicker({
                 disabled={isSaving}
                 onChange={() => onToggleBook(book.id)}
               />
-              <span>{book.title}<small>{book.author}</small></span>
+              <span><bdi>{book.title}</bdi><small  dir="auto">{book.author}</small></span>
             </label>
           ))}
         </div>

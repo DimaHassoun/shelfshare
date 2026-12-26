@@ -24,13 +24,14 @@ public interface LocationRepository extends JpaRepository<Location, String> {
                         """)
         List<Location> findOwnLocationsOrdered(@Param("ownerId") String ownerId);
 
-        /* Public tier: city only. Never select street, house or apartment here. */
+        /* Shown on the owner's open public profile. */
         @Query("""
-                        SELECT new com.shelfshare.backend.location.CityNameResponse(c.nameEn, c.nameHe)
+                        SELECT new com.shelfshare.backend.location.PublicLocationResponse(
+                            c.nameEn, c.nameHe, l.street, l.houseNum, l.apartmentNum)
                         FROM Location l JOIN l.city c
                         WHERE l.id = :id
                         """)
-        Optional<CityNameResponse> findCityById(@Param("id") String id);
+        Optional<PublicLocationResponse> findPublicLocationById(@Param("id") String id);
 
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("""

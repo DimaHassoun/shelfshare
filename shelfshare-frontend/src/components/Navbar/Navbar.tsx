@@ -1,8 +1,8 @@
-//imports
+
 //styles
 import styles from './Navbar.module.css';
-
-import { NavLink, useNavigate } from 'react-router-dom';
+//imports
+import { Link, NavLink } from 'react-router-dom';
 import { Compass, BookOpen, ChevronDown } from "lucide-react";
 //redux store
 import { selectIsSidbarCollapsed, setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
@@ -11,77 +11,54 @@ import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
 
 export default function Navbar() {
-  //redux
   const dispatch = useAppDispatch();
   const authUser = useAppSelector(selectAuthUser);
-  //sidebar
   const isCollapsed = useAppSelector(selectIsSidbarCollapsed);
-  //navigate
-  const navigate = useNavigate();
-
-
+  const username = authUser?.username ?? "Profile";
 
   return (
-    <nav className={styles.nav}>
+    <nav className={styles.nav} aria-label="Main">
       <div className={styles.left}>
-        {/*sidebar button */}
         <button
+          type="button"
           className={styles.toggleButton}
           onClick={() => dispatch(setSidebarCollapsed(!isCollapsed))}
           aria-label="Toggle sidebar"
+          aria-expanded={!isCollapsed}
+          aria-controls="app-sidebar"
         >
           {isCollapsed ? "☰" : "✕"}
         </button>
-        {/*app logo */}
-        <button
-          type="button"
-          className={styles.brand}
-        >
+        {/* The label stays when the brand text is hidden on phones */}
+        <Link to="/library" className={styles.brand} aria-label="ShelfShare home">
           <span className={styles.logoBox}>
-            <BookOpen size={18} strokeWidth={2.4} />
+            <BookOpen size={18} strokeWidth={2.4} aria-hidden="true" />
           </span>
           <span className={styles.brandName}>ShelfShare</span>
-        </button>
+        </Link>
       </div>
 
       <ul className={styles.links}>
-        {/*Discover */}
         <li>
-          <NavLink
-            to="/discover"
-            end
-            className={({ isActive }) => `${styles.linkButton} ${isActive ? styles.active : ""}`}
-          >
-            <Compass size={17} />
+          <NavLink to="/discover" end className={({ isActive }) => `${styles.linkButton} ${isActive ? styles.active : ""}`}>
+            <Compass size={17} aria-hidden="true" />
             <span>Discover</span>
           </NavLink>
         </li>
-        {/*My library */}
         <li>
-          <NavLink
-            to="/library"
-            end
-            className={({ isActive }) => `${styles.linkButton} ${isActive ? styles.active : ""}`}
-          >
-            <BookOpen size={17} />
+          <NavLink to="/library" end className={({ isActive }) => `${styles.linkButton} ${isActive ? styles.active : ""}`}>
+            <BookOpen size={17} aria-hidden="true" />
             <span>My library</span>
           </NavLink>
         </li>
       </ul>
 
-      {/*Profile */}
       <div className={styles.right}>
-        <button
-          type="button"
-          className={styles.accountButton}
-          onClick={() => navigate(`/settings/privacy`)}
-          aria-label="Open profile"
-        >
-          <img src={DEFAULT_PROFILE_IMAGE} alt={authUser?.username ?? "Profile"} />
-          <span>{authUser?.username ?? "Profile"}</span>
-          <ChevronDown size={15} />
-        </button>
-
+        <Link to="/settings/privacy" className={styles.accountButton} aria-label={`${username}, privacy settings`}>
+          <img src={DEFAULT_PROFILE_IMAGE} alt="" />
+          <span>{username}</span>
+          <ChevronDown size={15} aria-hidden="true" />
+        </Link>
       </div>
     </nav>
   )

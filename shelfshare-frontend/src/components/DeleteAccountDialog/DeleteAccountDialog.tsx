@@ -34,7 +34,7 @@ export default function DeleteAccountDialog({ onConfirm, onCancel }: Props) {
   }
 
   return (
-    <Modal onClose={onCancel} size="compact" panelClassName={styles.dialog} ariaLabelledBy="delete-account-title">
+    <Modal ariaDescribedBy="delete-account-warning" onClose={onCancel} size="compact" panelClassName={styles.dialog} ariaLabelledBy="delete-account-title">
       <form onSubmit={handleSubmit}>
         <div className={styles.heading}>
           <span className={styles.icon}><Trash2 size={19} /></span>
@@ -43,7 +43,7 @@ export default function DeleteAccountDialog({ onConfirm, onCancel }: Props) {
           </button>
         </div>
         <h2 id="delete-account-title">Delete your account?</h2>
-        <p>
+        <p id="delete-account-warning" >
           Your account is hidden right away and permanently deleted after {GRACE_PERIOD_DAYS} days, together with
           your shelves, books and profile. You can cancel at any time before then.
         </p>

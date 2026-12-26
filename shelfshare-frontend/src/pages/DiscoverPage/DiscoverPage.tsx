@@ -210,6 +210,10 @@ export default function ComponentDiscover() {
   const userPages = Math.max(1, users.totalPages);
   const usersLoading = users.status === "idle" || users.status === "loading";
 
+  const usersStatusText = usersLoading && !users.items.length ? "Loading libraries…"
+    : users.status === "failed" ? "Libraries could not be loaded."
+      : `${users.total} ${users.total === 1 ? "library" : "libraries"} found`;
+
   return (
     <div className={styles.discoverPage}>
       <section className={styles.discoverIntro}>
@@ -242,6 +246,7 @@ export default function ComponentDiscover() {
           <label className={styles.filterControl}>
             <span>Title or author</span>
             <input
+              dir="auto"
               type="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
@@ -313,7 +318,7 @@ export default function ComponentDiscover() {
       </section>
 
       <section className={styles.booksSection}>
-        <div>
+        <div role="status">
           <p className={styles.eyebrow}>{hasFilters ? "Matching books" : "Just placed on a shelf"}</p>
           <h2>{hasFilters ? `${books.total} ${books.total === 1 ? "book" : "books"} found` : "Fresh from real libraries"}</h2>
         </div>
@@ -389,6 +394,7 @@ export default function ComponentDiscover() {
             </label>
           </div>
         </header>
+        <p className="sr-only" role="status">{usersStatusText}</p>
         <div className={styles.libraryCardGrid}>
           {users.items.map((card) => <UserLibCard key={card.username} card={card} />)}
           {usersLoading && !users.items.length && <div className={styles.noResults}><p>Loading libraries…</p></div>}

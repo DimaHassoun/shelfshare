@@ -2,49 +2,46 @@ import { useEffect, useRef, useState } from "react";
 import ToastNoteMessage from "../ToastNoteMessage/ToastNoteMessage.tsx";
 import { addToastListener, type ToastActionType } from "../../utils/toastEvents.ts";
 
-type ToastState = {
-  message: string;
-  actionType: ToastActionType;
-};
+type ToastState = { id: number; message: string; actionType: ToastActionType };
+
+const SUCCESS_VISIBLE_MS = 5000;
+const ERROR_VISIBLE_MS = 10000;
 
 /**
  * Subscribes to app-wide toast events and renders one timed notification.
- * This keeps individual features from needing their own toast state and timeout logic.
+ * The live regions stay mounted, so screen readers announce what appears inside them.
  */
 export default function ToastViewport() {
   const [toast, setToast] = useState<ToastState | null>(null);
-  const timeoutRef = useRef<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const nextId = useRef(0);
 
+  useEffect(() => addToastListener(({ message, actionType }) => {
+    nextId.current += 1;
+    setIsPaused(false);
+    setToast({ id: nextId.current, message, actionType });
+  }), []);
+
+  // The timer stops while the user points at or focuses the message.
   useEffect(() => {
-    // Replace any active toast when a new app-wide notification arrives.
-    const unsubscribe = addToastListener(({ message, actionType }) => {
-      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-      setToast({ message, actionType });
-      timeoutRef.current = window.setTimeout(() => {
-        setToast(null);
-        timeoutRef.current = null;
-      }, 3000);
-    });
+    if (!toast || isPaused) return;
+    const duration = toast.actionType === "error" ? ERROR_VISIBLE_MS : SUCCESS_VISIBLE_MS;
+    const timer = window.setTimeout(() => setToast(null), duration);
+    return () => window.clearTimeout(timer);
+  }, [toast, isPaused]);
 
-    return () => {
-      // Remove the event listener and timer when the app-level viewport unmounts.
-      unsubscribe();
-      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    };
-  }, []);
+  const content = toast && (
+    <div key={toast.id}
+      onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)} onBlur={() => setIsPaused(false)}>
+      <ToastNoteMessage message={toast.message} actionType={toast.actionType} onClose={() => setToast(null)} />
+    </div>
+  );
 
-  if (!toast) return null;
-
-  // Pass dismissal through so the toast can be closed before its timer expires.
   return (
-    <ToastNoteMessage
-      message={toast.message}
-      actionType={toast.actionType}
-      onClose={() => {
-        if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-        setToast(null);
-      }}
-    />
+    <>
+      <div role="status">{toast?.actionType === "confirm" && content}</div>
+      <div role="alert">{toast?.actionType === "error" && content}</div>
+    </>
   );
 }

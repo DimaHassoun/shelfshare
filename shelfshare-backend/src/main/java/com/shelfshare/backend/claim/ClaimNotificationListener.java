@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import com.shelfshare.backend.location.CityNameResponse;
+import com.shelfshare.backend.location.PublicLocationResponse;
 import com.shelfshare.backend.location.LocationService;
 import com.shelfshare.backend.mail.EmailMessage;
 import com.shelfshare.backend.mail.EmailSender;
@@ -36,9 +36,9 @@ class ClaimNotificationListener {
         try {
             userService.findEmailById(event.requesterId()).ifPresent(email -> {
                 User owner = userService.getById(event.ownerId());
-                CityNameResponse city = owner.getFeaturedAddressId() == null
+                PublicLocationResponse city = owner.getFeaturedAddressId() == null
                         ? null
-                        : locationService.findCityById(owner.getFeaturedAddressId()).orElse(null);
+                        : locationService.findPublicLocationById(owner.getFeaturedAddressId()).orElse(null);
                 PublicUserResponse publicOwner = PublicUserResponse.from(
                         owner,
                         city == null ? null : city.nameEn(),

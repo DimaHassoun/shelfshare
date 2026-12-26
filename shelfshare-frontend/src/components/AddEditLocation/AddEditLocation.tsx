@@ -14,6 +14,7 @@ import { loadCities, selectCities } from "../../Store/sliceCities.ts";
 import { getUiErrorMessage } from "../../api/http.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
 import { buildCityOptions, findCityOption } from "../../utils/cityOptions.ts";
+import useViewHeadingFocus from "../../hooks/useViewHeadingFocus.ts";
 //other components
 import ConfirmationMessage from "../ConfirmationMessage/ConfirmationMessage.tsx";
 import LocationForm from "./LocationForm.tsx";
@@ -21,7 +22,7 @@ import LocationPicker from "./LocationPicker.tsx";
 //styles
 import styles from "./AddEditLocation.module.css";
 
-/** onSave receives the location whose city should become public. */
+/** onSave receives the location whose location should become public. */
 type Props = {
   onSave: (locationId: LocationIdBrand) => void;
   onCancel: () => void;
@@ -47,7 +48,7 @@ export default function AddEditLocation({ onSave, onCancel }: Props) {
   const [selectedId, setSelectedId] = useState<LocationIdBrand | null>(null);
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-
+  useViewHeadingFocus(view.type);
   useEffect(() => {
     if (locationsStatus === "idle") void dispatch(loadLocations());
   }, [locationsStatus, dispatch]);
@@ -133,7 +134,7 @@ export default function AddEditLocation({ onSave, onCancel }: Props) {
       <ConfirmationMessage
         variant="danger"
         message="Delete this location?"
-        confirmationMessage="It will be removed, and your city stops being shared if this was the shared one."
+        confirmationMessage="It will be removed, and your location stops being shared if this was the shared one."
         confirmLabel="Delete location"
         cancelLabel="Keep location"
         onConfirm={confirmDelete}
@@ -146,7 +147,7 @@ export default function AddEditLocation({ onSave, onCancel }: Props) {
     return (
       <section className={styles.form}>
         <div className={styles.heading}>
-          <div><p className={styles.eyebrow}>Location</p><h2>Choose a location</h2></div>
+          <div><p className={styles.eyebrow}>Location</p><h2 data-view-heading tabIndex={-1}>Choose a location</h2></div>
           <button type="button" className={styles.closeButton} onClick={onCancel} aria-label="Close location form"><X size={18} /></button>
         </div>
         <button type="button" className={styles.saveButton} onClick={() => setView({ type: "existing" })} disabled={!locations.length}>

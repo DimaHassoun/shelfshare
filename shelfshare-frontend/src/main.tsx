@@ -2,6 +2,17 @@
 //imports
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import "@fontsource/playfair-display/400.css";
+import "@fontsource/playfair-display/600.css";
+import "@fontsource/playfair-display/700.css";
+import "@fontsource/playfair-display/400-italic.css";
+import "@fontsource/playfair-display/600-italic.css";
+import "@fontsource/playfair-display/700-italic.css";
+import "@fontsource/lora/400-italic.css";
+import "@fontsource/noto-sans-hebrew/400.css";
+import "@fontsource/noto-sans-hebrew/700.css";
+import "@fontsource/noto-sans-arabic/400.css";
+import "@fontsource/noto-sans-arabic/700.css";
 import './index.css'
 import App from './App.tsx'
 import { Provider } from 'react-redux'
@@ -11,7 +22,7 @@ import { setPendingDeletionHandler, setUnauthorizedHandler, setConnectionHandler
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { connectionReported } from "./Store/sliceConnection.ts"
 import { notifyToast } from "./utils/toastEvents.ts"
-//pages
+//pages component for pages
 import MyLibraryPage from './pages/LibraryPage/MyLibraryPage.tsx'
 import UserLibraryPage from './pages/LibraryPage/UserLibraryPage.tsx'
 import ComponentDiscover from './pages/DiscoverPage/DiscoverPage.tsx'
@@ -22,7 +33,9 @@ import MyDetailsPage from './pages/UpdateMyDetailsPage/MyDetailsPage.tsx'
 import MyProfile from './pages/Profile/MyProfile.tsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage/ForgotPasswordPage.tsx'
 import ResetPasswordPage from './pages/ResetPasswordPage/ResetPasswordPage.tsx'
-//frame component for pages
+import ErrorFallback from './components/ErrorFallback/ErrorFallback.tsx'
+import AppErrorBoundary from './components/ErrorFallback/AppErrorBoundary.tsx'
+
 import Tamplet from './components/Tamplet/Tamplet.tsx'
 //route guards
 import RequireAuth, { RedirectIfAuthenticated } from './components/RequireAuth/RequireAuth.tsx'
@@ -48,14 +61,15 @@ const Router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    errorElement: <ErrorFallback isPageRoot />,
     children: [
       { index: true, element: <Navigate to="/login" replace /> },
       {
         // Only for signed-out visitors; a signed-in user is redirected away.
         element: <RedirectIfAuthenticated />,
         children: [
-          { path: "login", element: <LoginSignUp /> },
-          { path: "signup", element: <LoginSignUp /> },
+          { path: "login", element: <LoginSignUp />, handle: { title: "Log in" } },
+          { path: "signup", element: <LoginSignUp />, handle: { title: "Sign up" } },
         ],
       },
       {
@@ -66,25 +80,33 @@ const Router = createBrowserRouter([
             // Use the shared layout as a parent route so its navbar and sidebar stay mounted as child routes change.
             element: <Tamplet />,
             children: [
-              { path: "library", element: <MyLibraryPage /> },
-              { path: "shelves/:shelfId", element: <FullShelfPage /> },
-              { path: "users/:username", element: <UserLibraryPage /> },
-              { path: "users/:username/profile", element: <OthersProfile /> },
               {
-                path: "settings",
+                // A crashed page keeps the navbar and sidebar usable.
+                errorElement: <ErrorFallback />,
                 children: [
-                  { path: "profile", element: <MyDetailsPage /> },
-                  { path: "privacy", element: <MyProfile /> },
+                  { path: "library", element: <MyLibraryPage />, handle: { title: "My library" } },
+                  { path: "shelves/:shelfId", element: <FullShelfPage />, handle: { title: "Shelf" } },
+                  { path: "users/:username", element: <UserLibraryPage />, handle: { title: ({ username }: { username?: string }) => `${username}'s library` } },
+                  { path: "users/:username/profile", element: <OthersProfile />, handle: { title: ({ username }: { username?: string }) => `${username}'s profile` } },
+
+                  {
+                    path: "settings",
+                    children: [
+                      { path: "profile", element: <MyDetailsPage />, handle: { title: "Profile settings" } },
+                      { path: "privacy", element: <MyProfile />, handle: { title: "Privacy settings" } },
+
+                    ],
+                  },
+                  { path: "discover", element: <ComponentDiscover />, handle: { title: "Discover" } },
                 ],
               },
-              { path: "discover", element: <ComponentDiscover /> },
             ],
           },
         ],
       },
       // Public recovery pages: outside both guards, so a reset link works in any state.
-      { path: "forgot-password", element: <ForgotPasswordPage /> },
-      { path: "reset-password", element: <ResetPasswordPage /> },
+      { path: "forgot-password", element: <ForgotPasswordPage />, handle: { title: "Forgot password" } },
+      { path: "reset-password", element: <ResetPasswordPage />, handle: { title: "Reset password" } },
       // Any unknown URL goes to /login (a signed-in user is then sent on to /library).
       { path: "*", element: <Navigate to="/login" replace /> },
     ],
@@ -93,8 +115,10 @@ const Router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Provider store={store}>
-      <RouterProvider router={Router} />
-    </Provider>
+    <AppErrorBoundary>
+      <Provider store={store}>
+        <RouterProvider router={Router} />
+      </Provider>
+    </AppErrorBoundary>
   </StrictMode>,
 )

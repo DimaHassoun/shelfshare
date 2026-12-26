@@ -10,6 +10,7 @@ import { selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 //utils
 import { getUiErrorMessage } from "../../api/http.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
+import { focusAfterRemoval } from "../../utils/focusAfterRemoval.ts";
 //styles
 import styles from "./MoveBookDialog.module.css";
 import Modal from "../Modal/Modal.tsx";
@@ -44,6 +45,7 @@ export default function MoveBookDialog({ book, currentShelfId, onClose }: Props)
       await dispatch(moveBook({ bookId: book.id, fromShelfId: currentShelfId, toShelfId: targetShelfId })).unwrap();
       notifyToast(`Moved "${book.title}" to "${target?.name ?? "the shelf"}".`);
       onClose();
+      focusAfterRemoval("#main-content h1");
     } catch (moveError) {
       // For example 409 BOOK_ALREADY_ON_SHELF: shown inline, the dialog stays open.
       setError(getUiErrorMessage(moveError));

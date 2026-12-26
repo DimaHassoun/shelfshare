@@ -15,6 +15,17 @@ export default function TampletPage() {
 
   return (
     <section>
+      <a
+        href="#main-content"
+        className={styles.skipLink}
+        onClick={(event) => {
+          // Move focus without adding a hash to the URL.
+          event.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       {/*Nav Bar */}
       <header>
         <Navbar />
@@ -24,7 +35,7 @@ export default function TampletPage() {
         <Sidebar isCollapsed={isCollapsed} />
 
         {/**Main */}
-                <main className={`${styles.box} ${styles.content}`}>
+        <main id="main-content" tabIndex={-1} className={`${styles.box} ${styles.content}`}>
           <Outlet />
         </main>
       </div>

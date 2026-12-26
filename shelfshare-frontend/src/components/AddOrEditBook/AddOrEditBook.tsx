@@ -19,6 +19,7 @@ import BookForm from "./BookForm.tsx";
 import ExistingBookPicker from "./ExistingBookPicker.tsx";
 //styles
 import styles from "./AddOrEditBook.module.css";
+import useViewHeadingFocus from "../../hooks/useViewHeadingFocus.ts";
 
 /** Inputs and callbacks for creating or editing a book. */
 type Props = {
@@ -58,6 +59,7 @@ export default function AddOrEditBook(props: Props) {
 
   // State variables for managing the form and its fields
   const [view, setView] = useState<View>(book && actionType === "edit" ? "form" : "choice");
+  useViewHeadingFocus(view);
   // State for the draft book being edited or created
   const [draft, setDraft] = useState<NewBook>(book ? {
     ...book,
@@ -256,7 +258,7 @@ export default function AddOrEditBook(props: Props) {
     return (
       <section className={styles.form}>
         <div className={styles.heading}>
-          <div><p className={styles.eyebrow}>Add to your library</p><h2>What would you like to add?</h2></div>
+          <div><p className={styles.eyebrow}>Add to your library</p><h2 data-view-heading tabIndex={-1}>What would you like to add?</h2></div>
         </div>
         <button type="button" className={styles.saveButton} onClick={() => setView("existing")} disabled={hasNoBooks}>Add an existing book</button>
         <button type="button" className={styles.changeImageButton} onClick={() => setView("form")}>Add a new book</button>

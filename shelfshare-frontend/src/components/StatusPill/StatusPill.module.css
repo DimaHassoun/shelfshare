@@ -1,17 +1,21 @@
-/**Created By Dima H App BookShelf*/
 .pill {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  z-index: 1; /* Above the image shade */
+  pointer-events: none; /* Clicks still reach the card button */
+  inset-inline-start: 6px;
+  bottom: 8px;
+  box-sizing: border-box;
+  max-width: calc(100% - 12px);
+  padding: 0.4em 0.7em;
+  border-radius: 12px;
   color: white;
-  font-size: 12px;
+  font-size: clamp(9px, 9cqi, 12px); /* Follows the card width */
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.02em;
+  text-align: center;
   text-transform: uppercase;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-  white-space: nowrap;
 }
 
 .free {
@@ -24,7 +28,6 @@
 
 .display {
   background: var(--color-status-display);
-  font-size: 10px;
 }
 
 @media (max-width: 600px) {

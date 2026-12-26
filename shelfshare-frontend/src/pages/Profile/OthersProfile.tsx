@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Globe, MapPin, ShieldCheck } from "lucide-react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { FaInstagram } from "react-icons/fa";
 import styles from "./Profile.module.css";
 import SharedDetailRow from "../../components/SharedDetailRow/SharedDetailRow.tsx";
@@ -17,7 +17,6 @@ type Loaded = { username: string; profile: PublicUserDto | null; error: UiError 
 
 /** Another reader's public profile. Only what the server sends is shown; a closed library is a 404. */
 export default function OthersProfile() {
-    const navigate = useNavigate();
     const { username: usernameParam = "" } = useParams();
     const username = usernameParam.toLowerCase();
     const authUser = useAppSelector(selectAuthUser);
@@ -40,24 +39,24 @@ export default function OthersProfile() {
 
     const current = loaded?.username === username ? loaded : null;
     const back = (
-        <button type="button" className={styles.backButton} onClick={() => navigate("/discover")}>
+        <Link to="/discover" className={styles.backButton}>
             <ArrowLeft size={16} /> Back to discover
-        </button>
+        </Link>
     );
 
     if (!current) {
-        return <main className={styles.profilePage}>{back}<p>Loading profile…</p></main>;
+        return <div className={styles.profilePage}>{back}<p>Loading profile…</p></div>;
     }
     if (!current.profile) {
         const notFound = current.error?.kind === "notFound";
         return (
-            <main className={styles.profilePage}>
+            <div className={styles.profilePage}>
                 {back}
-                <section className={styles.privacyCard}>
+                <section role="alert" className={styles.privacyCard}>
                     <h1>{notFound ? "Profile not found" : "Couldn't load this profile"}</h1>
                     <p>{notFound ? "We could not find a reader with that username." : (current.error?.message ?? "Please try again.")}</p>
                 </section>
-            </main>
+            </div>
         );
     }
 
@@ -66,6 +65,11 @@ export default function OthersProfile() {
     const city = profile.cityNameEn
         ? `${profile.cityNameEn}${profile.cityNameHe ? ` · ${profile.cityNameHe}` : ""}`
         : undefined;
+    const streetLine = profile.street
+        ? [profile.street, profile.houseNum].filter(Boolean).join(" ")
+        : undefined;
+    const apartment = profile.street && profile.apartmentNum ? `Apt ${profile.apartmentNum}` : undefined;
+    const address = city ? [city, streetLine, apartment].filter(Boolean).join(", ") : undefined;
     const instagram = profile.instagramHandle;
     const handoff = profile.preferredHandoff && profile.preferredHandoff !== "NO_PREFERENCE"
         ? HANDOFF_LABEL[profile.preferredHandoff]
@@ -73,18 +77,18 @@ export default function OthersProfile() {
     const libraryPath = `/users/${encodeURIComponent(profile.username)}`;
 
     return (
-        <main className={styles.profilePage}>
+        <div className={styles.profilePage}>
             {back}
             <section className={styles.profileLayout}>
                 <aside className={styles.profileCard}>
-                    <img src={DEFAULT_PROFILE_IMAGE} alt={fullName} />
+                    <img src={DEFAULT_PROFILE_IMAGE} alt="" />
                     <p className={styles.eyebrow}>{`${profile.username}'s ShelfShare profile`}</p>
-                    <h1>{fullName}</h1>
+                    <h1 dir="auto">{fullName}</h1>
                     <span className={styles.handle}>@{profile.username}</span>
-                    <p>{profile.bio ?? "No bio available."}</p>
-                    <button type="button" className={styles.backButton} onClick={() => navigate(libraryPath)}>
+                    <p dir="auto">{profile.bio ?? "No bio available."}</p>
+                    <Link to={libraryPath} className={styles.backButton}>
                         View library
-                    </button>
+                    </Link>
                 </aside>
 
                 <section className={styles.privacyCard}>
@@ -104,11 +108,9 @@ export default function OthersProfile() {
                         icon={<Globe size={18} />}
                     />
                     <SharedDetailRow
-                        label={city ? "User city is shared" : "User city is private"}
-                        isShared={Boolean(city)}
-                        value={city}
-                        valueLabel="City"
-                        description={city ? "Only the city is public. The street is never shown." : "People can still contact the user about a book."}
+                        label={address ? "User location is shared" : "User location is private"}
+                        isShared={Boolean(address)}
+                        description={address ?? "People can still contact the user about a book."}
                         icon={<MapPin size={18} />}
                     />
                     <SharedDetailRow
@@ -132,6 +134,6 @@ export default function OthersProfile() {
                     />
                 </section>
             </section>
-        </main>
+        </div>
     );
 }
