@@ -52,7 +52,7 @@ export default function OthersProfile() {
         return (
             <div className={styles.profilePage}>
                 {back}
-                <section className={styles.privacyCard}>
+                <section role="alert" className={styles.privacyCard}>
                     <h1>{notFound ? "Profile not found" : "Couldn't load this profile"}</h1>
                     <p>{notFound ? "We could not find a reader with that username." : (current.error?.message ?? "Please try again.")}</p>
                 </section>

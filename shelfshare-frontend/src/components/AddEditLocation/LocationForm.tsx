@@ -30,8 +30,10 @@ export default function LocationForm({
           <h2 data-view-heading tabIndex={-1}>{mode === "edit" ? "Edit location" : "Add a location"}</h2>
         </div>
       </div>
-      <label aria-invalid={error.includes("city") || undefined} aria-describedby={error ? "location-error" : undefined}>City
+      <label>City
         <input
+          aria-invalid={error.includes("city") || undefined}
+          aria-describedby={error ? "location-error" : undefined}
           list="city-options"
           value={draft.cityText}
           onChange={(event) => onFieldChange("cityText", event.target.value)}
@@ -58,7 +60,7 @@ export default function LocationForm({
             onChange={(event) => onFieldChange("apartmentNum", event.target.value)} placeholder="Apartment number" />
         </label>
       </div>
-      {error && <p  id="location-error" className={styles.formError} role="alert">{error}</p>}
+      {error && <p id="location-error" className={styles.formError} role="alert">{error}</p>}
       <div className={styles.actions}>
         <button type="button" className={styles.cancelButton} onClick={onBack} disabled={isSaving}>Back</button>
         <button type="button" className={styles.cancelButton} onClick={onCancel} disabled={isSaving}>Cancel</button>

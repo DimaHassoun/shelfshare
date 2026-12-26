@@ -21,7 +21,7 @@
 	composes: twoFields from "../../styles/FormPrimitives.module.css";
 }
 
-.twoFields > * {
+.twoFields>* {
 	min-width: 0;
 }
 
@@ -64,11 +64,40 @@
 	border-color: var(--color-accent-border);
 }
 
-.statusChooser { display: grid; gap: 8px; color: var(--color-text-secondary); font-size: 11px; font-weight: 700; }
-.statusButtons { display: flex; gap: 7px; }
-.statusButtons button { padding: 9px 11px; border: 1px solid var(--color-border-muted); border-radius: var(--radius-control); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 11px; cursor: pointer; }
-.statusButtons button.selected { border-color: var(--color-accent-border); background: var(--color-accent); color: white; }
-.priceField { margin-top: 2px; }
+.statusChooser {
+	display: grid;
+	gap: 8px;
+	color: var(--color-text-secondary);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.statusButtons {
+	display: flex;
+	gap: 7px;
+}
+
+.statusButtons button {
+	padding: 9px 11px;
+	border: 1px solid var(--color-border-muted);
+	border-radius: var(--radius-control);
+	background: transparent;
+	color: var(--color-text-secondary);
+	font: inherit;
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.statusButtons button.selected {
+	border-color: var(--color-accent-border);
+	background: var(--color-accent);
+	color: white;
+}
+
+.priceField {
+	margin-top: 2px;
+}
+
 .formError {
 	margin: 0;
 	color: var(--color-danger-soft);
@@ -93,7 +122,7 @@
 	composes: secondaryButton from "../../styles/FormPrimitives.module.css";
 }
 
-.imageSection > div {
+.imageSection>div {
 	display: grid;
 	gap: 7px;
 }
@@ -128,21 +157,23 @@
 	cursor: pointer;
 }
 
-.existingBookOption > input[type="checkbox"] {
+.existingBookOption>input[type="checkbox"] {
 	width: auto;
 	margin: 0 0 0 auto;
 	order: 2;
 	accent-color: var(--color-accent);
 }
 
-.existingBookOption > span {
+.existingBookOption>span {
 	display: grid;
 	flex: 1;
 	gap: 3px;
 	order: 1;
 }
 
-.existingBookOption small { color: var(--color-text-subtle); }
+.existingBookOption small {
+	color: var(--color-text-subtle);
+}
 
 .closeButton {
 	composes: closeButton from "../../styles/FormPrimitives.module.css";
@@ -161,110 +192,115 @@
 }
 
 .genreSelect {
-    position: relative;
-    width: 100%;
-    min-width: 0;
+	position: relative;
+	width: 100%;
+	min-width: 0;
 }
 
 .genreSelectTrigger {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding: 10px 11px;
-    border: 1px solid var(--color-border-input);
-    border-radius: var(--radius-control);
-    outline: 0;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    cursor: pointer;
-    text-align: left;
-    min-width: 0;
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+	padding: 10px 11px;
+	border: 1px solid var(--color-border-input);
+	border-radius: var(--radius-control);
+	outline: 0;
+	background: var(--color-surface);
+	color: var(--color-text-primary);
+	font: inherit;
+	font-size: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	cursor: pointer;
+	text-align: left;
+	min-width: 0;
 }
 
 .genreSelectTrigger:focus {
-    border-color: var(--color-accent-border);
+	border-color: var(--color-accent-border);
 }
 
 .genreSelectTrigger span:first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .genrePlaceholder {
-    color: oklch(0.6 0.02 65);
-    font-weight: 400;
+	color: var(--color-text-subtle);
+	font-weight: 400;
 }
 
 .genreCaret {
-    color: var(--color-text-subtle);
-    font-size: 10px;
-    flex: 0 0 auto;
+	color: var(--color-text-subtle);
+	font-size: 10px;
+	flex: 0 0 auto;
 }
 
 .genreOptions {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
-    z-index: 20;
-    margin: 0;
-    padding: 4px;
-    list-style: none;
-    max-height: 200px;
-    overflow-y: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
-    box-shadow: 0 8px 20px oklch(0.25 0.025 55 / 0.15);
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	z-index: 20;
+	margin: 0;
+	padding: 4px;
+	list-style: none;
+	max-height: 200px;
+	overflow-y: auto;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-control);
+	background: var(--color-surface);
+	box-shadow: 0 8px 20px oklch(0.25 0.025 55 / 0.15);
 }
 
 .form .genreOption {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 8px;
-    border-radius: 5px;
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--color-text-strong);
-    text-transform: none;
-    letter-spacing: normal;
-    cursor: pointer;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 8px;
+	border-radius: 5px;
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--color-text-strong);
+	text-transform: none;
+	letter-spacing: normal;
+	cursor: pointer;
 }
 
 .genreOption:hover {
-    background: oklch(0.94 0.02 78);
+	background: oklch(0.94 0.02 78);
 }
 
 .genreOption input[type="checkbox"] {
-    width: auto;
-    accent-color: var(--color-accent);
+	width: auto;
+	accent-color: var(--color-accent);
 }
 
 .genreOption span {
-    display: grid;
-    gap: 3px;
+	display: grid;
+	gap: 3px;
 }
 
 .genreOption small {
-    color: var(--color-text-subtle);
-    font-size: 10px;
-    font-weight: 400;
+	color: var(--color-text-subtle);
+	font-size: 10px;
+	font-weight: 400;
 }
 
 @media (max-width: 520px) {
-	.twoFields { grid-template-columns: 1fr; }
-	.statusButtons { flex-direction: column; }
+	.twoFields {
+		grid-template-columns: 1fr;
+	}
+
+	.statusButtons {
+		flex-direction: column;
+	}
 }
 
 .existingBookSearch {

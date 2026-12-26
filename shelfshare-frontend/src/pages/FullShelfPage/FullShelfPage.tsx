@@ -224,8 +224,12 @@ export default function FullShelfPage() {
               ? "You have no books yet."
               : "This shelf is waiting for a book.";
 
+  const statusMessage = shelf && visibleBookRows.length
+    ? `${serverPage.total} ${serverPage.total === 1 ? "book" : "books"} found`
+    : emptyStateMessage;
   return (
     <div className={styles.libraryPage}>
+      <p className="sr-only" role="status">{statusMessage}</p>
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>The Collection</p>

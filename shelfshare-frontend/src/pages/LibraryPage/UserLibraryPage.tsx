@@ -38,8 +38,8 @@ export default function UserLibraryPage() {
     const notFound = error?.kind === "notFound";
     return (
       <div className={styles.libraryPage}>
-        <section className={styles.libraryEmpty}>
-          <h2>{notFound ? "Library not found" : "Couldn't load this library"}</h2>
+        <section className={styles.libraryEmpty} role="alert">
+          <h1>{notFound ? "Library not found" : "Couldn't load this library"}</h1>
           <p>{notFound ? "We could not find a reader with that username." : (error?.message ?? "Please try again.")}</p>
         </section>
       </div>
@@ -48,7 +48,7 @@ export default function UserLibraryPage() {
 
   return (
     <div className={styles.libraryPage}>
-      <VisitedLibraryHeader profile={profile}/>
+      <VisitedLibraryHeader profile={profile} />
       <ShelfList shelves={shelves} isLoaded />
     </div>
   );

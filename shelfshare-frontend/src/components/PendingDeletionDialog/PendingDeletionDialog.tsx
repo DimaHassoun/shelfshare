@@ -47,10 +47,11 @@ export default function PendingDeletionDialog() {
       role="alertdialog"
       panelClassName={styles.dialog}
       ariaLabelledBy="pending-deletion-title"
+      ariaDescribedBy="pending-deletion-text"
     >
       <span className={styles.icon}><AlertTriangle size={19} /></span>
       <h2 id="pending-deletion-title">Account deletion is pending</h2>
-      <p>
+      <p id="pending-deletion-text">
         {isOver
           ? "The grace period is over. Your account is being deleted and can no longer be restored."
           : dateText

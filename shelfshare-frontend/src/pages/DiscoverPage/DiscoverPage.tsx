@@ -210,6 +210,10 @@ export default function ComponentDiscover() {
   const userPages = Math.max(1, users.totalPages);
   const usersLoading = users.status === "idle" || users.status === "loading";
 
+  const usersStatusText = usersLoading && !users.items.length ? "Loading libraries…"
+    : users.status === "failed" ? "Libraries could not be loaded."
+      : `${users.total} ${users.total === 1 ? "library" : "libraries"} found`;
+
   return (
     <div className={styles.discoverPage}>
       <section className={styles.discoverIntro}>
@@ -390,6 +394,7 @@ export default function ComponentDiscover() {
             </label>
           </div>
         </header>
+        <p className="sr-only" role="status">{usersStatusText}</p>
         <div className={styles.libraryCardGrid}>
           {users.items.map((card) => <UserLibCard key={card.username} card={card} />)}
           {usersLoading && !users.items.length && <div className={styles.noResults}><p>Loading libraries…</p></div>}

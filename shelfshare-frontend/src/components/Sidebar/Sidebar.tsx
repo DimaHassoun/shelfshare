@@ -60,13 +60,13 @@ export default function Sidebar({ isCollapsed }: Props) {
 
     return (
         <>
-            <aside className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ""}`}>
+            <aside id="app-sidebar" className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ""}`}>
                 <div className={styles.brand}>
                     <div className={styles.logoBox}>
                         <span className={styles.logoInitial}>S</span>
                     </div>
                     <div>
-                        <h1 className={styles.brandTitle}>Shelf Share</h1>
+                        <p className={styles.brandTitle}>Shelf Share</p>
                         <p className={styles.brandSubtitle}>Your shelves, your story</p>
                     </div>
                 </div>

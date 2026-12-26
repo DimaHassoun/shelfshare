@@ -4,7 +4,7 @@
 
 `Java` · `Spring Boot` · `MySQL` · `React` · `TypeScript` · `Redux Toolkit`
 
-> **Status: work in progress.** Secure image upload and Secure image upload, email verification and the public demo remain next. (see [Roadmap](#roadmap)).
+> **Status: work in progress.** The app is deployed on Render but not yet opened to the public. Image upload, the public demo mode and email verification are still to come. (see [Roadmap](#roadmap)).
 
 ## Screenshots
 
@@ -51,18 +51,20 @@ Other users can browse libraries and shelves. ShelfShare only helps readers find
 - Discover: search books across open libraries (status, genre, city, sort) and browse library cards (username search, city filter, sort); visit other users' libraries and public profiles.
 - Profile with privacy controls (open library, hand-off preference, Instagram handle) and saved locations. The city is chosen from the official list and shown in English and Hebrew.
 - Account deletion with password confirmation and a 15-day grace period; a dialog at login lets the user cancel it.
-- Image crop UI and toast notifications; a shared modal system (focus handling, nested dialogs). Image storage is not built yet.
-- forgot password and reset pages, change password in Settings.
+- Image crop UI (pointer and keyboard) and toast notifications; a shared modal system (focus handling, nested dialogs). Image storage is not built yet.
+- Forgot-password and reset pages, change password in Settings.
+- Accessibility work: keyboard access, focus management, skip link, page titles, linked form errors, announced messages and text direction for Hebrew or Arabic content. Not yet audited, so no compliance is claimed.
+- Error-recovery screen for crashed pages.
 
 **Backend (Java + Spring Boot)**
-- REST API for shelves, books (with a closed set of genres), book–shelf links, user locations, user profiles, Discover (users and books) and book requests.
-- Asynchronous email notifications for account deletion and accepted requests, with SMTP enabled by configuration and a log-only fallback.
+- REST API for shelves, books (with a closed set of genres), book–shelf links, user locations, user profiles, Discover (users and books) and book requests (no UI yet).
+- Asynchronous email for account deletion, password reset and change, and accepted requests, with SMTP enabled by configuration and a log-only fallback.
 - Public and owner profile views as separate DTOs; privacy settings that the server applies before anything is sent.
 - MySQL schema managed with Flyway migrations; JPA/Hibernate mapping.
 - Request validation and one consistent error format (400, 404, 409, 429, 503).
 - Session-cookie authentication (Spring Security): signup, login, logout, Argon2id hashing, password policy, CSRF protection, rate limiting.
 - Account deletion with a 15-day grace period; a scheduled job permanently removes expired accounts in small transactions.
-- password reset (one-time hashed tokens) and password change, which end every older session.
+- Password reset (one-time hashed tokens) and password change, which end every older session.
 
 ## Engineering highlights
 
@@ -193,8 +195,13 @@ src/main/resources/db/
 - [x] Frontend connected to the API (auth, shelves, books, Discover, profiles, privacy, locations)
 - [x] Docker Compose with Caddy (single origin, HTTPS)
 - [X] Password reset
+- [x] Single-image deployment on Render
+- [x] Keyboard and screen-reader fixes in the frontend
 - [ ] Email verification
 - [ ] Secure image upload
+- [ ] Accessibility statement page and manual audit
+- [ ] Public demo mode
+- [ ] Book request UI
 
 ## About this project
 

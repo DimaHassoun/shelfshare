@@ -11,6 +11,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/lora": "5.3.1",
+    "@fontsource/noto-sans-arabic": "5.3.1",
+    "@fontsource/noto-sans-hebrew": "5.3.1",
+    "@fontsource/playfair-display": "5.3.1",
     "@reduxjs/toolkit": "^2.12.0",
     "lucide-react": "^1.31.0",
     "react": "^19.2.8",
