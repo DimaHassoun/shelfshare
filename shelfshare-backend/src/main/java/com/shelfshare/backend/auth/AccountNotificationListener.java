@@ -20,8 +20,8 @@ import com.shelfshare.backend.user.UserService;
 @Component
 class AccountNotificationListener {
     private static final Logger log = LoggerFactory.getLogger(AccountNotificationListener.class);
-    private static final DateTimeFormatter DATE =
-            DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).withZone(ZoneId.of("Asia/Jerusalem"));
+    private static final DateTimeFormatter DEADLINE = DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale.ENGLISH)
+            .withZone(ZoneId.of("Asia/Jerusalem"));
 
     private final UserService userService;
     private final EmailSender emailSender;
@@ -41,9 +41,10 @@ class AccountNotificationListener {
             userService.findEmailById(event.userId()).ifPresent(email -> emailSender.send(new EmailMessage(
                     email,
                     "Your ShelfShare account is scheduled for deletion",
-                    "Your account is hidden now and will be permanently deleted on "
-                            + DATE.format(event.deletionDate()) + ".\n\n"
-                            + "To keep it, log in before that date and choose \"Cancel deletion\".\n"
+                    "Your account is hidden now. You can restore it until "
+                            + DEADLINE.format(event.deletionDate()) + " (Israel time). "
+                            + "After that it will be permanently deleted.\n\n"
+                            + "To keep it, log in before then and choose \"Cancel deletion\".\n"
                             + "If you didn't request this, log in immediately, cancel the deletion, and change your password using either the \"Forgot Password\" option or the password change option in your Profile Settings.")));
         } catch (RuntimeException e) {
             // The account change is already committed: a failed email must not undo it.
@@ -51,7 +52,10 @@ class AccountNotificationListener {
         }
     }
 
-    /* The token goes into the link fragment (#): it never reaches server logs or Referer headers. */
+    /*
+     * The token goes into the link fragment (#): it never reaches server logs or
+     * Referer headers.
+     */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onPasswordResetRequested(PasswordResetRequested event) {

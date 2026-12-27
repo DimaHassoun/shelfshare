@@ -10,6 +10,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.shelfshare.backend.config.AppProperties;
 import com.shelfshare.backend.user.UserService;
 
 /* Daily trigger. Switch it off with app.purge.enabled=false (tests call the service directly). */
@@ -22,16 +23,18 @@ public class AccountPurgeJob {
 
     private final AccountPurgeService purgeService;
     private final Clock clock;
+    private final AppProperties props;
 
-    public AccountPurgeJob(AccountPurgeService purgeService, Clock clock) {
+    public AccountPurgeJob(AccountPurgeService purgeService, Clock clock, AppProperties props) {
         this.purgeService = purgeService;
         this.clock = clock;
+        this.props = props;
     }
 
     @Scheduled(cron = "${app.purge.cron:0 0 3 * * *}", zone = "${app.purge.zone:Asia/Jerusalem}")
     public void run() {
         Instant now = Instant.now(clock);
-        int purged = purgeService.purgeExpired(now.minus(UserService.DELETION_GRACE_PERIOD));
+        int purged = purgeService.purgeExpired(now.minus(props.deletion().gracePeriod()));
         log.info("Account purge finished: {} accounts removed", purged);
 
         try {

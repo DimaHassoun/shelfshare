@@ -11,6 +11,7 @@ import com.shelfshare.backend.common.WrongPasswordException;
 import com.shelfshare.backend.user.LoginAccount;
 import com.shelfshare.backend.user.MyUserResponse;
 import com.shelfshare.backend.user.UserService;
+import com.shelfshare.backend.config.AppProperties;
 
 /*
  * Not @Transactional on purpose: the password check is slow (Argon2) and must not hold a connection.
@@ -26,15 +27,18 @@ public class AccountDeletionService {
     private final HashingGate hashingGate;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final AppProperties props;
 
     public AccountDeletionService(UserService userService, PasswordEncoder passwordEncoder,
-            AuthRateLimiter rateLimiter, HashingGate hashingGate, CurrentUser currentUser, Clock clock) {
+            AuthRateLimiter rateLimiter, HashingGate hashingGate, CurrentUser currentUser, Clock clock,
+            AppProperties props) {
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
         this.hashingGate = hashingGate;
         this.currentUser = currentUser;
         this.clock = clock;
+        this.props = props;
     }
 
     /* Starts the grace period after the current password was confirmed. */
@@ -42,7 +46,8 @@ public class AccountDeletionService {
         String userId = currentUser.id();
         rateLimiter.checkDeletionPassword(userId);
 
-        // An account without credentials fails like a wrong password: one identical answer.
+        // An account without credentials fails like a wrong password: one identical
+        // answer.
         LoginAccount account = userService.findLoginAccountById(userId)
                 .orElseThrow(WrongPasswordException::new);
         boolean matches = hashingGate.run(() -> passwordEncoder.matches(password, account.passwordHash()));
@@ -52,9 +57,12 @@ public class AccountDeletionService {
         return userService.requestDeletion(Instant.now(clock));
     }
 
-    /* Cancels the request. No password: the session is enough, and cancelling only restores the account. */
+    /*
+     * Cancels the request. No password: the session is enough, and cancelling only
+     * restores the account.
+     */
     public MyUserResponse cancelDeletion() {
-        Instant cutoff = Instant.now(clock).minus(UserService.DELETION_GRACE_PERIOD);
+        Instant cutoff = Instant.now(clock).minus(props.deletion().gracePeriod());
         return userService.cancelDeletion(cutoff);
     }
 }

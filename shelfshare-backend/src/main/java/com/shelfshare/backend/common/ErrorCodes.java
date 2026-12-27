@@ -28,8 +28,8 @@ public final class ErrorCodes {
      */
     public static final String ACCESS_DENIED = "ACCESS_DENIED";
     /*
-     * The account is pending deletion and the request is not one of the allowed
-     * three (403).
+     * The account is pending deletion and the request is not on the
+     * ActiveAccountFilter allowlist (403).
      */
     public static final String ACCOUNT_PENDING_DELETION = "ACCOUNT_PENDING_DELETION";
     /* Cancel refused: the grace period is over (409). */

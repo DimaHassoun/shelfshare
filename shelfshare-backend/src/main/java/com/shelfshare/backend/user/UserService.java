@@ -1,7 +1,6 @@
 package com.shelfshare.backend.user;
 
 import java.sql.SQLException;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -15,6 +14,7 @@ import com.shelfshare.backend.common.ConflictException;
 import com.shelfshare.backend.common.CurrentUser;
 import com.shelfshare.backend.common.ErrorCodes;
 import com.shelfshare.backend.common.ResourceNotFoundException;
+import com.shelfshare.backend.config.AppProperties;
 
 @Service
 public class UserService {
@@ -22,12 +22,6 @@ public class UserService {
     static final String MSG_USERNAME_TAKEN = "This username is already taken";
     static final String MSG_EMAIL_TAKEN = "An account with this email already exists. Log in or use Forgot Password.";
     static final String MSG_DELETION_DUE = "The grace period is over, this account can no longer be restored";
-
-    /*
-     * After this time a deletion request can no longer be cancelled and the purge
-     * may remove the account.
-     */
-    public static final Duration DELETION_GRACE_PERIOD = Duration.ofDays(15);
 
     private static final int MYSQL_DUPLICATE_ENTRY = 1062;
     /*
@@ -40,11 +34,13 @@ public class UserService {
     private final UserRepository userRepository;
     private final CurrentUser currentUser;
     private final ApplicationEventPublisher events;
+    private final AppProperties props;
 
-    public UserService(UserRepository userRepository, CurrentUser currentUser, ApplicationEventPublisher events) {
+    public UserService(UserRepository userRepository, CurrentUser currentUser, ApplicationEventPublisher events, AppProperties props) {
         this.userRepository = userRepository;
         this.currentUser = currentUser;
         this.events = events;
+        this.props=props;
     }
 
     /* Loads a user by id or rejects the request with a not-found response. */
@@ -172,7 +168,8 @@ public class UserService {
         User user = getByIdForUpdate();
         if (user.getAccountStatus() == AccountStatus.ACTIVE) {
             user.requestDeletion(now);
-            events.publishEvent(new AccountDeletionRequested(user.getId(), now.plus(DELETION_GRACE_PERIOD)));
+            events.publishEvent(new AccountDeletionRequested(
+                    user.getId(), now.plus(props.deletion().gracePeriod())));
         }
         return MyUserResponse.from(user);
     }

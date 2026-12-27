@@ -23,7 +23,8 @@ import jakarta.servlet.http.HttpSession;
 /*
  * Checks the account of the logged-in user on EVERY request (one primary-key read).
  * - Account gone (purged), or credentials changed after this session logged in: the session ends with 401.
- * - Account not ACTIVE: 403, except three requests a pending user needs (allowlist).
+ * - Account not ACTIVE: 403, except the allowlist in isAllowedWhilePending (own profile, cancel
+ *   deletion, logout, public config).
  * Anonymous requests pass untouched.
  */
 final class ActiveAccountFilter extends OncePerRequestFilter {
@@ -70,6 +71,7 @@ final class ActiveAccountFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return ("GET".equals(method) && "/api/users/me".equals(path))
                 || ("DELETE".equals(method) && "/api/users/me/deletion-request".equals(path))
-                || ("POST".equals(method) && "/api/auth/logout".equals(path));
+                || ("POST".equals(method) && "/api/auth/logout".equals(path))
+                || ("GET".equals(method) && "/api/config".equals(path));
     }
 }

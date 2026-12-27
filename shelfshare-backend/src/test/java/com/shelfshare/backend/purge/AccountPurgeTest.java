@@ -29,6 +29,7 @@ import com.shelfshare.backend.shelf.Shelf;
 import com.shelfshare.backend.support.AbstractIntegrationTest;
 import com.shelfshare.backend.user.User;
 import com.shelfshare.backend.user.UserService;
+import com.shelfshare.backend.config.AppProperties;
 
 /* The purge removes only due accounts, completely, in small chunks. The job itself is switched off in tests. */
 class AccountPurgeTest extends AbstractIntegrationTest {
@@ -37,6 +38,8 @@ class AccountPurgeTest extends AbstractIntegrationTest {
     private PlatformTransactionManager txManager;
     @Autowired
     private LocationRepository locationRepository;
+    @Autowired
+    private AppProperties props;
 
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
 
@@ -138,8 +141,8 @@ class AccountPurgeTest extends AbstractIntegrationTest {
 
     // ---------- helpers ----------
 
-    private static Instant cutoff() {
-        return Instant.now().minus(UserService.DELETION_GRACE_PERIOD);
+    private Instant cutoff() {
+        return Instant.now().minus(props.deletion().gracePeriod());
     }
 
     /*
@@ -173,7 +176,8 @@ class AccountPurgeTest extends AbstractIntegrationTest {
                 + "VALUES (?, ?, ?, NOW(6))", newId(), partnerBook.getId(), owner.getId());
         jdbc.update("INSERT INTO book_requests (id, book_id, requester_id, created_at) "
                 + "VALUES (?, ?, ?, NOW(6))", newId(), first.getId(), claimPartner.getId());
-        insertResetToken(owner, LocalDateTime.now(ZoneOffset.UTC).plusMinutes(20)); // must go with the account (ON DELETE CASCADE)
+        insertResetToken(owner, LocalDateTime.now(ZoneOffset.UTC).plusMinutes(20)); // must go with the account (ON
+                                                                                    // DELETE CASCADE)
         return owner;
     }
 
