@@ -4,7 +4,7 @@ import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
-
+import com.shelfshare.backend.mail.EmailMessage;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
@@ -42,6 +42,16 @@ class ClaimApiTest extends AbstractIntegrationTest {
     @AfterEach
     void stopExecutor() {
         executor.shutdownNow();
+    }
+
+    /*
+     * Emails are async: one from an earlier test can arrive late, so look only at
+     * this recipient.
+     */
+    private List<EmailMessage> emailsTo(User user) {
+        return emailSender.sent().stream()
+                .filter(m -> m.to().equals(user.getUsername() + "@example.com"))
+                .toList();
     }
 
     @Test
@@ -206,7 +216,7 @@ class ClaimApiTest extends AbstractIntegrationTest {
         assertThat(result.getResponse().getStatus()).isEqualTo(404);
         assertThat(snapshot(book)).isEqualTo(before);
         await().during(500, MILLISECONDS).atMost(2, SECONDS)
-                .untilAsserted(() -> assertThat(emailSender.sent()).isEmpty());
+                .untilAsserted(() -> assertThat(emailsTo(pending)).isEmpty());
     }
 
     @Test
@@ -311,8 +321,8 @@ class ClaimApiTest extends AbstractIntegrationTest {
         MvcResult accepted = asUser(owner, () -> post("/api/requests/" + claim.getId() + "/accept"));
         assertThat(accepted.getResponse().getStatus()).isEqualTo(204);
 
-        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
-        var message = emailSender.sent().getFirst();
+        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailsTo(requester)).hasSize(1));
+        var message = emailsTo(requester).getFirst();
         assertThat(message.to()).isEqualTo(requester.getUsername() + "@example.com");
         assertThat(message.body()).contains("Email Title");
         assertThat(message.body()).contains("Author");
@@ -345,7 +355,7 @@ class ClaimApiTest extends AbstractIntegrationTest {
                 () -> post("/api/requests/" + claim.getId() + "/accept"));
         assertThat(refused.getResponse().getStatus()).isEqualTo(404);
         await().during(500, MILLISECONDS).atMost(2, SECONDS)
-                .untilAsserted(() -> assertThat(emailSender.sent()).isEmpty());
+                .untilAsserted(() -> assertThat(emailsTo(requester)).isEmpty());
     }
 
     @Test
@@ -363,8 +373,8 @@ class ClaimApiTest extends AbstractIntegrationTest {
         MvcResult accepted = asUser(owner, () -> post("/api/requests/" + claim.getId() + "/accept"));
         assertThat(accepted.getResponse().getStatus()).isEqualTo(204);
 
-        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
-        String body = emailSender.sent().getFirst().body();
+        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailsTo(requester)).hasSize(1));
+        String body = emailsTo(requester).getFirst().body();
         assertThat(body).doesNotContain("hidden_handle");
         assertThat(body).contains("Meet nearby");
         assertThat(body).contains("Haifa");
@@ -387,8 +397,8 @@ class ClaimApiTest extends AbstractIntegrationTest {
         MvcResult accepted = asUser(owner, () -> post("/api/requests/" + claim.getId() + "/accept"));
         assertThat(accepted.getResponse().getStatus()).isEqualTo(204);
 
-        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailSender.sent()).hasSize(1));
-        String body = emailSender.sent().getFirst().body();
+        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(emailsTo(requester)).hasSize(1));
+        String body = emailsTo(requester).getFirst().body();
         assertThat(body).doesNotContain("closed_handle");
         assertThat(body).doesNotContain("Message me first");
         assertThat(body).doesNotContain("Haifa");

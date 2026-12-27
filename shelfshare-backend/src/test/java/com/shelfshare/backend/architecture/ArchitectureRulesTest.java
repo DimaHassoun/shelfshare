@@ -193,4 +193,14 @@ class ArchitectureRulesTest {
     void onlyClaimServiceMarksBooksAsDisplay() throws IOException {
         assertOnlyIn("bookService.markAsDisplay(", "claim/ClaimService.java");
     }
+
+    @Test
+    void onlySampleLibraryCreatesShelvesForAnotherOwner() throws IOException {
+        assertOnlyIn("createShelfFor(", "shelf/ShelfService.java", "demo/SampleLibrary.java");
+    }
+
+    @Test
+    void onlySampleLibraryCreatesBooksForAnotherOwner() throws IOException {
+        assertOnlyIn("createBookOnShelfFor(", "bookshelf/BookShelfService.java", "demo/SampleLibrary.java");
+    }
 }

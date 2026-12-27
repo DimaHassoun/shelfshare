@@ -14,12 +14,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /*
- * Deletes accounts whose grace period is over, in an explicit order, in small transactions.
+ * Deletes accounts that are due (deletion grace period over, or demo lifetime over),
+ * in an explicit order, in small transactions.
  * Order per account: books (their links and genres go with them through ON DELETE CASCADE),
  * shelves, addresses, then the user row.
- * Every chunk starts with a lock on the user row and re-checks "still pending and due" AFTER the lock,
- * so a cancel that won the lock first stops the purge. The account is already hidden while pending,
- * so partial progress between chunks is safe; the next run resumes.
+ * Every chunk starts with a lock on the user row and re-checks that it is still due AFTER the lock,
+ * so a cancel that won the lock first stops the purge. After partial progress the next run resumes.
  * TransactionTemplate is used because a @Transactional self-call would skip the proxy.
  * Images do not exist yet (SEC-40): when they do, this purge must delete their files too.
  */
@@ -28,6 +28,20 @@ public class AccountPurgeService {
 
     private static final Logger log = LoggerFactory.getLogger(AccountPurgeService.class);
     private static final int USERS_PER_RUN = 100;
+
+    /* SQL fragments are constants, never input (SEC-22). Each takes one UTC time. */
+    private enum Due {
+        DELETION("account_status = 'PENDING_DELETION' AND deletion_requested_at <= ?", "deletion_requested_at"),
+        DEMO("demo_expires_at <= ?", "demo_expires_at"); // NULL never matches: permanent accounts are safe
+
+        private final String condition;
+        private final String orderColumn;
+
+        Due(String condition, String orderColumn) {
+            this.condition = condition;
+            this.orderColumn = orderColumn;
+        }
+    }
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
@@ -40,23 +54,28 @@ public class AccountPurgeService {
         this.chunkSize = chunkSize;
     }
 
-    /*
-     * Purges up to USERS_PER_RUN accounts requested at or before the cutoff.
-     * Returns how many are gone.
-     */
+    /* Accounts whose deletion was requested at or before the cutoff. Returns how many are gone. */
     public int purgeExpired(Instant cutoff) {
+        return purge(Due.DELETION, cutoff);
+    }
+
+    /* Accounts whose demo lifetime ended at or before "now". Returns how many are gone. */
+    public int purgeExpiredDemoAccounts(Instant now) {
+        return purge(Due.DEMO, now);
+    }
+
+    private int purge(Due due, Instant limit) {
         List<String> ids = jdbc.queryForList(
-                "SELECT id FROM users WHERE account_status = 'PENDING_DELETION' AND deletion_requested_at <= ? "
-                        + "ORDER BY deletion_requested_at, id LIMIT ?",
-                String.class, utc(cutoff), USERS_PER_RUN);
+                "SELECT id FROM users WHERE " + due.condition
+                        + " ORDER BY " + due.orderColumn + ", id LIMIT ?",
+                String.class, utc(limit), USERS_PER_RUN);
 
         int purged = 0;
         for (String id : ids) {
-            // Only the account id is logged (SEC-57): never a password, an email or other
-            // personal data.
+            // Only the account id is logged (SEC-57).
             log.info("Purge of account {} started", id);
             try {
-                while (purgeChunk(id, cutoff)) {
+                while (purgeChunk(id, due, limit)) {
                     // more rows left: next chunk
                 }
                 Long left = jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE id = ?", Long.class, id);
@@ -67,8 +86,7 @@ public class AccountPurgeService {
                     log.info("Purge of account {} stopped: the account is no longer due", id);
                 }
             } catch (RuntimeException e) {
-                // One failing account must not stop the others. The next run tries this account
-                // again.
+                // One failing account must not stop the others. The next run tries again.
                 log.warn("Purge of account {} failed ({})", id, e.getClass().getSimpleName());
             }
         }
@@ -76,12 +94,8 @@ public class AccountPurgeService {
     }
 
     /*
-     * Deletes password reset tokens that expired before "now", in chunks of
-     * chunkSize rows.
-     * Expired tokens are already rejected everywhere; this only removes the
-     * leftover rows.
-     * Each DELETE is its own short transaction (autocommit). Returns how many rows
-     * were removed.
+     * Deletes password reset tokens that expired before "now", in chunks of chunkSize rows.
+     * Each DELETE is its own short transaction (autocommit). Returns how many rows were removed.
      */
     public int purgeExpiredResetTokens(Instant now) {
         int total = 0;
@@ -95,12 +109,11 @@ public class AccountPurgeService {
     }
 
     /* One transaction. Returns true when more work is left for this account. */
-    private boolean purgeChunk(String userId, Instant cutoff) {
+    private boolean purgeChunk(String userId, Due due, Instant limit) {
         Boolean more = tx.execute(status -> {
             List<String> locked = jdbc.queryForList(
-                    "SELECT id FROM users WHERE id = ? AND account_status = 'PENDING_DELETION' "
-                            + "AND deletion_requested_at <= ? FOR UPDATE",
-                    String.class, userId, utc(cutoff));
+                    "SELECT id FROM users WHERE id = ? AND " + due.condition + " FOR UPDATE",
+                    String.class, userId, utc(limit));
             if (locked.isEmpty()) {
                 return false; // cancelled, already gone, or not due
             }
@@ -118,10 +131,7 @@ public class AccountPurgeService {
         return Boolean.TRUE.equals(more);
     }
 
-    /*
-     * Stored values are UTC wall-clock times: bind them as LocalDateTime so no
-     * driver time zone is involved.
-     */
+    /* Stored values are UTC wall-clock times: bind them as LocalDateTime. */
     private static LocalDateTime utc(Instant instant) {
         return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }

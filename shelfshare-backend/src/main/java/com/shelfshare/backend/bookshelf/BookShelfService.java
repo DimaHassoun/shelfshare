@@ -63,8 +63,17 @@ public class BookShelfService {
      */
     @Transactional
     public BookResponse createBookOnShelf(String shelfId, BookRequest bookRequest) {
-        Shelf shelf = shelfService.getOwnedByIdForUpdate(shelfId);
-        User owner = userService.getById(currentUser.id());
+        return createBookOnShelfFor(currentUser.id(), shelfId, bookRequest);
+    }
+
+    /*
+     * ownerId is a server-side id, never request input. Same lock order as
+     * above.
+     */
+    @Transactional
+    public BookResponse createBookOnShelfFor(String ownerId, String shelfId, BookRequest bookRequest) {
+        Shelf shelf = shelfService.getOwnedByIdForUpdateFor(ownerId, shelfId);
+        User owner = userService.getById(ownerId);
         Book book = bookService.create(owner, bookRequest);
         bookShelfRepository.save(new BookShelf(book, shelf));
         return BookResponse.from(book);

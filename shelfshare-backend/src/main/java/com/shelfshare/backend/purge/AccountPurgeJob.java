@@ -36,7 +36,12 @@ public class AccountPurgeJob {
         Instant now = Instant.now(clock);
         int purged = purgeService.purgeExpired(now.minus(props.deletion().gracePeriod()));
         log.info("Account purge finished: {} accounts removed", purged);
-
+        try {
+            int expired = purgeService.purgeExpiredDemoAccounts(now);
+            log.info("Expired demo accounts removed: {}", expired);
+        } catch (RuntimeException e) {
+            log.warn("Expired demo account cleanup failed ({})", e.getClass().getSimpleName());
+        }
         try {
             int tokens = purgeService.purgeExpiredResetTokens(now);
             log.info("Expired reset tokens removed: {}", tokens);
