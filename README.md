@@ -6,6 +6,12 @@
 
 > **Status: work in progress.** The app is deployed on Render but not yet opened to the public. Image upload, the public demo mode and email verification are still to come. (see [Roadmap](#roadmap)).
 
+## Live Application
+
+**[Open ShelfShare](https://demo-shelf-share-by-dima.onrender.com/login)**
+
+> **Note:** The application is currently under active development. You can register using any placeholder information to explore the application. Email verification is currently disabled, so no real email address is required.
+
 ## Screenshots
 
 ### My Library
