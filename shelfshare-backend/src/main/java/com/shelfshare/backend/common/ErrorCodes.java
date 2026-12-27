@@ -38,6 +38,8 @@ public final class ErrorCodes {
     public static final String REQUEST_LIMIT = "REQUEST_LIMIT";
     public static final String OWN_BOOK = "OWN_BOOK";
     public static final String BOOK_NOT_REQUESTABLE = "BOOK_NOT_REQUESTABLE";
+    /* The cap on live demo accounts is reached (409). */
+    public static final String DEMO_FULL = "DEMO_FULL";
 
     private ErrorCodes() {
     }

@@ -48,7 +48,8 @@ class SignupApiTest extends AbstractIntegrationTest {
         executor.shutdownNow();
     }
 
-    // ---------- the happy path: normalization, hash, public library, response shape ----------
+    // ---------- the happy path: normalization, hash, public library, response
+    // shape ----------
 
     @Test
     void signupNormalizesStoresAnArgon2HashAndOpensTheLibrary() throws Exception {
@@ -121,7 +122,10 @@ class SignupApiTest extends AbstractIntegrationTest {
         assertThat(count("SELECT COUNT(*) FROM users WHERE username = ?", "second_" + suffix)).isZero();
     }
 
-    /* Two signups with the same new username at once: one 201, one 409 (the unique index decides). */
+    /*
+     * Two signups with the same new username at once: one 201, one 409 (the unique
+     * index decides).
+     */
     @RepeatedTest(5)
     void twoSignupsWithTheSameNewUsernameGiveOne201AndOne409() throws Exception {
         String suffix = newId().substring(0, 8);
@@ -208,8 +212,8 @@ class SignupApiTest extends AbstractIntegrationTest {
 
     // ---------- request shape (SEC-04) ----------
 
-        @ParameterizedTest
-    @ValueSource(strings = { "openLibrary", "id", "passwordHash", "role" })
+    @ParameterizedTest
+    @ValueSource(strings = { "openLibrary", "id", "passwordHash", "role", "demoExpiresAt" })
     void extraFieldIs400AndStoresNothing(String field, CapturedOutput output) throws Exception {
         String username = "extra_" + newId().substring(0, 8);
         String json = """
@@ -222,9 +226,21 @@ class SignupApiTest extends AbstractIntegrationTest {
 
         assertThat(result.getResponse().getStatus()).isEqualTo(400);
         assertThat(count("SELECT COUNT(*) FROM users WHERE username = ?", username)).isZero();
-        // The unknown-field path builds its message inside Jackson: the password must not appear anywhere.
+        // The unknown-field path builds its message inside Jackson: the password must
+        // not appear anywhere.
         assertThat(body(result)).doesNotContain(GOOD_PASSWORD);
         assertThat(output.getAll()).doesNotContain(GOOD_PASSWORD);
+    }
+
+    @Test
+    void signupOutsideDemoModeStoresNoExpiry() throws Exception {
+        String username = "noexp_" + newId().substring(0, 8);
+
+        assertThat(signup(username, username + "@example.com", GOOD_PASSWORD).getResponse().getStatus())
+                .isEqualTo(201);
+
+        assertThat(count("SELECT COUNT(*) FROM users WHERE username = ? AND demo_expires_at IS NULL", username))
+                .isEqualTo(1);
     }
 
     @Test

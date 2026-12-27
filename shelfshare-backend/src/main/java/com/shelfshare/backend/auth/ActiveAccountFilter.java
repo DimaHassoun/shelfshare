@@ -22,7 +22,7 @@ import jakarta.servlet.http.HttpSession;
 
 /*
  * Checks the account of the logged-in user on EVERY request (one primary-key read).
- * - Account gone (purged), or credentials changed after this session logged in: the session ends with 401.
+ * - Account gone (purged) or expired, or credentials changed after this session logged in: the session ends with 401.
  * - Account not ACTIVE: 403, except the allowlist in isAllowedWhilePending (own profile, cancel
  *   deletion, logout, public config).
  * Anonymous requests pass untouched.

@@ -26,6 +26,7 @@ public class AuthRateLimiter {
     public static final int FORGOT_PER_EMAIL = 3; // per hour, whatever the IP
     public static final int RESET_PER_IP = 10; // per 15 minutes
     public static final int PASSWORD_CHANGE_PER_ACCOUNT = 5; // per 15 minutes, per logged-in user id
+    public static final int DEMO_PER_IP = 3; // per hour
 
     private static final String UNKNOWN_IP = "unknown";
 
@@ -45,6 +46,12 @@ public class AuthRateLimiter {
             RESET_PER_IP, Duration.ofMinutes(15), System::nanoTime);
     private final TokenBucketLimiter passwordChangePerAccount = new TokenBucketLimiter(
             PASSWORD_CHANGE_PER_ACCOUNT, Duration.ofMinutes(15), System::nanoTime);
+    private final TokenBucketLimiter demoPerIp = new TokenBucketLimiter(
+            DEMO_PER_IP, Duration.ofHours(1), System::nanoTime);
+
+    public void checkDemoAccount(String clientIp) {
+        require(demoPerIp.tryAcquire(clientIp == null ? UNKNOWN_IP : clientIp));
+    }
 
     /* email must be the normalized email of the request. */
     public void checkLogin(String clientIp, String email) {
@@ -69,7 +76,8 @@ public class AuthRateLimiter {
 
     /* email must be the normalized email of the request. */
     public void checkForgotPassword(String clientIp, String email) {
-        // IP first: a flood from one address must not create a bucket per invented email.
+        // IP first: a flood from one address must not create a bucket per invented
+        // email.
         require(forgotPerIp.tryAcquire(clientIp == null ? UNKNOWN_IP : clientIp));
         require(forgotPerEmail.tryAcquire(email));
     }
@@ -78,7 +86,10 @@ public class AuthRateLimiter {
         require(resetPerIp.tryAcquire(clientIp == null ? UNKNOWN_IP : clientIp));
     }
 
-    /* Changing a password checks the current one, so it can be used to guess it: limit per user id. */
+    /*
+     * Changing a password checks the current one, so it can be used to guess it:
+     * limit per user id.
+     */
     public void checkPasswordChange(String userId) {
         require(passwordChangePerAccount.tryAcquire(userId));
     }
@@ -93,6 +104,7 @@ public class AuthRateLimiter {
         forgotPerEmail.clear();
         resetPerIp.clear();
         passwordChangePerAccount.clear();
+        demoPerIp.clear();
     }
 
     private static void require(long retryAfterSeconds) {

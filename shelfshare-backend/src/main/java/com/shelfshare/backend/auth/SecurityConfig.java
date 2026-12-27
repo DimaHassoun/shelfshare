@@ -65,7 +65,8 @@ public class SecurityConfig {
                                                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                                                 // Public auth endpoints. Must stay above the /api/** rule.
                                                 .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
-                                                                "/api/auth/forgot-password", "/api/auth/reset-password")
+                                                                "/api/auth/forgot-password", "/api/auth/reset-password",
+                                                                "/api/demo/accounts")
                                                 .permitAll()
                                                 .requestMatchers(HttpMethod.GET, "/api/config").permitAll()
                                                 // Every other API request requires an authenticated user.

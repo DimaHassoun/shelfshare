@@ -9,6 +9,7 @@ import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Min;
 
 /**
  * Centralizes application-level configuration using type-safe properties.
@@ -21,8 +22,13 @@ import jakarta.validation.constraints.AssertTrue;
 public record AppProperties(
         @DefaultValue @Valid Demo demo,
         @DefaultValue @Valid Deletion deletion) {
-    public record Demo(
-            @DefaultValue("false") boolean enabled) {
+
+        public record Demo(
+            @DefaultValue("false") boolean enabled,
+            // How long an account created in demo mode lives.
+            @DefaultValue("24h") @DurationMin(hours = 1) Duration accountLifetime,
+            // Cap on unexpired accounts that have an expiry.
+            @DefaultValue("100") @Min(1) int maxLiveAccounts) {
     }
 
     public record Deletion(

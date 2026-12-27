@@ -122,7 +122,8 @@ class ArchitectureRulesTest {
 
     @Test
     void onlySignupAndPasswordServiceEncodePasswords() throws IOException {
-        assertOnlyIn("passwordEncoder.encode(", "auth/SignupService.java", "auth/PasswordService.java");
+        assertOnlyIn("passwordEncoder.encode(", "auth/SignupService.java", "auth/PasswordService.java",
+                "auth/DemoAccountService.java");
     }
 
     @Test

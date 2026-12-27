@@ -76,6 +76,10 @@ public class User {
     @Column(name = "deletion_requested_at")
     private Instant deletionRequestedAt;
 
+    /* Set once at creation in demo mode. NULL means the account never expires. */
+    @Column(name = "demo_expires_at", updatable = false)
+    private Instant demoExpiresAt;
+
     /*
      * Bumped on every password change. A session whose principal carries an older
      * value is ended.
@@ -164,6 +168,10 @@ public class User {
                 && !deletionRequestedAt.isAfter(cutoff);
     }
 
+    boolean isExpired(Instant now) {
+        return demoExpiresAt != null && !demoExpiresAt.isAfter(now);
+    }
+
     void setFeaturedAddressId(String featuredAddressId) {
         this.featuredAddressId = featuredAddressId;
     }
@@ -172,6 +180,17 @@ public class User {
     void setCredentials(String email, String passwordHash) {
         this.email = email;
         this.passwordHash = passwordHash;
+    }
+
+    Instant getDemoExpiresAt() {
+        return demoExpiresAt;
+    }
+
+    /*
+     * Creation only: the column is not updatable, so a later call is never saved.
+     */
+    void setDemoExpiresAt(Instant demoExpiresAt) {
+        this.demoExpiresAt = demoExpiresAt;
     }
 
     void updateProfileFirstnmaeLastname(String firstName, String lastName) {
