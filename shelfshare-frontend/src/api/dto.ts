@@ -180,3 +180,9 @@ export type ForgotPasswordRequestDto = { email: string };
 
 /** Request body of POST /api/auth/reset-password. */
 export type ResetPasswordRequestDto = { token: string; newPassword: string };
+
+/** Response of GET /api/config. */
+export type AppConfigDto = { demoMode: boolean; deletionGraceHours: number };
+
+/** Response of POST /api/demo/accounts. Returned once. */
+export type DemoCredentialsDto = { email: string; password: string };

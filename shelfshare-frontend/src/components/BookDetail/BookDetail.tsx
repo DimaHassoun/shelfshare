@@ -198,7 +198,10 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
           {!isOwnBook && book.status === "display" ? (
             <p className={styles.unavailableMessage}>This book is on display and isn't available for sale or sharing.</p>
           ) : !isOwnBook ? (
-            <button className={styles.contactButton}>{`Contact ${BookOwnerName} - coming soon`}</button>
+            <Link to={`/users/${encodeURIComponent(BookOwnerName)}/profile`}
+              className={styles.contactButton} onClick={onClose}>
+              View {BookOwnerName}'s profile
+            </Link>
           ) : (
             <>
               <span className={styles.ownerTag}>You</span>

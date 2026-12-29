@@ -1,5 +1,7 @@
 package com.shelfshare.backend.book;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,10 +26,12 @@ public class BookService {
     static final String MSG_BOOK_NOT_FOUND = "Book was not found";
     private final BookRepository bookRepository;
     private final CurrentUser currentUser;
+    private final Clock clock;
 
-    public BookService(BookRepository bookRepository, CurrentUser currentUser) {
+    public BookService(BookRepository bookRepository, CurrentUser currentUser, Clock clock) {
         this.bookRepository = bookRepository;
         this.currentUser = currentUser;
+        this.clock = clock;
     }
 
     /*
@@ -51,7 +55,7 @@ public class BookService {
     public Book getVisibleForUpdate(String id) {
         Book locked = bookRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_BOOK_NOT_FOUND));
-        Book visible = bookRepository.findVisibleWithGenresById(id, currentUser.id())
+        Book visible = bookRepository.findVisibleWithGenresById(id, currentUser.id(), Instant.now(clock))
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_BOOK_NOT_FOUND));
         return locked.getId().equals(visible.getId()) ? locked : visible;
     }
@@ -63,7 +67,7 @@ public class BookService {
 
     @Transactional(readOnly = true)
     public BookResponse getById(String id) {
-        return BookResponse.from(bookRepository.findVisibleWithGenresById(id, currentUser.id())
+        return BookResponse.from(bookRepository.findVisibleWithGenresById(id, currentUser.id(), Instant.now(clock))
                 .orElseThrow(() -> new ResourceNotFoundException("Book", id)));
     }
 

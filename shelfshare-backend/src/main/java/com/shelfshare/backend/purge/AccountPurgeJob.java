@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.shelfshare.backend.config.AppProperties;
-import com.shelfshare.backend.user.UserService;
+
 
 /* Daily trigger. Switch it off with app.purge.enabled=false (tests call the service directly). */
 @Component

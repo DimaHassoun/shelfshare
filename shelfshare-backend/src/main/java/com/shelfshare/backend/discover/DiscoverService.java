@@ -1,5 +1,7 @@
 package com.shelfshare.backend.discover;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,14 +32,16 @@ public class DiscoverService {
     private final LocationService locationService;
     private final BookService bookService;
     private final CurrentUser currentUser;
+     private final Clock clock;
 
     public DiscoverService(DiscoverRepository discoverRepository, UserService userService,
-            LocationService locationService, BookService bookService, CurrentUser currentUser) {
+            LocationService locationService, BookService bookService, CurrentUser currentUser,Clock clock) {
         this.discoverRepository = discoverRepository;
         this.userService = userService;
         this.locationService = locationService;
         this.bookService = bookService;
         this.currentUser = currentUser;
+        this.clock=clock;
     }
 
     /*
@@ -50,7 +54,7 @@ public class DiscoverService {
         Pageable pageable = PageRules.of(page, size, sort.toSort(direction));
         String pattern = SearchPattern.of(search); // 400 for 1 or more than 50 characters, null for blank
         Page<UserCardResponse> cards = discoverRepository.pageCards(
-                BookStatus.GIVEAWAY, currentUser.id(), cityCode, pattern, pageable);
+                BookStatus.GIVEAWAY, currentUser.id(), cityCode, pattern, Instant.now(clock),pageable);
         return PageResponse.of(cards.getContent(), cards);
     }
 
@@ -84,7 +88,7 @@ public class DiscoverService {
         String pattern = SearchPattern.of(search);
 
         Page<String> ids = discoverRepository.pageBookIds(
-                currentUser.id(), status, genre, cityCode, pattern, pageable);
+                currentUser.id(), status, genre, cityCode, pattern,Instant.now(clock), pageable);
         List<BookResponse> items = bookService.getResponsesInOrder(ids.getContent());
         return PageResponse.of(items, ids);
     }

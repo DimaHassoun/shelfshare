@@ -1,5 +1,6 @@
 package com.shelfshare.backend.book;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,13 +37,15 @@ public interface BookRepository extends JpaRepository<Book, String> {
       */
      @EntityGraph(attributePaths = { "genres", "owner" })
      @Query("""
-                   SELECT b FROM Book b
-                   JOIN b.owner o
-                   WHERE b.id = :id
-                   AND (o.id = :viewerId OR (o.openLibrary = true
-                        AND o.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE))
-               """)
-     Optional<Book> findVisibleWithGenresById(@Param("id") String id, @Param("viewerId") String viewerId);
+               SELECT b FROM Book b
+               JOIN b.owner o
+               WHERE b.id = :id
+               AND (o.id = :viewerId OR (o.openLibrary = true
+               AND o.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE
+               AND (o.demoExpiresAt IS NULL OR o.demoExpiresAt > :now)))
+                         """)
+     Optional<Book> findVisibleWithGenresById(@Param("id") String id, @Param("viewerId") String viewerId,
+               @Param("now") Instant now);
 
      /* Filter */
      String BOOKS_FILTER = """

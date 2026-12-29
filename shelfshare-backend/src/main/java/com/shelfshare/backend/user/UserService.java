@@ -57,7 +57,7 @@ public class UserService {
     /* Resolves a username to the canonical, visible user or returns not found. */
     @Transactional(readOnly = true)
     public User getByUsername(String username) {
-        return userRepository.findByUsername(username)
+        return userRepository.findByUsername(username, Instant.now(clock))
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_USER_NOT_FOUND));
     }
 

@@ -1,6 +1,8 @@
 package com.shelfshare.backend.shelf;
 
 import java.sql.SQLException;
+import java.time.Clock;
+import java.time.Instant;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -28,11 +30,13 @@ public class ShelfService {
     private final ShelfRepository shelfRepository;
     private final UserService userService;
     private final CurrentUser currentUser;
+     private final Clock clock;
 
-    public ShelfService(ShelfRepository shelfRepository, UserService userService, CurrentUser currentUser) {
+    public ShelfService(ShelfRepository shelfRepository, UserService userService, CurrentUser currentUser,  Clock clock) {
         this.shelfRepository = shelfRepository;
         this.userService = userService;
         this.currentUser = currentUser;
+        this.clock=clock;
     }
 
     /*
@@ -42,7 +46,7 @@ public class ShelfService {
      */
     @Transactional(readOnly = true)
     public ShelfResponse getVisibleById(String id) {
-        return toResponse(shelfRepository.findVisibleById(id, currentUser.id())
+        return toResponse(shelfRepository.findVisibleById(id, currentUser.id(), Instant.now(clock))
                 .orElseThrow(() -> new ResourceNotFoundException("Shelf", id)));
     }
 

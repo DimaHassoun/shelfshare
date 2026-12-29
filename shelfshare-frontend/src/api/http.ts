@@ -237,6 +237,7 @@ const CODE_MESSAGES: Record<string, string> = {
     ACCOUNT_PENDING_DELETION: "This account is pending deletion. Cancel the deletion to keep using it.",
     DELETION_ALREADY_DUE: "The grace period is over, so this account can no longer be restored.",
     ACCESS_DENIED: "The request was rejected. Refresh the page and try again.",
+        DEMO_FULL: "The demo is full right now. Please try again later.",
 };
 
 /**

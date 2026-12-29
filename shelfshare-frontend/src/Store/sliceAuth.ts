@@ -105,7 +105,7 @@ export const logoutUser = createAsyncThunk<void, void>(
   },
 );
 
-/** Requests account deletion; the server verifies the password and starts the 15-day grace period. */
+/** Requests account deletion; the server verifies the password and starts the grace period. */
 export const requestDeletion = createAsyncThunk<MyUserDto, string, { rejectValue: UiError }>(
   "auth/requestDeletion",
   async (password, { rejectWithValue }) => {

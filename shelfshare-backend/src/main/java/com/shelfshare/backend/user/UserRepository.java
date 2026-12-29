@@ -24,8 +24,10 @@ public interface UserRepository extends JpaRepository<User, String> {
         @Query("""
                         SELECT u FROM User u
                         WHERE u.username =:username and u.openLibrary = true
-                        AND u.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE""")
-        Optional<User> findByUsername(@Param("username") String username);
+                        AND u.accountStatus = com.shelfshare.backend.user.AccountStatus.ACTIVE
+                        AND (u.demoExpiresAt IS NULL OR u.demoExpiresAt > :now)
+                        """)
+        Optional<User> findByUsername(@Param("username") String username, @Param("now") Instant now);
 
         /*
          * Status and credentials version in one primary-key read, for the per-request
