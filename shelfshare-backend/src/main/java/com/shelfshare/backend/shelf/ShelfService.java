@@ -1,6 +1,8 @@
 package com.shelfshare.backend.shelf;
 
 import java.sql.SQLException;
+import java.time.Clock;
+import java.time.Instant;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -28,11 +30,13 @@ public class ShelfService {
     private final ShelfRepository shelfRepository;
     private final UserService userService;
     private final CurrentUser currentUser;
+     private final Clock clock;
 
-    public ShelfService(ShelfRepository shelfRepository, UserService userService, CurrentUser currentUser) {
+    public ShelfService(ShelfRepository shelfRepository, UserService userService, CurrentUser currentUser,  Clock clock) {
         this.shelfRepository = shelfRepository;
         this.userService = userService;
         this.currentUser = currentUser;
+        this.clock=clock;
     }
 
     /*
@@ -42,13 +46,22 @@ public class ShelfService {
      */
     @Transactional(readOnly = true)
     public ShelfResponse getVisibleById(String id) {
-        return toResponse(shelfRepository.findVisibleById(id, currentUser.id())
+        return toResponse(shelfRepository.findVisibleById(id, currentUser.id(), Instant.now(clock))
                 .orElseThrow(() -> new ResourceNotFoundException("Shelf", id)));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public Shelf getOwnedByIdForUpdate(String id) {
-        return shelfRepository.findByIdAndOwner_IdForUpdate(id, currentUser.id())
+        return getOwnedByIdForUpdateFor(currentUser.id(), id);
+    }
+
+    /*
+     * ownerId is a server-side id (session or a just-created account), never
+     * request input.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Shelf getOwnedByIdForUpdateFor(String ownerId, String id) {
+        return shelfRepository.findByIdAndOwner_IdForUpdate(id, ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Shelf", id));
     }
 
@@ -62,20 +75,23 @@ public class ShelfService {
 
     @Transactional
     public ShelfResponse create(ShelfRequest request) {
-        User owner = userService.getById(currentUser.id());
+        return createShelfFor(currentUser.id(), request);
+    }
+
+    /* ownerId is a server-side id, never request input (SEC-01). */
+    @Transactional
+    public ShelfResponse createShelfFor(String ownerId, ShelfRequest request) {
+        User owner = userService.getById(ownerId);
         // Friendly answer for the normal case; the unique index decides in a race.
         if (shelfRepository.countByOwnerAndName(owner.getId(), request.name()) > 0) {
             throw nameTaken();
         }
         try {
-            // Flush now, so a duplicate fails inside this method and can be translated
-            // here.
-            Shelf created = shelfRepository.saveAndFlush(new Shelf(request.name(), owner));
-            return toResponse(created);
+            // Flush now, so a duplicate fails inside this method and can be translated here.
+            return toResponse(shelfRepository.saveAndFlush(new Shelf(request.name(), owner)));
         } catch (DataIntegrityViolationException e) {
             throw translate(e);
         }
-
     }
 
     @Transactional

@@ -10,6 +10,8 @@ import { isAccountCreated, loginUser, signupUser } from "../../Store/sliceAuth.t
 import PendingDeletionDialog from "../../components/PendingDeletionDialog/PendingDeletionDialog.tsx";
 import Spinner from "../../components/Spinner/Spinner.tsx";
 import FormField from "../../components/FormField/FormField.tsx";
+import DemoStartButton from "../../components/DemoStartButton/DemoStartButton.tsx";
+import SignupNotice from "../../components/SignupNotice/SignupNotice.tsx";
 
 type AuthMode = "login" | "signup";
 type FieldName = "firstName" | "lastName" | "username" | "email" | "password";
@@ -168,6 +170,8 @@ function LoginSignUp() {
 
 				{/* Signup-only profile fields are conditionally rendered based on the selected mode. */}
 				<div className={styles.fields}>
+					{isSignup && <SignupNotice />}
+
 					{isSignup && (
 						<>
 							<div className={styles.fieldGrid}>
@@ -203,7 +207,7 @@ function LoginSignUp() {
 						: (isSignup ? "Create my library" : "Open my library")}
 					{isSubmitting ? <Spinner size={16} /> : <ArrowRight size={17} />}
 				</button>
-
+				<DemoStartButton />
 			</form>
 			<PendingDeletionDialog />
 		</main>

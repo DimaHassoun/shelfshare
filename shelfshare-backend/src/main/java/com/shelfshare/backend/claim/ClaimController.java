@@ -2,6 +2,7 @@ package com.shelfshare.backend.claim;
 
 import java.util.UUID;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +16,7 @@ import com.shelfshare.backend.common.PageResponse;
 
 @RestController
 @RequestMapping("/api")
+@ConditionalOnProperty(name = "app.claims.enabled", havingValue = "true")
 public class ClaimController {
     private final ClaimService claimService;
 

@@ -9,6 +9,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+cookies.txt
+cookies.txt.backup
 
 # ==============================
 # Node.js / Frontend

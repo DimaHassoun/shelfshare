@@ -5,20 +5,24 @@ import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { cancelDeletion, logoutUser, selectAuthUser } from "../../Store/sliceAuth.ts";
 import { getUiErrorMessage } from "../../api/http.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
-import { getDeletionDate, isGracePeriodOver, isPendingDeletion } from "../../utils/accountDeletion.ts";
+
 import styles from "./PendingDeletionDialog.module.css";
+
+import { getDeletionDate, isGracePeriodOver, isPendingDeletion } from "../../utils/accountDeletion.ts";
+import useAppConfig from "../../hooks/useAppConfig.ts";
+import { formatDate } from "../../utils/formatDate.ts";
 
 /** Shown on the login page when the account that just logged in is waiting to be deleted. */
 export default function PendingDeletionDialog() {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectAuthUser);
   const [isBusy, setIsBusy] = useState(false);
-
+  const { deletionGraceHours } = useAppConfig();
   if (!user || !isPendingDeletion(user)) return null;
 
-  const isOver = isGracePeriodOver(user.deletionRequestedAt);
-  const deletionDate = getDeletionDate(user.deletionRequestedAt);
-  const dateText = deletionDate?.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  const isOver = isGracePeriodOver(user.deletionRequestedAt, deletionGraceHours);
+  const deletionDate = getDeletionDate(user.deletionRequestedAt, deletionGraceHours);
+  const dateText = deletionDate ? formatDate(deletionDate.toISOString()) : undefined;
 
   /** Restores the account. The route guard then moves the user into the app. */
   async function handleCancelDeletion() {

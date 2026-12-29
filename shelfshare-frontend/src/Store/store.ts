@@ -14,6 +14,7 @@ import visitedLibraryReducer from "./sliceVisitedLibrary.ts";
 import discoverReducer from "./sliceDiscover.ts";
 import citiesReducer from "./sliceCities.ts"
 import discoverBooksReducer from "./sliceDiscoverBooks.ts";
+import configReducer from "./sliceConfig.ts";
 
 const appReducer = combineReducers({
     locations: locationsSliceReducer,
@@ -30,6 +31,7 @@ const appReducer = combineReducers({
     discover: discoverReducer,
     cities: citiesReducer,
     discoverBooks: discoverBooksReducer,
+        config: configReducer,
 });
 
 /**

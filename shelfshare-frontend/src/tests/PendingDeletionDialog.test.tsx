@@ -1,11 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
-import { afterEach, describe, expect, it,vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MyUserDto } from "../api/dto.ts";
 import authReducer, { type AuthStatus } from "../Store/sliceAuth.ts";
 import * as authApi from "../api/authApi.ts";
 import PendingDeletionDialog from "../components/PendingDeletionDialog/PendingDeletionDialog.tsx";
+import configReducer from "../Store/sliceConfig.ts";
 
 vi.mock("../api/authApi.ts");
 
@@ -36,8 +37,11 @@ function renderDialog(user: MyUserDto | null) {
     ? "anonymous"
     : user.accountStatus === "PENDING_DELETION" ? "pendingDeletion" : "authenticated";
   const store = configureStore({
-    reducer: { auth: authReducer },
-    preloadedState: { auth: { status, user } },
+    reducer: { auth: authReducer, config: configReducer },
+    preloadedState: {
+      auth: { status, user },
+      config: { status: "succeeded" as const, demoMode: false, deletionGraceHours: 360 },
+    },
   });
   render(<Provider store={store}><PendingDeletionDialog /></Provider>);
   return store; // the tests below read the state from it

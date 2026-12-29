@@ -28,6 +28,12 @@ import com.shelfshare.backend.shelf.Shelf;
 import com.shelfshare.backend.shelf.ShelfRepository;
 import com.shelfshare.backend.user.User;
 import com.shelfshare.backend.user.UserRepository;
+import java.util.ArrayList;
+import java.util.Collections;
+
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+import jakarta.servlet.http.Cookie;
 
 /*
  * Base for every integration test: one shared MySQL container (through
@@ -70,7 +76,10 @@ public abstract class AbstractIntegrationTest {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 
-    /* Every MockMvc request comes from 127.0.0.1, so each test starts with empty rate-limit buckets. */
+    /*
+     * Every MockMvc request comes from 127.0.0.1, so each test starts with empty
+     * rate-limit buckets.
+     */
     @BeforeEach
     void resetRateLimits() {
         authRateLimiter.clear();
@@ -88,6 +97,27 @@ public abstract class AbstractIntegrationTest {
 
     protected static String newId() {
         return UUID.randomUUID().toString();
+    }
+
+    /*
+     * Use this instead of SecurityMockMvcRequestPostProcessors.csrf(). That helper
+     * replaces the token repository inside the CsrfFilter of the cached context, so
+     * later tests stop receiving the XSRF-TOKEN cookie.
+     * This one does what the browser does: the same value in the cookie and the
+     * header.
+     */
+    protected static RequestPostProcessor cookieCsrf() {
+        return request -> {
+            String token = newId();
+            List<Cookie> cookies = new ArrayList<>();
+            if (request.getCookies() != null) {
+                Collections.addAll(cookies, request.getCookies());
+            }
+            cookies.add(new Cookie("XSRF-TOKEN", token));
+            request.setCookies(cookies.toArray(Cookie[]::new));
+            request.addHeader("X-XSRF-TOKEN", token);
+            return request;
+        };
     }
 
     protected City findCityByNameEn(String nameEn) {

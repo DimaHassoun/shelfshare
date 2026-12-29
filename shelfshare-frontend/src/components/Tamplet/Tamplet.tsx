@@ -8,6 +8,7 @@ import Navbar from "../Navbar/Navbar.tsx";
 import Sidebar from "../Sidebar/Sidebar.tsx";
 //styles
 import styles from "./Tamplet.module.css";
+import DemoCredentialsNotice from "../DemoCredentialsNotice/DemoCredentialsNotice.tsx";
 
 export default function TampletPage() {
   //track sidebar
@@ -36,6 +37,7 @@ export default function TampletPage() {
 
         {/**Main */}
         <main id="main-content" tabIndex={-1} className={`${styles.box} ${styles.content}`}>
+          <DemoCredentialsNotice />
           <Outlet />
         </main>
       </div>

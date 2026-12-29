@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Trash2, X } from "lucide-react";
 import Modal from "../Modal/Modal.tsx";
-import { GRACE_PERIOD_DAYS } from "../../utils/accountDeletion.ts";
+import useAppConfig from "../../hooks/useAppConfig.ts";
+import { formatGracePeriod } from "../../utils/accountDeletion.ts";
 import styles from "./DeleteAccountDialog.module.css";
 
 /** onConfirm may reject with an Error whose message is safe to show: it is displayed inline. */
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export default function DeleteAccountDialog({ onConfirm, onCancel }: Props) {
+  const gracePeriod = formatGracePeriod(useAppConfig().deletionGraceHours);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -44,7 +46,7 @@ export default function DeleteAccountDialog({ onConfirm, onCancel }: Props) {
         </div>
         <h2 id="delete-account-title">Delete your account?</h2>
         <p id="delete-account-warning" >
-          Your account is hidden right away and permanently deleted after {GRACE_PERIOD_DAYS} days, together with
+          Your account is hidden right away and permanently deleted after {gracePeriod}, together with
           your shelves, books and profile. You can cancel at any time before then.
         </p>
         <label className={styles.label} htmlFor="delete-account-password">Confirm with your password</label>

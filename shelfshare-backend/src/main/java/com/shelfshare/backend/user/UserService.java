@@ -1,9 +1,9 @@
 package com.shelfshare.backend.user;
 
 import java.sql.SQLException;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.time.Clock;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,6 +15,7 @@ import com.shelfshare.backend.common.ConflictException;
 import com.shelfshare.backend.common.CurrentUser;
 import com.shelfshare.backend.common.ErrorCodes;
 import com.shelfshare.backend.common.ResourceNotFoundException;
+import com.shelfshare.backend.config.AppProperties;
 
 @Service
 public class UserService {
@@ -22,12 +23,6 @@ public class UserService {
     static final String MSG_USERNAME_TAKEN = "This username is already taken";
     static final String MSG_EMAIL_TAKEN = "An account with this email already exists. Log in or use Forgot Password.";
     static final String MSG_DELETION_DUE = "The grace period is over, this account can no longer be restored";
-
-    /*
-     * After this time a deletion request can no longer be cancelled and the purge
-     * may remove the account.
-     */
-    public static final Duration DELETION_GRACE_PERIOD = Duration.ofDays(15);
 
     private static final int MYSQL_DUPLICATE_ENTRY = 1062;
     /*
@@ -40,11 +35,16 @@ public class UserService {
     private final UserRepository userRepository;
     private final CurrentUser currentUser;
     private final ApplicationEventPublisher events;
+    private final AppProperties props;
+    private final Clock clock;
 
-    public UserService(UserRepository userRepository, CurrentUser currentUser, ApplicationEventPublisher events) {
+    public UserService(UserRepository userRepository, CurrentUser currentUser, ApplicationEventPublisher events,
+            AppProperties props, Clock clock) {
         this.userRepository = userRepository;
         this.currentUser = currentUser;
         this.events = events;
+        this.props = props;
+        this.clock = clock;
     }
 
     /* Loads a user by id or rejects the request with a not-found response. */
@@ -57,7 +57,7 @@ public class UserService {
     /* Resolves a username to the canonical, visible user or returns not found. */
     @Transactional(readOnly = true)
     public User getByUsername(String username) {
-        return userRepository.findByUsername(username)
+        return userRepository.findByUsername(username, Instant.now(clock))
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_USER_NOT_FOUND));
     }
 
@@ -71,14 +71,14 @@ public class UserService {
     }
 
     /*
-     * Login lookup by normalized email. Accounts without credentials (the old demo
-     * user)
-     * are never found, so they can not log in.
+     * Accounts without credentials, or expired, are not found: login gives the same
+     * 401.
      */
     @Transactional(readOnly = true)
     public Optional<LoginAccount> findLoginAccountByEmail(String email) {
+        Instant now = Instant.now(clock);
         return userRepository.findByEmail(email)
-                .filter(user -> user.getPasswordHash() != null)
+                .filter(user -> user.getPasswordHash() != null && !user.isExpired(now))
                 .map(user -> new LoginAccount(user.getId(), user.getEmail(), user.getPasswordHash(),
                         user.getCredentialsVersion()));
     }
@@ -117,13 +117,12 @@ public class UserService {
     }
 
     /*
-     * Status and credentials version of one account, empty when the account no
-     * longer exists.
-     * Read on every request.
+     * Empty when the account no longer exists or has expired. Read on every
+     * request.
      */
     @Transactional(readOnly = true)
     public Optional<AccountState> findAccountState(String userId) {
-        return userRepository.findAccountStateById(userId);
+        return userRepository.findAccountStateById(userId, Instant.now(clock));
     }
 
     /*
@@ -172,7 +171,8 @@ public class UserService {
         User user = getByIdForUpdate();
         if (user.getAccountStatus() == AccountStatus.ACTIVE) {
             user.requestDeletion(now);
-            events.publishEvent(new AccountDeletionRequested(user.getId(), now.plus(DELETION_GRACE_PERIOD)));
+            events.publishEvent(new AccountDeletionRequested(
+                    user.getId(), now.plus(props.deletion().gracePeriod())));
         }
         return MyUserResponse.from(user);
     }
@@ -231,16 +231,40 @@ public class UserService {
     @Transactional
     public User createAccount(String username, String email, String passwordHash, String firstName,
             String lastName) {
+        return saveNewAccount(username, email, passwordHash, firstName, lastName, true);
+    }
+
+    /* "Try the demo" accounts start closed, so no public read shows them. */
+    @Transactional
+    public User createDemoAccount(String username, String email, String passwordHash) {
+        return saveNewAccount(username, email, passwordHash, "Demo", "Visitor", false);
+    }
+
+    @Transactional(readOnly = true)
+    public long countLiveExpiringAccounts() {
+        return userRepository.countByDemoExpiresAtAfter(Instant.now(clock));
+    }
+
+    private User saveNewAccount(String username, String email, String passwordHash, String firstName,
+            String lastName, boolean openLibrary) {
         User user = new User(username);
         user.updateProfileFirstnmaeLastname(firstName, lastName);
         user.setBio(null);
         user.setCredentials(email, passwordHash);
-        user.updatePrivacy(true, HandoffMethod.NO_PREFERENCE, null, false);
+        user.updatePrivacy(openLibrary, HandoffMethod.NO_PREFERENCE, null, false);
+        user.setDemoExpiresAt(demoExpiryForNewAccount());
         try {
             return userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
             throw translateDuplicate(e);
         }
+    }
+
+    /* The server decides the deadline, never the request. */
+    private Instant demoExpiryForNewAccount() {
+        return props.demo().enabled()
+                ? Instant.now(clock).plus(props.demo().accountLifetime())
+                : null;
     }
 
     private static ConflictException usernameTaken() {

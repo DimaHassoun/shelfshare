@@ -65,8 +65,10 @@ public class SecurityConfig {
                                                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                                                 // Public auth endpoints. Must stay above the /api/** rule.
                                                 .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
-                                                                "/api/auth/forgot-password", "/api/auth/reset-password")
+                                                                "/api/auth/forgot-password", "/api/auth/reset-password",
+                                                                "/api/demo/accounts")
                                                 .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/config").permitAll()
                                                 // Every other API request requires an authenticated user.
                                                 .requestMatchers("/api/**").authenticated()
                                                 // Only the health check is public; all other actuator endpoints are
@@ -82,8 +84,8 @@ public class SecurityConfig {
                                                 .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
                                 // helps ensure the CSRF cookie is generated and sent
                                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
-                                // Rejects pending-deletion accounts (except 3 requests) and ends sessions of
-                                // purged accounts.
+                                // Rejects pending-deletion accounts (except the filter's allowlist) and ends
+                                // sessions of purged accounts.
                                 .addFilterAfter(new ActiveAccountFilter(userService), SecurityContextHolderFilter.class)
                                 // Tells Spring Security to use our session-based repository to save and load
                                 // authentication information.

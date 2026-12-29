@@ -10,8 +10,10 @@ import { notifyToast } from "../../utils/toastEvents.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 import { changePassword, logoutUser, requestDeletion, selectAuthUser } from "../../Store/sliceAuth.ts";
 import DeleteAccountDialog from "../../components/DeleteAccountDialog/DeleteAccountDialog.tsx";
-import { GRACE_PERIOD_DAYS } from "../../utils/accountDeletion.ts";
+import useAppConfig from "../../hooks/useAppConfig.ts";
+import { formatGracePeriod } from "../../utils/accountDeletion.ts";
 import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersProfile.ts";
+import { forgetDemoPassword } from "../../utils/demoCredentials.ts";
 
 /**
  * One settings page with four independent sections:
@@ -19,9 +21,10 @@ import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersPr
  * 2. Username.
  * 3. Edit profile (bio and photo).
  * 4. Change password (current password, new password; every session ends).
- * 5. Account deletion, which asks for the current password and starts a 15-day grace period.
+ * 5. Account deletion, which asks for the current password and starts a grace period set by the server.
  */
 export default function MyDetailsPage() {
+    const gracePeriod = formatGracePeriod(useAppConfig().deletionGraceHours);
     const dispatch = useAppDispatch();
     const authUser = useAppSelector(selectAuthUser);
     const { pending: isProfileUpdatePending } = useAppSelector(selectUsersProfile);
@@ -128,6 +131,7 @@ export default function MyDetailsPage() {
             setIsChangingPassword(false);
             return;
         }
+        forgetDemoPassword(authUser?.username);
         notifyToast("Password changed. Please log in again.");
         await dispatch(logoutUser()); // the page unmounts when the store is reset
     }
@@ -140,7 +144,7 @@ export default function MyDetailsPage() {
             throw new Error(getUiErrorMessage(error), { cause: error });
         }
         setIsDeleteDialogOpen(false);
-        notifyToast(`Account deletion requested. Log in again within ${GRACE_PERIOD_DAYS} days to cancel it.`);
+        notifyToast(`Account deletion requested. Log in again within ${gracePeriod} to cancel it.`);
         await dispatch(logoutUser());
     }
 
@@ -264,12 +268,12 @@ export default function MyDetailsPage() {
                 </form>
             </section>
 
-            {/* Section 4: delete account (password confirmation, 15-day grace period) */}
+            {/* Section 4: delete account (password confirmation, grace period set by the server) */}
             <section className={`${styles.card} ${styles.dangerCard}`}>
                 <p className={styles.eyebrow}>Danger zone</p>
                 <h2>Delete account</h2>
                 <p className={styles.lead}>
-                    {`Your account is hidden right away. After ${GRACE_PERIOD_DAYS} days your shelves, books and profile are deleted permanently. You can cancel at any time before then.`}
+                    {`Your account is hidden right away. After ${gracePeriod} your shelves, books and profile are deleted permanently. You can cancel at any time before then.`}
                 </p>
                 <div className={styles.sectionActions}>
                     <button type="button" className={styles.deleteAccountButton}
