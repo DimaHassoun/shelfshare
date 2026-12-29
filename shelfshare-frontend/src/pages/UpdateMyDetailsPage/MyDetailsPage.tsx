@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Check, Pencil, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import styles from "./MyDetailsPage.module.css";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
@@ -24,6 +24,8 @@ import { forgetDemoPassword } from "../../utils/demoCredentials.ts";
  * 5. Account deletion, which asks for the current password and starts a grace period set by the server.
  */
 export default function MyDetailsPage() {
+    const navigate = useNavigate();
+
     const gracePeriod = formatGracePeriod(useAppConfig().deletionGraceHours);
     const dispatch = useAppDispatch();
     const authUser = useAppSelector(selectAuthUser);
@@ -133,7 +135,8 @@ export default function MyDetailsPage() {
         }
         forgetDemoPassword(authUser?.username);
         notifyToast("Password changed. Please log in again.");
-        await dispatch(logoutUser()); // the page unmounts when the store is reset
+        navigate("/login", { replace: true });
+        await dispatch(logoutUser());
     }
 
     /** Rejects with an Error whose message the dialog shows inline (for example a wrong password). */
@@ -145,6 +148,7 @@ export default function MyDetailsPage() {
         }
         setIsDeleteDialogOpen(false);
         notifyToast(`Account deletion requested. Log in again within ${gracePeriod} to cancel it.`);
+        navigate("/login", { replace: true });
         await dispatch(logoutUser());
     }
 
