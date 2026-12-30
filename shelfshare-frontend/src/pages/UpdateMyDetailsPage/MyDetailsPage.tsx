@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import styles from "./MyDetailsPage.module.css";
 import UpdateUploadImage from "../../components/UpdateOrUploadImage/UpdateUploadImage.tsx";
 import { getNameError, getPasswordError, getUsernameError } from "../../types/users.ts";
-import { getFieldErrorMessage, getFieldErrorMessages, getUiErrorMessage } from "../../api/http.ts";
+import { getFieldErrorMessage, getFieldErrorMessages, getUiErrorMessage, getUiErrorCode } from "../../api/http.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 import { changePassword, logoutUser, requestDeletion, selectAuthUser } from "../../Store/sliceAuth.ts";
@@ -14,6 +14,7 @@ import useAppConfig from "../../hooks/useAppConfig.ts";
 import { formatGracePeriod } from "../../utils/accountDeletion.ts";
 import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersProfile.ts";
 import { forgetDemoPassword } from "../../utils/demoCredentials.ts";
+import PasswordField from "../../components/FormField/PasswordField.tsx";
 
 /**
  * One settings page with four independent sections:
@@ -30,7 +31,7 @@ export default function MyDetailsPage() {
     const dispatch = useAppDispatch();
     const authUser = useAppSelector(selectAuthUser);
     const { pending: isProfileUpdatePending } = useAppSelector(selectUsersProfile);
-    const [showPassword, setShowPassword] = useState(false);
+
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
     // Account section drafts.
@@ -56,7 +57,8 @@ export default function MyDetailsPage() {
     // Password section drafts.
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
-    const [passwordError, setPasswordError] = useState("");
+    const [passwordError, setPasswordError] =
+        useState<{ field: "current" | "new" | "form"; message: string } | null>(null);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
 
     /** Validates the two names with the server's rules, then saves them together. */
@@ -116,20 +118,26 @@ export default function MyDetailsPage() {
         event.preventDefault();
         if (isChangingPassword) return;
 
-        if (!currentPassword) return setPasswordError("Enter your current password.");
+        if (!currentPassword) return setPasswordError({ field: "current", message: "Enter your current password." });
         const validationError = getPasswordError(newPassword);
-        if (validationError) return setPasswordError(validationError);
+        if (validationError) return setPasswordError({ field: "new", message: validationError });
         if (newPassword === currentPassword) {
-            return setPasswordError("Choose a new password that is different from the current one.");
+            return setPasswordError({ field: "new", message: "Choose a new password that is different from the current one." });
         }
 
-        setPasswordError("");
+        setPasswordError(null);
         setIsChangingPassword(true);
         try {
             await dispatch(changePassword({ currentPassword, newPassword })).unwrap();
         } catch (error) {
-            // A field rule problem, WRONG_PASSWORD (403) and 429 all end here with a frontend-owned message.
-            setPasswordError(Object.values(getFieldErrorMessages(error))[0] ?? getUiErrorMessage(error));
+            const [fieldError] = Object.entries(getFieldErrorMessages(error));
+            if (fieldError) {
+                const [key, message] = fieldError;
+                setPasswordError({ field: key === "currentPassword" ? "current" : "new", message });
+            } else {
+                const field = getUiErrorCode(error) === "WRONG_PASSWORD" ? "current" : "form";
+                setPasswordError({ field, message: getUiErrorMessage(error) });
+            }
             setIsChangingPassword(false);
             return;
         }
@@ -139,13 +147,9 @@ export default function MyDetailsPage() {
         await dispatch(logoutUser());
     }
 
-    /** Rejects with an Error whose message the dialog shows inline (for example a wrong password). */
+    /** A rejection is a UiError: the dialog shows its message inline. */
     async function confirmDeleteAccount(password: string) {
-        try {
-            await dispatch(requestDeletion(password)).unwrap();
-        } catch (error) {
-            throw new Error(getUiErrorMessage(error), { cause: error });
-        }
+        await dispatch(requestDeletion(password)).unwrap();
         setIsDeleteDialogOpen(false);
         notifyToast(`Account deletion requested. Log in again within ${gracePeriod} to cancel it.`);
         navigate("/login", { replace: true });
@@ -240,29 +244,15 @@ export default function MyDetailsPage() {
                     Use at least 12 characters. After the change you are signed out everywhere and log in again.
                 </p>
                 <form className={styles.fields} onSubmit={savePassword}>
-                    <div className={styles.fieldRow}>
-                        <label htmlFor="currentPassword">Current password</label>
-                        <span className={styles.passwordField}>
-                            <input aria-invalid={/current password|not correct/.test(passwordError) || undefined} aria-describedby={passwordError ? "password-error" : undefined} id="currentPassword" type={showPassword ? "text" : "password"} className={styles.input} value={currentPassword}
-                                maxLength={128} autoComplete="current-password" disabled={isChangingPassword}
-                                onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(""); }} required placeholder="********" />
-                            <button aria-label={showPassword ? "Hide passwords" : "Show passwords"} type="button" onClick={() => setShowPassword((visible) => !visible)}>
-                                {showPassword ? "Hide" : "Show"}
-                            </button>
-                        </span>
-                    </div>
-                    <div className={styles.fieldRow}>
-                        <label htmlFor="newPassword">New password</label>
-                        <span className={styles.passwordField}>
-                            <input aria-invalid={(passwordError !== "" && !/current password|not correct/.test(passwordError)) || undefined} aria-describedby={passwordError ? "password-error" : undefined} id="newPassword" type={showPassword ? "text" : "password"} className={styles.input} value={newPassword}
-                                maxLength={128} autoComplete="new-password" disabled={isChangingPassword}
-                                onChange={(event) => { setNewPassword(event.target.value); setPasswordError(""); }} required placeholder="********" />
-                            <button aria-label={showPassword ? "Hide passwords" : "Show passwords"} type="button" onClick={() => setShowPassword((visible) => !visible)}>
-                                {showPassword ? "Hide" : "Show"}
-                            </button>
-                        </span>
-                    </div>
-                    {passwordError && <p id="password-error" className={styles.formError} role="alert">{passwordError}</p>}
+                    <PasswordField fieldClassName={styles.passwordInput} label="Current password" required placeholder="********"
+                        maxLength={128} autoComplete="current-password" value={currentPassword} disabled={isChangingPassword}
+                        error={passwordError?.field === "current" ? passwordError.message : undefined}
+                        onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(null); }} />
+                    <PasswordField fieldClassName={styles.passwordInput} label="New password" required placeholder="********"
+                        maxLength={128} autoComplete="new-password" value={newPassword} disabled={isChangingPassword}
+                        error={passwordError?.field === "new" ? passwordError.message : undefined}
+                        onChange={(event) => { setNewPassword(event.target.value); setPasswordError(null); }} />
+                    {passwordError?.field === "form" && <p className={styles.formError} role="alert">{passwordError.message}</p>}
                     <div className={styles.sectionActions}>
                         <button type="submit" className={styles.saveButton}
                             disabled={!currentPassword || !newPassword || isChangingPassword} aria-busy={isChangingPassword}>

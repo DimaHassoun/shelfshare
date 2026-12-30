@@ -1,7 +1,6 @@
 .dialog {
     padding: 26px;
     color: var(--color-text-strong);
-    font-family: var(--font-display);
 }
 
 .heading {
@@ -38,7 +37,7 @@
 .dialog p {
     margin-top: 9px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.55;
 }
 

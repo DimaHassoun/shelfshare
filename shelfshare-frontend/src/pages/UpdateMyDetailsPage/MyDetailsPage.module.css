@@ -214,21 +214,14 @@
     opacity: .55;
 }
 
-.passwordField {
-	position: relative;
-	display: block;
-}
-
-.passwordField button {
-	position: absolute;
-	top: 50%;
-	right: 12px;
-	padding: 3px;
-	color: var(--color-text-accent);
-	background: transparent;
-	border: 0;
-	cursor: pointer;
-	font: 700 0.72rem Arial, sans-serif;
+.passwordInput {
+    --field-gap: 7px;
+    --field-label-font: 700 11px var(--font-body);
+    --field-input-font: 400 12px var(--font-body);
+    --field-padding: 11px 12px;
+    --field-radius: var(--radius-control);
+    --field-background: var(--color-surface);
+    --field-error-color: var(--color-danger-soft);
 }
 
 @media (max-width: 520px) {
