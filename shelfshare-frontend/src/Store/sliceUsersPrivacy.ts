@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { putUserPrivacy } from "../api/userApi.ts";
-import { toUiError, type UiError } from "../api/http.ts";
+import { toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import type { MyUserDto, PrivacyUpdateDto } from "../api/dto.ts";
 import type { RootState } from "./store.ts";
 
@@ -9,7 +9,6 @@ type State = {
   error: UiError | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 
 const initialState: State = {
   pending: false,

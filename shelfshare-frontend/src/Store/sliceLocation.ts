@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { CityDto, LocationRequestDto } from "../api/dto.ts";
-import { ApiError, toUiError, type UiError } from "../api/http.ts";
+import { ApiError, toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import {
   deleteLocationById, deletePublicLocation, fetchLocations, postLocation, putPublicLocation, toLocationRequest,
 } from "../api/locationApi.ts";
@@ -15,7 +15,6 @@ type State = {
   error: UiError | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 const initialState: State = { items: [], status: "idle", error: null };
 
 type Config = { state: RootState; rejectValue: UiError };

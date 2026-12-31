@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSelector, createSlice } from "@reduxjs/toolkit";
-import { toUiError, type UiError } from "../api/http.ts";
+import { toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import { fetchShelfBooks, postBookOnShelf, putBookOnShelf } from "../api/booksShelfApi.ts";
 import type { Book, NewBook } from "../types/book.ts";
 import type { ShelfIdBrand } from "../types/brand.ts";
@@ -28,7 +28,6 @@ type State = {
   query: ShelfBooksQuery | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 
 const initialState: State = {
   status: "idle", shelfId: null, requestId: null, items: [],

@@ -8,7 +8,6 @@ import usersProfileReducer from "./sliceUsersProfile.ts";
 import usersPrivacyReducer from "./sliceUsersPrivacy.ts";
 import connectionReducer from "./sliceConnection.ts";
 import booksShelfReducer from "./sliceBooksShelf.ts"
-import bookDetailReducer from "./sliceBooks.ts"
 import ownerBooksReducer from "./sliceOwnerBooks.ts"
 import visitedLibraryReducer from "./sliceVisitedLibrary.ts";
 import discoverReducer from "./sliceDiscover.ts";
@@ -25,7 +24,6 @@ const appReducer = combineReducers({
     usersPrivacy: usersPrivacyReducer,
     connection: connectionReducer,
     booksShelf: booksShelfReducer,
-    bookDetail: bookDetailReducer,
     ownerBooks: ownerBooksReducer,
     visitedLibrary: visitedLibraryReducer,
     discover: discoverReducer,

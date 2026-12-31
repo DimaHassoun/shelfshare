@@ -219,6 +219,9 @@ const MESSAGES: Record<ApiErrorKind, string> = {
     server: "Something went wrong on our side.",
 };
 
+/** Fallback for a rejected thunk that carries no payload. */
+export const SERVER_ERROR: UiError = { kind: "server", message: MESSAGES.server };
+
 /**
  * Messages chosen by the 401/403/409 code. Written here, never taken from the server (SEC-32).
  * RATE_LIMITED (429) is not listed: it is handled by its kind so the message can include the wait time.

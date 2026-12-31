@@ -9,12 +9,6 @@ import { request, toBookListSearchParams } from "./http.ts";
 import { toBook, toBookRequestDto } from "./mappers.ts";
 import type { NewBook } from "../types/book.ts";
 
-/** GET /api/books/{id}: 200, or 404 (missing, or the owner's library is closed). */
-export async function fetchBook(bookId: string, signal?: AbortSignal): Promise<Book> {
-  const dto = await request<BookResponseDto>(`/api/books/${encodeURIComponent(bookId)}`, { signal });
-  return toBook(dto);
-}
-
 /** Optional query parameters for GET /api/books/mine. */
 export type BooksQuery = Partial<BookListQuery>;
 

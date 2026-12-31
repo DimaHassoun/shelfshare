@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { deleteShelfById, fetchOwnShelves, postShelf, putShelfName } from "../api/shelvesApi.ts";
-import { ApiError, toUiError, type UiError } from "../api/http.ts";
+import { ApiError, toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import type { ShelfSummary } from "../types/shelfSummary.ts";
 import type { RootState } from "./store.ts";
 import type { Shelf } from "../types/shelf.ts";
@@ -18,7 +18,6 @@ type State = {
   requestId: string | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 
 const initialState: State = {
   items: [],
