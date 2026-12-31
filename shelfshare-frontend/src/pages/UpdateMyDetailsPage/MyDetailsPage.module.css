@@ -84,30 +84,6 @@
     font-weight: 700;
 }
 
-.input,
-.textarea {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    padding: 11px 12px;
-    border: 1px solid var(--color-border-input);
-    border-radius: var(--radius-control);
-    outline: 0;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: 12px;
-}
-
-.textarea {
-    resize: vertical;
-}
-
-.input:focus,
-.textarea:focus {
-    border-color: var(--color-accent-border);
-}
-
 .photoRow {
     display: flex;
     align-items: center;
@@ -214,7 +190,7 @@
     opacity: .55;
 }
 
-.passwordInput {
+.compactField {
     --field-gap: 7px;
     --field-label-font: 700 11px var(--font-body);
     --field-input-font: 400 12px var(--font-body);

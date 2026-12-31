@@ -12,6 +12,7 @@ import { toUiError, type UiError } from "../../api/http.ts";
 import type { PublicUserDto } from "../../api/dto.ts";
 import { useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
+import { formatCity, formatFullName } from "../../utils/profileText.ts";
 
 type Loaded = { username: string; profile: PublicUserDto | null; error: UiError | null };
 
@@ -61,10 +62,8 @@ export default function OthersProfile() {
     }
 
     const profile = current.profile;
-    const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || profile.username;
-    const city = profile.cityNameEn
-        ? `${profile.cityNameEn}${profile.cityNameHe ? ` · ${profile.cityNameHe}` : ""}`
-        : undefined;
+    const fullName = formatFullName(profile);
+    const city = formatCity(profile);
     const streetLine = profile.street
         ? [profile.street, profile.houseNum].filter(Boolean).join(" ")
         : undefined;

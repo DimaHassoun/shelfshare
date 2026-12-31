@@ -15,6 +15,7 @@ import { formatGracePeriod } from "../../utils/accountDeletion.ts";
 import { selectUsersProfile, updateUserFullName } from "../../Store/sliceUsersProfile.ts";
 import { forgetDemoPassword } from "../../utils/demoCredentials.ts";
 import PasswordField from "../../components/FormField/PasswordField.tsx";
+import FormField from "../../components/FormField/FormField.tsx";
 
 /**
  * One settings page with four independent sections:
@@ -38,7 +39,7 @@ export default function MyDetailsPage() {
     const [username, setUsername] = useState(authUser?.username ?? "");
     const [firstName, setFirstName] = useState(authUser?.firstName ?? "");
     const [lastName, setLastName] = useState(authUser?.lastName ?? "");
-    const [accountError, setAccountError] = useState("");
+    const [nameErrors, setNameErrors] = useState<{ firstName?: string; lastName?: string }>({});
     const [usernameError, setUsernameError] = useState("");
 
     // Profile section drafts.
@@ -69,11 +70,12 @@ export default function MyDetailsPage() {
         const nextFirstName = firstName.trim();
         const nextLastName = lastName.trim();
 
-        const validationError = getNameError(nextFirstName, "First name")
-            ?? getNameError(nextLastName, "Last name");
-        if (validationError) return setAccountError(validationError);
-
-        setAccountError("");
+        const nextErrors = {
+            firstName: getNameError(nextFirstName, "First name") ?? undefined,
+            lastName: getNameError(nextLastName, "Last name") ?? undefined,
+        };
+        setNameErrors(nextErrors);
+        if (nextErrors.firstName || nextErrors.lastName) return;
         try {
             const saved = await dispatch(updateUserFullName({ firstName: nextFirstName, lastName: nextLastName })).unwrap();
             setFirstName(saved.firstName ?? "");
@@ -81,8 +83,11 @@ export default function MyDetailsPage() {
             notifyToast("Account details updated successfully.");
         } catch (error) {
             // A field problem is shown under the inputs; anything else (network, 429...) as a toast.
-            const fieldMessage = getFieldErrorMessage("firstName", error) ?? getFieldErrorMessage("lastName", error);
-            if (fieldMessage) setAccountError(fieldMessage);
+            const serverErrors = {
+                firstName: getFieldErrorMessage("firstName", error) ?? undefined,
+                lastName: getFieldErrorMessage("lastName", error) ?? undefined,
+            };
+            if (serverErrors.firstName || serverErrors.lastName) setNameErrors(serverErrors);
             else notifyToast(getUiErrorMessage(error), "error");
         }
     }
@@ -170,18 +175,14 @@ export default function MyDetailsPage() {
                 <form className={styles.fields} onSubmit={saveUserFnameLname}>
 
                     <div className={styles.twoFields}>
-                        <div className={styles.fieldRow}>
-                            <label htmlFor="firstName">First name</label>
-                            <input dir="auto" id="firstName" aria-invalid={accountError.startsWith("First name") || undefined} aria-describedby={accountError ? "account-error" : undefined} className={styles.input} value={firstName} maxLength={50}
-                                autoComplete="given-name" onChange={(event) => { setFirstName(event.target.value); setAccountError(""); }} required />
-                        </div>
-                        <div className={styles.fieldRow}>
-                            <label htmlFor="lastName">Last name</label>
-                            <input dir="auto" aria-invalid={accountError.startsWith("Last name") || undefined} aria-describedby={accountError ? "account-error" : undefined} id="lastName" className={styles.input} value={lastName} maxLength={50}
-                                autoComplete="family-name" onChange={(event) => { setLastName(event.target.value); setAccountError(""); }} required />
-                        </div>
+                        <FormField fieldClassName={styles.compactField} label="First name" dir="auto" autoComplete="given-name"
+                            value={firstName} maxLength={50} required error={nameErrors.firstName}
+                            onChange={(event) => { setFirstName(event.target.value); setNameErrors({}); }} />
+                        <FormField fieldClassName={styles.compactField} label="Last name" dir="auto" autoComplete="family-name"
+                            value={lastName} maxLength={50} required error={nameErrors.lastName}
+                            onChange={(event) => { setLastName(event.target.value); setNameErrors({}); }} />
                     </div>
-                    {accountError && <p id="account-error" className={styles.formError} role="alert">{accountError}</p>}
+
                     <div className={styles.sectionActions}>
                         <button type="submit" className={styles.saveButton} disabled={!isUserFnameLnameChanged || isProfileUpdatePending}>
                             <Check size={15} /> Save account details
@@ -194,12 +195,9 @@ export default function MyDetailsPage() {
                 <h2>Change username</h2>
                 <p className={styles.lead}>Choose how other readers find you.</p>
                 <form className={styles.fields} onSubmit={saveUsername}>
-                    <div className={styles.fieldRow}>
-                        <label htmlFor="username">Username</label>
-                        <input aria-invalid={usernameError ? true : undefined} aria-describedby={usernameError ? "username-error" : undefined} id="username" className={styles.input} value={username} maxLength={30}
-                            autoComplete="username" onChange={(event) => { setUsername(event.target.value); setUsernameError(""); }} required />
-                    </div>
-                    {usernameError && <p id="username-error" className={styles.formError} role="alert">{usernameError}</p>}
+                    <FormField fieldClassName={styles.compactField} label="Username" autoComplete="username"
+                        value={username} maxLength={30} required error={usernameError || undefined}
+                        onChange={(event) => { setUsername(event.target.value); setUsernameError(""); }} />
                     <div className={styles.sectionActions}>
                         <button type="submit" className={styles.saveButton} disabled={!isUsernameChanged}>
                             <Check size={15} /> Save username - coming soon
@@ -244,11 +242,11 @@ export default function MyDetailsPage() {
                     Use at least 12 characters. After the change you are signed out everywhere and log in again.
                 </p>
                 <form className={styles.fields} onSubmit={savePassword}>
-                    <PasswordField fieldClassName={styles.passwordInput} label="Current password" required placeholder="********"
+                    <PasswordField fieldClassName={styles.compactField} label="Current password" required placeholder="********"
                         maxLength={128} autoComplete="current-password" value={currentPassword} disabled={isChangingPassword}
                         error={passwordError?.field === "current" ? passwordError.message : undefined}
                         onChange={(event) => { setCurrentPassword(event.target.value); setPasswordError(null); }} />
-                    <PasswordField fieldClassName={styles.passwordInput} label="New password" required placeholder="********"
+                    <PasswordField fieldClassName={styles.compactField} label="New password" required placeholder="********"
                         maxLength={128} autoComplete="new-password" value={newPassword} disabled={isChangingPassword}
                         error={passwordError?.field === "new" ? passwordError.message : undefined}
                         onChange={(event) => { setNewPassword(event.target.value); setPasswordError(null); }} />
