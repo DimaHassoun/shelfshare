@@ -11,7 +11,7 @@
 
 .heading h2 {
 	margin-top: 5px;
-	font-size: 28px;
+	font-size: 1.75rem;
 }
 
 .eyebrow {
@@ -22,7 +22,7 @@
 	display: grid;
 	gap: 6px;
 	color: var(--color-text-secondary);
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 700;
 }
 
@@ -37,7 +37,7 @@
 	background: var(--color-surface);
 	color: var(--color-text-primary);
 	font: inherit;
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 .form input:focus,
@@ -98,7 +98,7 @@
 	gap: 10px;
 	min-width: 0;
 	color: var(--color-text-strong);
-	font-size: 12px;
+	font-size: 0.75rem;
 	font-weight: 400;
 	cursor: pointer;
 }
@@ -125,7 +125,7 @@
 .locationChoice small,
 .emptyMessage {
 	color: var(--color-text-subtle);
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .deleteButton {
@@ -161,7 +161,7 @@
 .formError {
 	margin: 0;
 	color: var(--color-danger-soft);
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 @media (max-width: 520px) {

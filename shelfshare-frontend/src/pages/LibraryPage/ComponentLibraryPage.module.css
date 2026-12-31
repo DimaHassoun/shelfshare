@@ -14,7 +14,7 @@
     align-items: center;
     gap: 7px;
     color: var(--color-eyebrow);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -31,7 +31,7 @@
     background: var(--color-primary);
     color: var(--color-on-primary);
     box-shadow: 0 6px 16px oklch(0.27 0.05 52 / 0.2);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.16s cubic-bezier(.23, 1, .32, 1), background 0.16s, box-shadow 0.16s;
@@ -59,7 +59,7 @@
 .heading {
     margin-top: 13px;
     font-family: var(--font-display);
-    font-size: clamp(22px, 5.7vw, 52px);
+    font-size: clamp(1.375rem, 5.7vw, 3.25rem);
     line-height: 0.98;
     letter-spacing: -0.04em;
 }
@@ -89,7 +89,7 @@
     align-items: center;
     gap: 6px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
 }
 
@@ -119,12 +119,12 @@
 
 .profileCard span {
     color: oklch(0.54 0.03 61);
-    font-size: 10px;
+    font-size: 0.625rem;
 }
 
 .profileCard strong {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: 1.125rem;
 }
 
 .profileCard a {
@@ -136,7 +136,7 @@
     border: 0;
     background: transparent;
     color: oklch(0.42 0.058 62);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 800;
     cursor: pointer;
     text-decoration: none;
@@ -165,7 +165,7 @@
     border-radius: 8px;
     background: oklch(0.41 0.067 54);
     color: #fffdf7;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -176,7 +176,7 @@
     gap: 6px;
     color: oklch(0.5 0.033 62);
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-style: italic;
 }
 
@@ -198,12 +198,12 @@
 .libraryEmpty h2 {
     margin-top: 10px;
     font-family: var(--font-display);
-    font-size: 25px;
+    font-size: 1.5625rem;
 }
 
 .libraryEmpty p {
     margin-top: 8px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
 }
 
@@ -245,7 +245,7 @@
     gap: 9px 18px;
     margin-top: 20px;
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
 }
 
@@ -273,7 +273,7 @@
     border-radius: 99px;
     background: oklch(0.91 0.045 145 / .42);
     color: oklch(0.43 0.08 145);
-    font-size: 10px;
+    font-size: 0.625rem;
     letter-spacing: .01em;
 }
 
@@ -297,13 +297,13 @@
     display: block;
     margin-top: 14px;
     font-family: var(--font-display);
-    font-size: 19px;
+    font-size: 1.1875rem;
 }
 
 .openLibraryNote p {
     margin-top: 8px;
     color: oklch(0.48 0.034 62);
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1.5;
 }
 
@@ -316,7 +316,7 @@
     border: 0;
     background: transparent;
     color: oklch(0.38 0.055 58);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 800;
     cursor: pointer;
     text-decoration: none;
@@ -369,7 +369,7 @@
     }
 
     .heading {
-        font-size: clamp(14px, 9vw, 22px);
+        font-size: clamp(0.875rem, 9vw, 1.375rem);
     }
 
     .subtext {
@@ -394,7 +394,7 @@
     }
 
     .profileCard strong {
-        font-size: 16px;
+        font-size: 1rem;
     }
 
     .shelfManagement {

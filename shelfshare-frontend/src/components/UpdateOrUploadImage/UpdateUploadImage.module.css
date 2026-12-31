@@ -11,7 +11,7 @@
 
 .kicker {
     color: var(--color-text-accent);
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: .16em;
     text-transform: uppercase;
@@ -20,7 +20,7 @@
 .heading h2 {
     margin-top: 6px;
     font-family: var(--font-display);
-    font-size: 25px;
+    font-size: 1.5625rem;
 }
 
 .iconButton {
@@ -49,7 +49,7 @@
 
 .uploadBox span {
     color: oklch(0.52 0.03 60);
-    font-size: 11px;
+    font-size: 0.6875rem;
 }
 
 /* Visually hidden, but still focusable by keyboard. */
@@ -147,7 +147,7 @@
     gap: 5px;
     margin-top: 9px;
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: 0.6875rem;
 }
 
 .actions {
@@ -165,7 +165,7 @@
     gap: 6px;
     border: 0;
     font: inherit;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -194,7 +194,7 @@
 .error {
     margin-top: 12px;
     color: var(--color-danger);
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 /* The crop area hides overflow, so draw the focus ring inside the frame. */

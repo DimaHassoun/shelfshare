@@ -22,6 +22,6 @@
 @media (max-width: 480px) {
   .seeMore {
     gap: 4px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }

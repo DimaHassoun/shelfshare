@@ -54,7 +54,7 @@
 .title {
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.05;
   text-overflow: ellipsis;
   overflow-wrap: anywhere;
@@ -62,7 +62,7 @@
 
 .author {
   color: var(--color-text-subtle);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .moreButton {
@@ -95,7 +95,7 @@
   color: white;
   padding: 5px 8px;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 0.875rem;
 
   white-space: nowrap;
   opacity: 0;
@@ -140,11 +140,11 @@
   }
 
   .title {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .author {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 
   .moreButton {

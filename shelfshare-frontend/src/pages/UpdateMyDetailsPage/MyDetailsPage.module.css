@@ -13,7 +13,7 @@
     color: var(--color-text-secondary);
     cursor: pointer;
     font: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     text-decoration: none;
 }
@@ -35,16 +35,16 @@
 }
 
 .card h1 {
-    font-size: 36px;
+    font-size: 2.25rem;
 }
 
 .card h2 {
-    font-size: 27px;
+    font-size: 1.6875rem;
 }
 
 .eyebrow {
     color: var(--color-text-accent);
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: .16em;
     text-transform: uppercase;
@@ -80,7 +80,7 @@
 
 .fieldRow label {
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
 }
 
@@ -121,7 +121,7 @@
     justify-content: center;
     gap: 6px;
     font: inherit;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -170,7 +170,7 @@
 .formError {
     margin: 0;
     color: var(--color-danger-soft);
-    font-size: 11px;
+    font-size: 0.6875rem;
 }
 
 .dangerCard {
@@ -192,8 +192,8 @@
 
 .compactField {
     --field-gap: 7px;
-    --field-label-font: 700 11px var(--font-body);
-    --field-input-font: 400 12px var(--font-body);
+    --field-label-font: 700 0.6875rem var(--font-body);
+    --field-input-font: 400 0.75rem var(--font-body);
     --field-padding: 11px 12px;
     --field-radius: var(--radius-control);
     --field-background: var(--color-surface);

@@ -15,7 +15,7 @@
 .eyebrow {
 	color: var(--color-text-accent);
 	font-family: var(--font-display);
-	font-size: 10px;
+	font-size: 0.625rem;
 	font-weight: 700;
 	letter-spacing: .2em;
 	text-transform: uppercase;
@@ -25,7 +25,7 @@
 	margin-top: 6px;
 	color: oklch(0.18 0.028 53);
 	font-family: var(--font-display);
-	font-size: clamp(32px, 4vw, 48px);
+	font-size: clamp(2rem, 4vw, 3rem);
 	font-style: italic;
 }
 
@@ -33,7 +33,7 @@
 	margin-top: 8px;
 	color: oklch(0.48 0.04 56);
 	font-family: var(--font-display);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-style: italic;
 }
 
@@ -44,7 +44,7 @@
 	margin-top: 9px;
 	color: oklch(0.45 0.04 56);
 	font-family: var(--font-display);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 .shelfLocation svg {
@@ -103,7 +103,7 @@
 	background: transparent;
 	color: oklch(0.3 0.035 55);
 	font-family: var(--font-display);
-	font-size: 12px;
+	font-size: 0.75rem;
 	text-align: left;
 	cursor: pointer;
 }
@@ -124,7 +124,7 @@
 	background: var(--color-primary);
 	color: var(--color-on-primary);
 	font-family: var(--font-display);
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 700;
 	cursor: pointer;
 	transition: background .15s, transform .15s;
@@ -145,13 +145,13 @@
 
 .volumeCount strong {
 	color: oklch(0.62 0.13 58);
-	font-size: 32px;
+	font-size: 2rem;
 	line-height: 1;
 }
 
 .volumeCount span {
 	margin-top: 4px;
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .filterBar {
@@ -192,7 +192,7 @@
 	background: transparent;
 	color: inherit;
 	font: inherit;
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 .searchField input::placeholder {
@@ -212,7 +212,7 @@
 	background: transparent;
 	color: inherit;
 	font: inherit;
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .selectField svg {
@@ -240,7 +240,7 @@
 .refineButton {
 	gap: 6px;
 	padding: 0 11px;
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .iconButton:hover,
@@ -258,7 +258,7 @@
 	padding: 0 0 16px;
 	color: var(--color-text-secondary);
 	font-family: var(--font-display);
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .refinePanel label {
@@ -269,7 +269,7 @@
 .refinePanel select {
 	padding: 7px 10px;
 	outline: 0;
-	font-size: 11px;
+	font-size: 0.6875rem;
 }
 
 .clearFiltersButton {
@@ -280,7 +280,7 @@
 	background: transparent;
 	color: var(--color-text-secondary);
 	font: inherit;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	cursor: pointer;
 }
 
@@ -300,7 +300,7 @@
 	margin-top: 34px;
 	color: var(--color-text-secondary);
 	font-family: var(--font-display);
-	font-size: 13px;
+	font-size: 0.8125rem;
 	font-style: italic;
 }
 
@@ -348,7 +348,7 @@
 	}
 
 	.header h1 {
-		font-size: clamp(28px, 9vw, 38px);
+		font-size: clamp(1.75rem, 9vw, 2.375rem);
 	}
 
 	.titleRow {
@@ -383,20 +383,20 @@
 	}
 
 	.eyebrow {
-		font-size: 9px;
+		font-size: 0.5625rem;
 	}
 
 	.subtext,
 	.shelfLocation {
-		font-size: 12px;
+		font-size: 0.75rem;
 	}
 
 	.volumeCount strong {
-		font-size: 26px;
+		font-size: 1.625rem;
 	}
 
 	.volumeCount span {
-		font-size: 10px;
+		font-size: 0.625rem;
 	}
 
 	.addBookButton {
@@ -442,7 +442,7 @@
 	.pagination {
 		gap: 12px;
 		margin-top: 24px;
-		font-size: 12px;
+		font-size: 0.75rem;
 	}
 
 	.pagination button {
@@ -457,7 +457,7 @@
 
 @media (max-width: 360px) {
 	.header h1 {
-		font-size: 26px;
+		font-size: 1.625rem;
 	}
 
 	.volumeCount {

@@ -38,7 +38,7 @@
 
 .message>span:nth-child(2) {
     flex: 1;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.4;
 }

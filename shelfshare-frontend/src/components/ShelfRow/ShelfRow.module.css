@@ -17,13 +17,13 @@
 .title {
   margin-top: 20px;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 1.75rem;
   letter-spacing: -.04em;
 }
 
 .titleuser {
   margin-top: 0px;
-  font-size: 18px;
+  font-size: 1.125rem;
   letter-spacing: -.04em;
 }
 
@@ -107,11 +107,11 @@
   }
 
   .title {
-    font-size: clamp(21px, 7vw, 26px);
+    font-size: clamp(1.3125rem, 7vw, 1.625rem);
   }
 
   .titleuser {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .grid {
@@ -122,7 +122,7 @@
 
   .emptyShelf {
     padding: 18px 12px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .woodShelf {

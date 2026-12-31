@@ -51,13 +51,13 @@
 .logoInitial {
     font-family: 'Playfair Display', serif;
     font-weight: 700;
-    font-size: 18px;
+    font-size: 1.125rem;
     color: var(--color-text-primary);
 }
 
 .brandTitle {
     font-family: 'Playfair Display', serif;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -67,14 +67,14 @@
 
 .brandSubtitle {
     font-family: 'Lora', serif;
-    font-size: 10px;
+    font-size: 0.625rem;
     font-style: italic;
     margin: 2px 0 0;
 }
 
 .errorSubtitle {
     font-family: 'Lora', serif;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-style: italic;
     margin: 2px 0 0;
 }
@@ -119,14 +119,14 @@
     overflow: hidden;
     color: var(--color-on-primary);
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: 0.8125rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .userSummary small {
     overflow: hidden;
-    font-size: 10px;
+    font-size: 0.625rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -142,7 +142,7 @@
     color: var(--color-sidebar-text);
     text-decoration: none;
     font-family: Georgia, serif;
-    font-size: 11px;
+    font-size: 0.6875rem;
 }
 
 
@@ -162,7 +162,7 @@
     color: var(--color-sidebar-danger);
     cursor: pointer;
     font-family: Georgia, serif;
-    font-size: 11px;
+    font-size: 0.6875rem;
     text-align: left;
 }
 
@@ -187,14 +187,14 @@
 .libraryStats strong {
     color: var(--color-text-accent);
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: 1.125rem;
     line-height: 1;
 }
 
 .libraryStats span {
     color: var(--color-text-muted);
     font-family: Georgia, serif;
-    font-size: 9px;
+    font-size: 0.5625rem;
     text-transform: uppercase;
     letter-spacing: .12em;
 }
@@ -211,7 +211,7 @@
     color: var(--color-border-soft);
     cursor: pointer;
     font-family: Georgia, serif;
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: .18em;
     text-transform: uppercase;
@@ -252,7 +252,7 @@
     text-decoration: none;
     cursor: pointer;
     font-family: Georgia, serif;
-    font-size: 11px;
+    font-size: 0.6875rem;
 }
 
 .TryAgain {
@@ -267,7 +267,7 @@
     text-decoration: none;
     cursor: pointer;
     font-family: Georgia, serif;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 .TryAgain:hover {
@@ -294,7 +294,7 @@
     border-radius: 99px;
     background: var(--color-primary-strong-soft);
     color: var(--color-text-accent);
-    font-size: 9px;
+    font-size: 0.5625rem;
     text-align: center;
 }
 
@@ -349,7 +349,7 @@
     color: var(--color-on-primary);
     cursor: pointer;
     font-family: Georgia, serif;
-    font-size: 11px;
+    font-size: 0.6875rem;
     text-align: left;
 }
 
@@ -408,7 +408,7 @@
 }
 
 .libraryStats strong {
-    font-size: 15px;
+    font-size: 0.9375rem;
 }
 
 .libraryStats span {
