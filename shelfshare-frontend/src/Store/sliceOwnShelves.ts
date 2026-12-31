@@ -14,6 +14,8 @@ type State = {
   error: UiError | null;
   pending: { create: boolean; update: boolean; delete: boolean };
   mutationError: UiError | null;
+  /** Only the response of the latest load may change the state. */
+  requestId: string | null;
 };
 
 const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
@@ -25,6 +27,7 @@ const initialState: State = {
   error: null,
   pending: { create: false, update: false, delete: false },
   mutationError: null,
+  requestId: null,
 };
 
 export const loadOwnShelves = createAsyncThunk<ShelfSummary[], void, { state: RootState; rejectValue: UiError }>(
@@ -37,10 +40,8 @@ export const loadOwnShelves = createAsyncThunk<ShelfSummary[], void, { state: Ro
     }
   },
   {
-    condition: (_, { getState }) => {
-      const { status, refreshing } = getState().ownShelves;
-      return status !== "loading" && !refreshing;
-    },
+    // Only the first load is shared between callers. A refresh after a change must always run.
+    condition: (_, { getState }) => getState().ownShelves.status !== "loading",
   },
 );
 
@@ -101,18 +102,21 @@ const slice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(loadOwnShelves.pending, (s) => {
+      .addCase(loadOwnShelves.pending, (s, a) => {
+        s.requestId = a.meta.requestId;
         // Keep the old items on screen when the list was already loaded once.
         if (s.status === "succeeded") s.refreshing = true;
         else s.status = "loading";
         s.error = null;
       })
       .addCase(loadOwnShelves.fulfilled, (s, a) => {
+        if (a.meta.requestId !== s.requestId) return;
         s.status = "succeeded";
         s.refreshing = false;
         s.items = a.payload;
       })
       .addCase(loadOwnShelves.rejected, (s, a) => {
+        if (a.meta.requestId !== s.requestId) return;
         s.error = a.payload ?? SERVER_ERROR;
         if (s.refreshing) s.refreshing = false; // keep showing the old items
         else s.status = "failed";
