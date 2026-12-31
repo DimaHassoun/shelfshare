@@ -22,6 +22,7 @@ import useCityFilter from "../../hooks/useCityFilter.ts";
 import useIsPhone, { MAX_PHONE_ROWS } from "../../hooks/useIsPhone.ts";
 import useDebouncedSearchParam from "../../hooks/useDebouncedSearchParam.ts";
 import { toSearchTerm } from "../../utils/searchTerm.ts";
+import Pager from "../../components/Pager/Pager.tsx";
 
 const USER_SORTS: { value: UserSortDto; label: string }[] = [
   { value: "USERNAME", label: "Username A-Z" },
@@ -298,19 +299,8 @@ export default function ComponentDiscover() {
             <div className={styles.noResults}><p>{hasFilters ? "No books match these filters." : "No books have been shared yet."}</p></div>
           )}
         </div>
-        {bookPages > 1 && (
-          <nav className={styles.pager} aria-label="Books pages">
-            <button type="button" disabled={bookPage === 0} aria-label="Previous page"
-              onClick={() => updateBookParams((next) => next.set("page", String(bookPage - 1)), true)}>
-              <ArrowLeft size={16} />
-            </button>
-            <span>Page {bookPage + 1} of {bookPages}</span>
-            <button type="button" disabled={bookPage >= bookPages - 1} aria-label="Next page"
-              onClick={() => updateBookParams((next) => next.set("page", String(bookPage + 1)), true)}>
-              <ArrowRight size={16} />
-            </button>
-          </nav>
-        )}
+        <Pager className={styles.pager} label="Books pages" page={bookPage} totalPages={bookPages}
+          onPageChange={(page) => updateBookParams((next) => next.set("page", String(page)), true)} />
       </section>
 
       <section className={styles.libraryCardsSection}>
@@ -364,17 +354,8 @@ export default function ComponentDiscover() {
             </div>
           )}
         </div>
-        {userPages > 1 && (
-          <nav className={styles.pager} aria-label="Libraries pages">
-            <button type="button" onClick={() => updateUsers({ page: userPage - 1 })} disabled={userPage === 0} aria-label="Previous page">
-              <ArrowLeft size={16} />
-            </button>
-            <span>Page {userPage + 1} of {userPages}</span>
-            <button type="button" onClick={() => updateUsers({ page: userPage + 1 })} disabled={userPage >= userPages - 1} aria-label="Next page">
-              <ArrowRight size={16} />
-            </button>
-          </nav>
-        )}
+        <Pager className={styles.pager} label="Libraries pages" page={userPage} totalPages={userPages}
+          onPageChange={(page) => updateUsers({ page })} />
       </section>
     </div>
   );

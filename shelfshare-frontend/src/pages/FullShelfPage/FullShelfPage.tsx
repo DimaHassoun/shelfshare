@@ -36,6 +36,7 @@ import { fetchShelf } from "../../api/shelvesApi.ts";
 import type { Shelf } from "../../types/shelf.ts";
 import useDebouncedSearchParam from "../../hooks/useDebouncedSearchParam.ts";
 import useRenameShelf from "../../hooks/useRenameShelf.ts";
+import Pager from "../../components/Pager/Pager.tsx";
 
 /** Displays one shelf, or (route "all-books") every book the current user owns. */
 export default function FullShelfPage() {
@@ -307,27 +308,12 @@ export default function FullShelfPage() {
       </div>
 
       {/* Pagination is only needed when the rows span more than one page. */}
-      {serverTotalPages > 1 && (
-        <nav className={styles.pagination} aria-label="Shelf rows pages">
-          <button type="button" onClick={() => {
-            const next = Math.max(0, urlQuery.page - 1);
-            const nextParams = new URLSearchParams(searchParams);
-            nextParams.set("page", String(next));
-            setSearchParams(nextParams);
-          }} disabled={urlQuery.page === 0} aria-label="Previous page">
-            <ArrowLeft size={16} />
-          </button>
-          <span>Page {urlQuery.page + 1} of {serverTotalPages}</span>
-          <button type="button" onClick={() => {
-            const next = Math.min(serverTotalPages - 1, urlQuery.page + 1);
-            const nextParams = new URLSearchParams(searchParams);
-            nextParams.set("page", String(next));
-            setSearchParams(nextParams);
-          }} disabled={urlQuery.page >= serverTotalPages - 1} aria-label="Next page">
-            <ArrowRight size={16} />
-          </button>
-        </nav>
-      )}
+      <Pager className={styles.pagination} label="Shelf rows pages" page={urlQuery.page} totalPages={serverTotalPages}
+        onPageChange={(page) => {
+          const next = new URLSearchParams(searchParams);
+          next.set("page", String(page));
+          setSearchParams(next);
+        }} />
 
       {/* New books on the all-books route are assigned to the user's first shelf. */}
       {isAddBookOpen && isOwner && (
