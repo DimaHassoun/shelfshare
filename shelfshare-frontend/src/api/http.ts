@@ -1,3 +1,4 @@
+import { toSearchTerm } from "../utils/searchTerm.ts";
 import { BOOKS_PAGE_SIZE, type BookListQuery } from "./dto.ts";
 
 export type ApiErrorKind =
@@ -51,8 +52,8 @@ export function toBookListSearchParams(query: Partial<BookListQuery> = {}): URLS
     if (query.status) params.set("status", query.status);
     if (query.genre) params.set("genre", query.genre);
 
-    const q = query.q?.trim();
-    if (q && q.length >= 2) params.set("q", q.slice(0, 50));
+    const q = toSearchTerm(query.q);
+    if (q) params.set("q", q);
     return params;
 }
 
@@ -237,7 +238,7 @@ const CODE_MESSAGES: Record<string, string> = {
     ACCOUNT_PENDING_DELETION: "This account is pending deletion. Cancel the deletion to keep using it.",
     DELETION_ALREADY_DUE: "The grace period is over, so this account can no longer be restored.",
     ACCESS_DENIED: "The request was rejected. Refresh the page and try again.",
-        DEMO_FULL: "The demo is full right now. Please try again later.",
+    DEMO_FULL: "The demo is full right now. Please try again later.",
 };
 
 /**
@@ -339,4 +340,10 @@ export function getUiErrorMessage(error: unknown): string {
         return (error as UiError).message;
     }
     return MESSAGES.server;
+}
+
+/** Wraps a rejected thunk in an Error a form can show inline: the first field message, else the general one. */
+export function toFormError(error: unknown): Error {
+    const message = Object.values(getFieldErrorMessages(error))[0] ?? getUiErrorMessage(error);
+    return new Error(message, { cause: error });
 }

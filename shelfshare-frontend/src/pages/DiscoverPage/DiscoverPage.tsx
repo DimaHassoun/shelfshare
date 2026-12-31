@@ -20,6 +20,8 @@ import type { Shelf } from "../../types/shelf.ts";
 import type { UserIdBrand } from "../../types/brand.ts";
 import useCityFilter from "../../hooks/useCityFilter.ts";
 import useIsPhone, { MAX_PHONE_ROWS } from "../../hooks/useIsPhone.ts";
+import useDebouncedSearchParam from "../../hooks/useDebouncedSearchParam.ts";
+import { toSearchTerm } from "../../utils/searchTerm.ts";
 
 const USER_SORTS: { value: UserSortDto; label: string }[] = [
   { value: "USERNAME", label: "Username A-Z" },
@@ -92,28 +94,7 @@ export default function ComponentDiscover() {
     }, keepPage ? undefined : { replace: false });
   }
 
-  // Search text: debounced into the URL; the render-time sync keeps back/forward working.
-  const [searchText, setSearchText] = useState(q ?? "");
-  const [syncedQ, setSyncedQ] = useState(q);
-  if (q !== syncedQ) {
-    setSyncedQ(q);
-    if (q || searchText.trim().length >= 2) setSearchText(q ?? "");
-  }
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const text = searchText.trim();
-      const validQ = text.length >= 2 ? text.slice(0, 50) : undefined;
-      if ((validQ ?? "") === (q ?? "")) return;
-      setParams((current) => {
-        const next = new URLSearchParams(current);
-        next.delete("q");
-        if (validQ) next.set("q", validQ);
-        next.set("page", "0");
-        return next;
-      }, { replace: true });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [searchText, q, setParams]);
+  const [searchText, setSearchText] = useDebouncedSearchParam("q", "page");
 
   // City text: must resolve to a listed city before it becomes a filter.
   const [cityText, setCityText] = useState("");
@@ -158,8 +139,7 @@ export default function ComponentDiscover() {
   const userPage = Number.isFinite(parsedUserPage) ? Math.min(Math.max(0, parsedUserPage), MAX_USER_PAGE_INDEX) : 0;
   const rawUserCity = Number.parseInt(params.get("ucity") ?? "", 10);
   const userCityCode = Number.isInteger(rawUserCity) && rawUserCity > 0 ? rawUserCity : undefined;
-  const rawUserQ = params.get("uq")?.trim() ?? "";
-  const userQ = rawUserQ.length >= 2 ? rawUserQ.slice(0, 50) : undefined;
+  const userQ = toSearchTerm(params.get("uq"));
 
   useEffect(() => {
     const request = dispatch(loadDiscover({
@@ -183,28 +163,7 @@ export default function ComponentDiscover() {
   const userCity = useCityFilter(userCityCode, cityOptions, (code) =>
     updateUsers({ city: code ?? null, page: 0 }));
 
-  // Username search: debounced into the URL; the render-time sync keeps back/forward working.
-  const [userSearchText, setUserSearchText] = useState(userQ ?? "");
-  const [syncedUserQ, setSyncedUserQ] = useState(userQ);
-  if (userQ !== syncedUserQ) {
-    setSyncedUserQ(userQ);
-    if (userQ || userSearchText.trim().length >= 2) setUserSearchText(userQ ?? "");
-  }
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const text = userSearchText.trim();
-      const validQ = text.length >= 2 ? text.slice(0, 50) : undefined;
-      if ((validQ ?? "") === (userQ ?? "")) return;
-      setParams((current) => {
-        const next = new URLSearchParams(current);
-        next.delete("uq");
-        if (validQ) next.set("uq", validQ);
-        next.set("upage", "0");
-        return next;
-      }, { replace: true });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [userSearchText, userQ, setParams]);
+  const [userSearchText, setUserSearchText] = useDebouncedSearchParam("uq", "upage");
 
   const hasUserFilters = userCityCode !== undefined || userQ !== undefined;
   const userPages = Math.max(1, users.totalPages);

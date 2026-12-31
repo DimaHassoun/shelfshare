@@ -12,6 +12,7 @@ import useClickOutside from "../../hooks/useClickOutside.ts";
 import styles from "./Sidebar.module.css";
 import type { ShelfSummary } from "../../types/shelfSummary.ts";
 import { focusAfterRemoval } from "../../utils/focusAfterRemoval.ts";
+import useRenameShelf from "../../hooks/useRenameShelf.ts";
 
 type Props = {
     onClick?: () => void;
@@ -26,6 +27,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
     const [editDelMenu, setEditDelMenu] = useState<{ shelf: ShelfSummary; x: number; y: number; trigger: HTMLElement } | null>(null);
     const [editingShelf, setEditingShelf] = useState<ShelfSummary | null>(null);
     const [shelfToDelete, setShelfToDelete] = useState<ShelfSummary | null>(null);
+    const renameShelf = useRenameShelf(() => setEditingShelf(null));
     const shelfMenuRef = useClickOutside<HTMLDivElement>(editDelMenu !== null, () => setEditDelMenu(null));
 
     // A refresh that failed after an earlier success keeps the old list on screen; say so.
@@ -205,7 +207,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
                 >
                     <AddOrEditShelf
                         shelf={editingShelf}
-                        onSave={editShelf}
+                        onSave={(name) => renameShelf(editingShelf.id, name)}
                         onCancel={() => setEditingShelf(null)}
                     />
                 </Modal>
