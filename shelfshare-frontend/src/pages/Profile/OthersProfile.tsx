@@ -13,6 +13,7 @@ import type { PublicUserDto } from "../../api/dto.ts";
 import { useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
 import { formatCity, formatFullName } from "../../utils/profileText.ts";
+import useAnnounce from "../../hooks/useAnnounce.ts";
 
 type Loaded = { username: string; profile: PublicUserDto | null; error: UiError | null };
 
@@ -36,6 +37,7 @@ export default function OthersProfile() {
         return () => controller.abort();
     }, [username, isSelf]);
 
+    useAnnounce(!isSelf && loaded?.username !== username ? "Loading profile…" : "");
     if (isSelf) return <Navigate to="/settings/privacy" replace />;
 
     const current = loaded?.username === username ? loaded : null;
