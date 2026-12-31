@@ -39,6 +39,7 @@ import AppErrorBoundary from './components/ErrorFallback/AppErrorBoundary.tsx'
 import Tamplet from './components/Tamplet/Tamplet.tsx'
 //route guards
 import RequireAuth, { RedirectIfAuthenticated } from './components/RequireAuth/RequireAuth.tsx'
+import ShelfShareBook from './components/FlipBook/ShelfShareBook.tsx';
 
 // A 401 from any protected request means the session is gone: wipe the store and show the login page.
 // The toast says why, but only for a user who was really logged in (parallel 401s would repeat it).
@@ -88,6 +89,7 @@ const Router = createBrowserRouter([
                   { path: "shelves/:shelfId", element: <FullShelfPage />, handle: { title: "Shelf" } },
                   { path: "users/:username", element: <UserLibraryPage />, handle: { title: ({ username }: { username?: string }) => `${username}'s library` } },
                   { path: "users/:username/profile", element: <OthersProfile />, handle: { title: ({ username }: { username?: string }) => `${username}'s profile` } },
+                  { path: "guide-page", element: <ShelfShareBook />, handle: { title: "Guide" } },
 
                   {
                     path: "settings",

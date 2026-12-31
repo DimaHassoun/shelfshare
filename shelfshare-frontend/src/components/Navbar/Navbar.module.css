@@ -150,7 +150,7 @@
 /* ---------- Responsive ---------- */
 
 /* Tablets / small laptops */
-@media (max-width: 900px) {
+@media (max-width: 990px) {
     .left {
         gap: 10px;
     }
@@ -169,7 +169,7 @@
     }
 
     .links {
-        gap: 50px;
+        gap: 40px;
     }
 }
 
@@ -218,6 +218,10 @@
 
     .right {
         gap: 6px;
+    }
+
+    .links {
+        gap: 30px;
     }
 }
 
