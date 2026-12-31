@@ -2,7 +2,7 @@ import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react"
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, EllipsisVertical } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
-import { loadOwnShelves, selectOwnShelves, updateOwnShelf, deleteOwnShelf } from "../../Store/sliceOwnShelves.ts";
+import { loadOwnShelves, selectOwnShelves, deleteOwnShelf } from "../../Store/sliceOwnShelves.ts";
 import { getUiErrorMessage } from "../../api/http.ts";
 import AddOrEditShelf from "../AddOrEditShelf/AddOrEditShelf.tsx";
 import ConfirmationMessage from "../ConfirmationMessage/ConfirmationMessage.tsx";
@@ -80,18 +80,6 @@ export default function OwnShelvesNav({ onClick }: Props) {
             return;
         }
         setShelfToDelete(shelf);
-    }
-
-    /** Rejects with an Error whose message the form shows inline (for example a duplicate name). */
-    async function editShelf(name: string) {
-        if (!editingShelf) return;
-        try {
-            await dispatch(updateOwnShelf({ id: editingShelf.id, name })).unwrap();
-        } catch (saveError) {
-            throw new Error(getUiErrorMessage(saveError), { cause: saveError });
-        }
-        notifyToast("Shelf name updated successfully.");
-        setEditingShelf(null);
     }
 
     async function confirmDelete() {

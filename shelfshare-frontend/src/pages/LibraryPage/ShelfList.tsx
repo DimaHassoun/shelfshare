@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import useIsPhone, { MAX_PHONE_ROWS } from "../../hooks/useIsPhone.ts";
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import { fetchShelfBooks } from "../../api/booksShelfApi.ts";

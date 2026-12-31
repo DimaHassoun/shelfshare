@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import styles from "./DiscoverPage.module.css";
 import UserLibCard from "../../components/UserLibCard/UserLibCard.tsx";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
@@ -13,7 +13,7 @@ import {
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 import { genreOptions } from "../../types/genres.ts";
 import { parseBookListQuery } from "../../utils/bookListQuery.ts";
-import { buildCityOptions, findCityOption } from "../../utils/cityOptions.ts";
+import { buildCityOptions } from "../../utils/cityOptions.ts";
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPages.ts";
 import type { Shelf } from "../../types/shelf.ts";
@@ -96,33 +96,16 @@ export default function ComponentDiscover() {
   }
 
   const [searchText, setSearchText] = useDebouncedSearchParam("q", "page");
-
-  // City text: must resolve to a listed city before it becomes a filter.
-  const [cityText, setCityText] = useState("");
-  const [syncedCity, setSyncedCity] = useState("");
-  const cityKey = `${cityCode ?? ""}|${cityOptions.length}`;
-  if (cityKey !== syncedCity) {
-    setSyncedCity(cityKey);
-    if (cityCode === undefined) setCityText("");
-    else {
-      const option = cityOptions.find((o) => o.code === cityCode);
-      if (option) setCityText(option.label);
-    }
-  }
-  function onCityTextChange(text: string) {
-    setCityText(text);
-    if (!text.trim()) {
-      updateBookParams((next) => next.delete("city"));
-      return;
-    }
-    const match = findCityOption(cityOptions, text);
-    if (match && match.code !== cityCode) updateBookParams((next) => next.set("city", String(match.code)));
-  }
+  const bookCity = useCityFilter(cityCode, cityOptions, (code) =>
+    updateBookParams((next) => {
+      if (code === undefined) next.delete("city");
+      else next.set("city", String(code));
+    }));
 
   const hasFilters = Boolean(q || status || genre || cityCode !== undefined);
   function clearFilters() {
     setSearchText("");
-    setCityText("");
+    bookCity.reset();
     updateBookParams((next) => {
       next.delete("q");
       next.delete("status");
@@ -219,8 +202,8 @@ export default function ComponentDiscover() {
             <span>City</span>
             <input
               list="discover-city-options"
-              value={cityText}
-              onChange={(event) => onCityTextChange(event.target.value)}
+              value={bookCity.text}
+              onChange={(event) => bookCity.onTextChange(event.target.value)}
               placeholder="Any city"
               autoComplete="off"
             />
