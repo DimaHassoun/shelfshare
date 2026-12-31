@@ -119,7 +119,8 @@ export default function OthersProfile() {
                         valueLabel="Instagram (not verified)"
                         description={instagram ? "Visitors can message the user on Instagram." : "People can still contact the user about a book."}
                         action={instagram ? (
-                            <a href={toInstagramUrl(instagram)} target="_blank" rel="noopener noreferrer">Open</a>
+                            <a href={toInstagramUrl(instagram)} target="_blank" rel="noopener noreferrer"
+                                aria-label={`Open @${instagram} on Instagram`}>Open</a>
                         ) : undefined}
                         icon={<FaInstagram />}
                     />

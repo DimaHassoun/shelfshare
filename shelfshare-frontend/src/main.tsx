@@ -35,7 +35,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage/ForgotPasswordPage.ts
 import ResetPasswordPage from './pages/ResetPasswordPage/ResetPasswordPage.tsx'
 import ErrorFallback from './components/ErrorFallback/ErrorFallback.tsx'
 import AppErrorBoundary from './components/ErrorFallback/AppErrorBoundary.tsx'
-
+import AccessibilityPage from './pages/AccessibilityPage/AccessibilityPage.tsx'
 import Tamplet from './components/Tamplet/Tamplet.tsx'
 //route guards
 import RequireAuth, { RedirectIfAuthenticated } from './components/RequireAuth/RequireAuth.tsx'
@@ -109,6 +109,7 @@ const Router = createBrowserRouter([
       // Public recovery pages: outside both guards, so a reset link works in any state.
       { path: "forgot-password", element: <ForgotPasswordPage />, handle: { title: "Forgot password" } },
       { path: "reset-password", element: <ResetPasswordPage />, handle: { title: "Reset password" } },
+      { path: "accessibility", element: <AccessibilityPage />, handle: { title: "Accessibility" } },
       // Any unknown URL goes to /login (a signed-in user is then sent on to /library).
       { path: "*", element: <Navigate to="/login" replace /> },
     ],

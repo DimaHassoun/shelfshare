@@ -2,7 +2,7 @@
 //import
 import { useSelector } from "react-redux";
 import { selectIsSidbarCollapsed } from "../../Store/sliceSideBar.ts";
-import { Outlet } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 //other components
 import Navbar from "../Navbar/Navbar.tsx";
 import Sidebar from "../Sidebar/Sidebar.tsx";
@@ -39,6 +39,9 @@ export default function TampletPage() {
         <main id="main-content" tabIndex={-1} className={`${styles.box} ${styles.content}`}>
           <DemoCredentialsNotice />
           <Outlet />
+          <p style={{ marginTop: "2rem", textAlign: "center" }}>
+            <Link to="/accessibility" style={{ color: "inherit" }}>Accessibility statement</Link>
+          </p>
         </main>
       </div>
     </section>

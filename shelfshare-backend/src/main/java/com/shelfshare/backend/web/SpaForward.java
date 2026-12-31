@@ -18,7 +18,8 @@ class SpaForward {
             "/library", "/discover",
             "/shelves/{shelfId}",
             "/users/{username}", "/users/{username}/profile",
-            "/settings", "/settings/profile", "/settings/privacy", "/guide-page"
+            "/settings", "/settings/profile", "/settings/privacy", 
+            "/guide-page", "/accessibility"
     })
     String forward() {
         return "forward:/index.html";

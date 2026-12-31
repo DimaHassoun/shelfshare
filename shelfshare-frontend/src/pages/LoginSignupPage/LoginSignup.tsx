@@ -202,6 +202,7 @@ function LoginSignUp() {
 					{isSubmitting ? <Spinner size={16} /> : <ArrowRight size={17} />}
 				</button>
 				<DemoStartButton />
+				<Link to="/accessibility" className={styles.forgotLink}>Accessibility statement</Link>
 			</form>
 			<PendingDeletionDialog />
 		</main>
