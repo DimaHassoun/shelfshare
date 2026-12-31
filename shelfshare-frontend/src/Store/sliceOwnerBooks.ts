@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSelector, createSlice } from "@reduxjs/toolkit";
-import { toUiError, type UiError } from "../api/http.ts";
+import { toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import { fetchOwnerBooks, fetchOwnerBookCount, type BooksQuery } from "../api/bookApi.ts";
 import type { RootState } from "./store.ts";
 import type { Book } from "../types/book.ts";
@@ -27,7 +27,6 @@ type State = {
   listQuery: BooksQuery | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 
 const initialState: State = {
   total: null, status: "idle", requestId: null, error: null,

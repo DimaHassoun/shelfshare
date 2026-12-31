@@ -8,12 +8,11 @@ import { getFieldErrorMessages, toUiError } from "../../api/http.ts";
 import { getPasswordError } from "../../types/users.ts";
 import { notifyToast } from "../../utils/toastEvents.ts";
 import styles from "../LoginSignupPage/LoginSignup.module.css";
-import FormField from "../../components/FormField/FormField.tsx";
+import PasswordField from "../../components/FormField/PasswordField.tsx";
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
   // The token comes from the link fragment (#token=...). It is read once into memory.
-  const [showPassword, setShowPassword] = useState(false);
   const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "");
   const [newPassword, setNewPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -63,18 +62,12 @@ export default function ResetPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit}>
           <div className={styles.fields}>
-            <FormField label="New password" type={showPassword ? "text" : "password"} required placeholder="********"
+            <PasswordField label="New password" required placeholder="********"
               maxLength={128} autoComplete="new-password" hint="At least 12 characters"
               value={newPassword} disabled={isSaving}
               error={error?.field === "password" ? error.message : undefined}
-              onChange={(event) => { setNewPassword(event.target.value); setError(null); }}
-              action={
-                <button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((visible) => !visible)}>
-                  {showPassword ? "Hide" : "Show"}
-                </button>
-              } />
-            <FormField label="Repeat the new password" type={showPassword ? "text" : "password"} required placeholder="********"
+              onChange={(event) => { setNewPassword(event.target.value); setError(null); }} />
+            <PasswordField label="Repeat the new password" required placeholder="********"
               maxLength={128} autoComplete="new-password" value={confirm} disabled={isSaving}
               error={error?.field === "confirm" ? error.message : undefined}
               onChange={(event) => { setConfirm(event.target.value); setError(null); }} />

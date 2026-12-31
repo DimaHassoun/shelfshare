@@ -8,6 +8,7 @@ import {
 import VisitedLibraryHeader from "./VisitedLibraryHeader.tsx";
 import ShelfList from "./ShelfList.tsx";
 import styles from "./ComponentLibraryPage.module.css";
+import useAnnounce from "../../hooks/useAnnounce.ts";
 
 export default function UserLibraryPage() {
   const { username: usernameParam = "" } = useParams();
@@ -27,6 +28,7 @@ export default function UserLibraryPage() {
     return () => { request.abort(); };
   }, [dispatch, username, isSelf]);
 
+  useAnnounce(!isSelf && (status === "idle" || status === "loading") ? "Loading library…" : "");
   // Your own library is /library (a closed own library would otherwise answer 404 here).
   if (isSelf) return <Navigate to="/library" replace />;
 

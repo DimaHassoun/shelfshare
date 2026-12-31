@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import useIsPhone, { MAX_PHONE_ROWS } from "../../hooks/useIsPhone.ts";
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import { fetchShelfBooks } from "../../api/booksShelfApi.ts";
 import type { Book } from "../../types/book.ts";
 import type { ShelfSummary } from "../../types/shelfSummary.ts";
 import styles from "./ComponentLibraryPage.module.css";
+import Pager from "../../components/Pager/Pager.tsx";
 
 type Props = {
   shelves: ShelfSummary[];
@@ -72,19 +72,7 @@ export default function ShelfList({ shelves, isLoaded, isOwner = false }: Props)
           total={previews[shelf.id]?.total}
         />
       ))}
-      {pageCount > 1 && (
-        <nav className={styles.pager} aria-label="Shelf pages">
-          <button type="button" disabled={currentPage === 0} aria-label="Previous page"
-            onClick={() => setPage(currentPage - 1)}>
-            <ArrowLeft size={16} />
-          </button>
-          <span>Page {currentPage + 1} of {pageCount}</span>
-          <button type="button" disabled={currentPage >= pageCount - 1} aria-label="Next page"
-            onClick={() => setPage(currentPage + 1)}>
-            <ArrowRight size={16} />
-          </button>
-        </nav>
-      )}
+      <Pager className={styles.pager} label="Shelf pages" page={currentPage} totalPages={pageCount} onPageChange={setPage} />
     </div>
   );
 }

@@ -35,10 +35,11 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage/ForgotPasswordPage.ts
 import ResetPasswordPage from './pages/ResetPasswordPage/ResetPasswordPage.tsx'
 import ErrorFallback from './components/ErrorFallback/ErrorFallback.tsx'
 import AppErrorBoundary from './components/ErrorFallback/AppErrorBoundary.tsx'
-
+import AccessibilityPage from './pages/AccessibilityPage/AccessibilityPage.tsx'
 import Tamplet from './components/Tamplet/Tamplet.tsx'
 //route guards
 import RequireAuth, { RedirectIfAuthenticated } from './components/RequireAuth/RequireAuth.tsx'
+import ShelfShareBook from './components/FlipBook/ShelfShareBook.tsx';
 
 // A 401 from any protected request means the session is gone: wipe the store and show the login page.
 // The toast says why, but only for a user who was really logged in (parallel 401s would repeat it).
@@ -88,6 +89,7 @@ const Router = createBrowserRouter([
                   { path: "shelves/:shelfId", element: <FullShelfPage />, handle: { title: "Shelf" } },
                   { path: "users/:username", element: <UserLibraryPage />, handle: { title: ({ username }: { username?: string }) => `${username}'s library` } },
                   { path: "users/:username/profile", element: <OthersProfile />, handle: { title: ({ username }: { username?: string }) => `${username}'s profile` } },
+                  { path: "guide-page", element: <ShelfShareBook />, handle: { title: "Guide" } },
 
                   {
                     path: "settings",
@@ -107,6 +109,7 @@ const Router = createBrowserRouter([
       // Public recovery pages: outside both guards, so a reset link works in any state.
       { path: "forgot-password", element: <ForgotPasswordPage />, handle: { title: "Forgot password" } },
       { path: "reset-password", element: <ResetPasswordPage />, handle: { title: "Reset password" } },
+      { path: "accessibility", element: <AccessibilityPage />, handle: { title: "Accessibility" } },
       // Any unknown URL goes to /login (a signed-in user is then sent on to /library).
       { path: "*", element: <Navigate to="/login" replace /> },
     ],

@@ -1,0 +1,62 @@
+.field {
+  display: grid;
+  gap: var(--field-gap, 8px);
+  color: var(--color-text-secondary);
+  font: var(--field-label-font, 700 0.75rem Arial, sans-serif);
+  letter-spacing: 0.02em;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--field-padding, 14px 15px);
+  color: var(--color-primary);
+  background: var(--field-background, var(--color-surface-bright));
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--field-radius, 2px);
+  outline: none;
+  font: var(--field-input-font, inherit);
+}
+
+.field input:focus {
+  border-color: var(--color-border-accent);
+  box-shadow: 0 0 0 3px oklch(0.68 0.092 83 / 0.12);
+}
+
+.field input::placeholder {
+  color: oklch(0.55 0.021 64);
+}
+
+.withAction {
+  position: relative;
+  display: block;
+}
+
+.withAction input {
+  padding-inline-end: 62px;
+}
+
+.withAction button {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 12px;
+  transform: translateY(-50%);
+  padding: 3px;
+  color: var(--color-text-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: 700 0.72rem Arial, sans-serif;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.error {
+  color: var(--field-error-color, var(--color-danger));
+  font-size: 0.7rem;
+  font-weight: 400;
+}

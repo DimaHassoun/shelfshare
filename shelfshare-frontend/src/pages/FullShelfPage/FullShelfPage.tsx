@@ -1,6 +1,6 @@
 
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, MoreHorizontal, Pencil, Plus } from "lucide-react";
+import { MoreHorizontal, Pencil, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
@@ -12,7 +12,7 @@ import ShelfFilterBar from "./ShelfFilterBar.tsx";
 import type { ShelfIdBrand, UserIdBrand } from "../../types/brand.ts";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
-import { loadOwnShelves, selectOwnShelves, updateOwnShelf } from "../../Store/sliceOwnShelves.ts";
+import { loadOwnShelves, selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 import {
   loadShelfBooks, selectShelfBooks, selectShelfBooksError, selectShelfBooksStatus,
   selectShelfBooksPage,
@@ -25,8 +25,6 @@ import {
 import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPages.ts";
 import useAddBookModal from "../../hooks/useAddBookModal.ts";
 import useClickOutside from "../../hooks/useClickOutside.ts";
-import { getUiErrorMessage } from "../../api/http.ts";
-import { notifyToast } from "../../utils/toastEvents.ts";
 
 import styles from "./FullShelfPage.module.css";
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
@@ -36,6 +34,9 @@ import { parseBookListQuery } from "../../utils/bookListQuery.ts"
 
 import { fetchShelf } from "../../api/shelvesApi.ts";
 import type { Shelf } from "../../types/shelf.ts";
+import useDebouncedSearchParam from "../../hooks/useDebouncedSearchParam.ts";
+import useRenameShelf from "../../hooks/useRenameShelf.ts";
+import Pager from "../../components/Pager/Pager.tsx";
 
 /** Displays one shelf, or (route "all-books") every book the current user owns. */
 export default function FullShelfPage() {
@@ -52,6 +53,7 @@ export default function FullShelfPage() {
   const [isShelfEditOpen, setIsShelfEditOpen] = useState(false);
   const settingsMenuRef = useClickOutside<HTMLDivElement>(isSettingsOpen, () => setIsSettingsOpen(false));
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const renameShelf = useRenameShelf(() => setIsShelfEditOpen(false));
 
   // Load the requested shelf, the user's shelves, and the books to display.
   const ownShelves = useAppSelector(selectOwnShelves);
@@ -90,28 +92,7 @@ export default function FullShelfPage() {
 
   const [isRefineOpen, setIsRefineOpen] = useState(false);
 
-  const [searchText, setSearchText] = useState(urlQuery.q ?? "");
-  const [syncedQ, setSyncedQ] = useState(urlQuery.q);
-  if (urlQuery.q !== syncedQ) {
-    setSyncedQ(urlQuery.q);
-    // keep what the user typed when the URL has no q because the text is still under 2 characters.
-    if (urlQuery.q || searchText.trim().length >= 2) setSearchText(urlQuery.q ?? "");
-  }
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const nextQ = searchText.trim();
-      const validQ = nextQ.length >= 2 ? nextQ.slice(0, 50) : undefined;
-      if ((validQ ?? "") === (urlQuery.q ?? "")) return;
-
-      const next = new URLSearchParams(searchParams);
-      next.delete("q");
-      if (validQ) next.set("q", validQ);
-      next.set("page", "0");
-      setSearchParams(next, { replace: true });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [searchText, urlQuery.q, searchParams, setSearchParams]);
+  const [searchText, setSearchText] = useDebouncedSearchParam("q", "page");
 
   useEffect(() => {
     const apiQuery: Partial<BookListQuery> = {
@@ -327,27 +308,12 @@ export default function FullShelfPage() {
       </div>
 
       {/* Pagination is only needed when the rows span more than one page. */}
-      {serverTotalPages > 1 && (
-        <nav className={styles.pagination} aria-label="Shelf rows pages">
-          <button type="button" onClick={() => {
-            const next = Math.max(0, urlQuery.page - 1);
-            const nextParams = new URLSearchParams(searchParams);
-            nextParams.set("page", String(next));
-            setSearchParams(nextParams);
-          }} disabled={urlQuery.page === 0} aria-label="Previous page">
-            <ArrowLeft size={16} />
-          </button>
-          <span>Page {urlQuery.page + 1} of {serverTotalPages}</span>
-          <button type="button" onClick={() => {
-            const next = Math.min(serverTotalPages - 1, urlQuery.page + 1);
-            const nextParams = new URLSearchParams(searchParams);
-            nextParams.set("page", String(next));
-            setSearchParams(nextParams);
-          }} disabled={urlQuery.page >= serverTotalPages - 1} aria-label="Next page">
-            <ArrowRight size={16} />
-          </button>
-        </nav>
-      )}
+      <Pager className={styles.pagination} label="Shelf rows pages" page={urlQuery.page} totalPages={serverTotalPages}
+        onPageChange={(page) => {
+          const next = new URLSearchParams(searchParams);
+          next.set("page", String(page));
+          setSearchParams(next);
+        }} />
 
       {/* New books on the all-books route are assigned to the user's first shelf. */}
       {isAddBookOpen && isOwner && (
@@ -365,15 +331,7 @@ export default function FullShelfPage() {
         <Modal onClose={() => setIsShelfEditOpen(false)} size="wide" panelClassName={styles.bookModal} ariaLabel="Edit shelf name">
           <AddOrEditShelf
             shelf={shelf}
-            onSave={async (name) => {
-              try {
-                await dispatch(updateOwnShelf({ id: shelf.id, name })).unwrap();
-              } catch (error) {
-                throw new Error(getUiErrorMessage(error), { cause: error });
-              }
-              notifyToast("Shelf name updated.");
-              setIsShelfEditOpen(false);
-            }}
+            onSave={(name) => renameShelf(shelf.id, name)}
             onCancel={() => setIsShelfEditOpen(false)}
           />
         </Modal>

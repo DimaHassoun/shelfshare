@@ -32,7 +32,7 @@
     border-radius: 8px;
     background: var(--color-sidebar-deep);
     color: var(--color-on-primary);
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -69,7 +69,7 @@
 
 .brandName {
     font-family: var(--font-display);
-    font-size: 19px;
+    font-size: 1.1875rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--color-text-primary);
@@ -95,7 +95,7 @@
     border-radius: 9px;
     background: oklch(0.95 0.025 78);
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.18s ease, color 0.18s ease;
@@ -124,7 +124,7 @@
     border-radius: 999px;
     background: transparent;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
     transition: background-color 0.18s ease;
@@ -150,13 +150,13 @@
 /* ---------- Responsive ---------- */
 
 /* Tablets / small laptops */
-@media (max-width: 900px) {
+@media (max-width: 990px) {
     .left {
         gap: 10px;
     }
 
     .brandName {
-        font-size: 17px;
+        font-size: 1.0625rem;
     }
 
     .linkButton {
@@ -169,7 +169,7 @@
     }
 
     .links {
-        gap: 50px;
+        gap: 40px;
     }
 }
 
@@ -187,12 +187,12 @@
     }
 
     .brandName {
-        font-size: 16px;
+        font-size: 1rem;
     }
 
     .toggleButton {
         padding: 7px 10px;
-        font-size: 15px;
+        font-size: 0.9375rem;
     }
 
     .linkButton {
@@ -218,6 +218,10 @@
 
     .right {
         gap: 6px;
+    }
+
+    .links {
+        gap: 30px;
     }
 }
 
@@ -290,7 +294,7 @@
 @media (max-width: 360px) {
     .toggleButton {
         padding: 6px 8px;
-        font-size: 14px;
+        font-size: 0.875rem;
     }
 
     .logoBox {

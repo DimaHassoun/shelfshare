@@ -12,6 +12,7 @@ import Spinner from "../../components/Spinner/Spinner.tsx";
 import FormField from "../../components/FormField/FormField.tsx";
 import DemoStartButton from "../../components/DemoStartButton/DemoStartButton.tsx";
 import SignupNotice from "../../components/SignupNotice/SignupNotice.tsx";
+import PasswordField from "../../components/FormField/PasswordField.tsx";
 
 type AuthMode = "login" | "signup";
 type FieldName = "firstName" | "lastName" | "username" | "email" | "password";
@@ -31,7 +32,6 @@ function LoginSignUp() {
 	const location = useLocation();
 	const dispatch = useAppDispatch();
 
-	const [showPassword, setShowPassword] = useState(false);
 	const [errors, setErrors] = useState<FieldErrors>({});
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [formError, setFormError] = useState("");
@@ -187,16 +187,10 @@ function LoginSignUp() {
 					)}
 					<FormField label="Email" name="email" required placeholder="you@example.com" type="email" autoComplete="email"
 						maxLength={254} error={errors.email} onChange={() => clearError("email")} />
-					<FormField label="Password" name="password" required placeholder="********" maxLength={128}
-						type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"}
+					<PasswordField label="Password" name="password" required placeholder="********" maxLength={128}
+						autoComplete={isSignup ? "new-password" : "current-password"}
 						hint={isSignup ? "At least 12 characters: English letters, numbers, spaces and symbols" : undefined}
-						error={errors.password} onChange={() => clearError("password")}
-						action={
-							<button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
-								onClick={() => setShowPassword((visible) => !visible)}>
-								{showPassword ? "Hide" : "Show"}
-							</button>
-						} />
+						error={errors.password} onChange={() => clearError("password")} />
 					{!isSignup && <Link to="/forgot-password" className={styles.forgotLink}>Forgot password?</Link>}
 					{formError && <p className={styles.errorMessage} role="alert">{formError}</p>}
 				</div>
@@ -208,6 +202,7 @@ function LoginSignUp() {
 					{isSubmitting ? <Spinner size={16} /> : <ArrowRight size={17} />}
 				</button>
 				<DemoStartButton />
+				<Link to="/accessibility" className={styles.forgotLink}>Accessibility statement</Link>
 			</form>
 			<PendingDeletionDialog />
 		</main>

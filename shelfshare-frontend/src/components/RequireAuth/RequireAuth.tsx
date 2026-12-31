@@ -2,9 +2,11 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthStatus } from "../../Store/sliceAuth.ts";
 import SessionUnavailable from "../SessionUnavailable/SessionUnavailable.tsx";
+import useAnnounce from "../../hooks/useAnnounce.ts";
 
 /** Shown while the startup session check is running, so no page flashes before the answer. */
 function CheckingSession() {
+  useAnnounce("Loading…");
   return <main aria-busy="true"><p>Loading…</p></main>;
 }
 

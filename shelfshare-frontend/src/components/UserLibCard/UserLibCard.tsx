@@ -6,15 +6,14 @@ import type { UserCardDto } from "../../api/dto.ts";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
 //styles
 import styles from "./UserLibCard.module.css";
+import { formatCity, formatFullName } from "../../utils/profileText.ts";
 
 type Props = { card: UserCardDto };
 
 /** One library in Discover. Everything shown comes from the server card; a missing field is absent. */
 export default function UserLibCard({ card }: Props) {
-  const fullName = [card.firstName, card.lastName].filter(Boolean).join(" ") || card.username;
-  const city = card.cityNameEn
-    ? `${card.cityNameEn}${card.cityNameHe ? ` · ${card.cityNameHe}` : ""}`
-    : "Location not shared";
+  const fullName = formatFullName(card);
+  const city = formatCity(card) ?? "Location not shared";
 
   return (
     <article className={styles.discoveryCard}>

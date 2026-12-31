@@ -4,8 +4,10 @@ import Modal from "../Modal/Modal.tsx";
 import useAppConfig from "../../hooks/useAppConfig.ts";
 import { formatGracePeriod } from "../../utils/accountDeletion.ts";
 import styles from "./DeleteAccountDialog.module.css";
+import PasswordField from "../FormField/PasswordField.tsx";
+import { getUiErrorMessage } from "../../api/http.ts";
 
-/** onConfirm may reject with an Error whose message is safe to show: it is displayed inline. */
+/** onConfirm may reject with a UiError: its message is displayed inline. */
 type Props = {
   onConfirm: (password: string) => Promise<void>;
   onCancel: () => void;
@@ -29,7 +31,7 @@ export default function DeleteAccountDialog({ onConfirm, onCancel }: Props) {
     try {
       await onConfirm(password);
     } catch (confirmError) {
-      setError(confirmError instanceof Error ? confirmError.message : "Something went wrong on our side.");
+      setError(getUiErrorMessage(confirmError));
     } finally {
       setIsDeleting(false);
     }
@@ -49,21 +51,10 @@ export default function DeleteAccountDialog({ onConfirm, onCancel }: Props) {
           Your account is hidden right away and permanently deleted after {gracePeriod}, together with
           your shelves, books and profile. You can cancel at any time before then.
         </p>
-        <label className={styles.label} htmlFor="delete-account-password">Confirm with your password</label>
-        <input
-          id="delete-account-password"
-          className={styles.input}
-          type="password"
-          autoComplete="current-password"
-          maxLength={128}
-          value={password}
-          disabled={isDeleting}
-          onChange={(event) => { setPassword(event.target.value); if (error) setError(""); }}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "delete-account-error" : undefined}
-          autoFocus
-        />
-        {error && <p id="delete-account-error" className={styles.error} role="alert">{error}</p>}
+        <PasswordField fieldClassName={styles.passwordInput} label="Confirm with your password" toggleName="password"
+          autoComplete="current-password" maxLength={128} autoFocus
+          value={password} readOnly={isDeleting} error={error || undefined}
+          onChange={(event) => { setPassword(event.target.value); setError(""); }} />
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onCancel} disabled={isDeleting}>Cancel</button>
           <button type="submit" className={styles.deleteButton} disabled={isDeleting}>Delete my account</button>

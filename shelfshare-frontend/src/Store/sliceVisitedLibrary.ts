@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { toUiError, type UiError } from "../api/http.ts";
+import { toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import { fetchPublicUser } from "../api/publicUserApi.ts";
 import { fetchShelvesOfUser } from "../api/shelvesApi.ts";
 import type { PublicUserDto } from "../api/dto.ts";
@@ -18,7 +18,6 @@ type State = {
   error: UiError | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 const initialState: State = { username: null, requestId: null, status: "idle", profile: null, shelves: [], error: null };
 
 /** Loads the public profile and the shelves of another user. 404 means missing, closed or pending deletion. */

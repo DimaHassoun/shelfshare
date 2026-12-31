@@ -9,7 +9,7 @@
   padding: 0.4em 0.7em;
   border-radius: 12px;
   color: white;
-  font-size: clamp(9px, 9cqi, 12px); /* Follows the card width */
+  font-size: clamp(0.5625rem, 9cqi, 0.75rem); /* Follows the card width */
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.02em;
@@ -35,11 +35,11 @@
     left: 8px;
     bottom: 8px;
     padding: 5px 9px;
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 
   .display {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 }
 
@@ -48,10 +48,10 @@
     left: 6px;
     bottom: 6px;
     padding: 4px 7px;
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 
   .display {
-    font-size: 8px;
+    font-size: 0.5rem;
   }
 }

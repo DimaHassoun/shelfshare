@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BookOpen } from "lucide-react";
+import { Link } from "react-router-dom";
 import styles from "../../pages/LoginSignupPage/LoginSignup.module.css";
 
 type Props = { title: ReactNode; lede: string; children: ReactNode };
@@ -20,7 +21,10 @@ export default function AuthShell({ title, lede, children }: Props) {
           <p className={styles.authLede}>{lede}</p>
         </div>
       </section>
-      <div className={styles.authCard}>{children}</div>
+      <div className={styles.authCard}>
+        {children}
+        <Link to="/accessibility" className={styles.forgotLink}>Accessibility statement</Link>
+      </div>
     </main>
   );
 }

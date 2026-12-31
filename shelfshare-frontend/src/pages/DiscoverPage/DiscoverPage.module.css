@@ -10,7 +10,7 @@
     align-items: center;
     gap: 7px;
     color: var(--color-eyebrow);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -42,7 +42,7 @@
 .heading {
     margin-top: 13px;
     font-family: var(--font-display);
-    font-size: clamp(22px, 5.7vw, 52px);
+    font-size: clamp(1.375rem, 5.7vw, 3.25rem);
     line-height: 0.98;
     letter-spacing: -0.04em;
 }
@@ -116,7 +116,7 @@
 .searchTop h2 {
     margin-top: 4px;
     font-family: var(--font-display);
-    font-size: 27px;
+    font-size: 1.6875rem;
 }
 
 .filterToggle {
@@ -127,7 +127,7 @@
     border: 0;
     background: transparent;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -160,12 +160,12 @@
     border-radius: 8px;
     background: var(--color-surface-bright);
     color: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 .filterControl>span {
     color: var(--color-text-subtle);
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -212,7 +212,7 @@
     border: 0;
     background: transparent;
     color: var(--color-primary);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -240,12 +240,12 @@
     }
 
     .heading {
-        font-size: clamp(12px, 8vw, 26px);
+        font-size: clamp(0.75rem, 8vw, 1.625rem);
     }
 
     .introText {
         margin-top: 12px;
-        font-size: 14px;
+        font-size: 0.875rem;
     }
 
     .introBookStack {
@@ -284,7 +284,7 @@
     }
 
     .searchTop h2 {
-        font-size: 22px;
+        font-size: 1.375rem;
     }
 
     .recentSection,
@@ -315,7 +315,7 @@
     }
 
     .heading {
-        font-size: 22px;
+        font-size: 1.375rem;
     }
 
     .introBookStack {
@@ -329,7 +329,7 @@
     }
 
     .searchTop h2 {
-        font-size: 19px;
+        font-size: 1.1875rem;
     }
 }
 
@@ -403,7 +403,7 @@
 
 .sortControl > span {
     color: var(--color-text-subtle);
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -424,7 +424,7 @@
     border-radius: 8px;
     background: var(--color-surface-bright);
     color: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 .sortControl input::placeholder {

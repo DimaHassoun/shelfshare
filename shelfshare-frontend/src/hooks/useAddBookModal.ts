@@ -5,14 +5,9 @@ import { useAppDispatch, useAppSelector } from "../Store/hooks.ts";
 import type { ShelfIdBrand } from "../types/brand.ts";
 import { selectOwnShelves } from "../Store/sliceOwnShelves.ts";
 import { createBookOnShelf, placeBooksOnShelf } from "../Store/sliceBooksShelf.ts";
-import { getFieldErrorMessages, getUiErrorMessage } from "../api/http.ts";
+import { toFormError } from "../api/http.ts";
 import { notifyToast } from "../utils/toastEvents.ts";
 import type { ShelfBooksQuery } from "../api/booksShelfApi.ts";
-
-/** The first field message if the server named a field, otherwise the generic message. */
-function createErrorMessage(error: unknown): string {
-  return Object.values(getFieldErrorMessages(error))[0] ?? getUiErrorMessage(error);
-}
 
 /** Manages the add-book modal. Shelves are the server's own shelves; the owner is never sent. */
 export default function useAddBookModal(currentQuery: ShelfBooksQuery = {}, isAllBooks = false) {
@@ -37,7 +32,7 @@ export default function useAddBookModal(currentQuery: ShelfBooksQuery = {}, isAl
     try {
       await dispatch(createBookOnShelf({ shelfId, book, query: currentQuery, isAllBooks })).unwrap();
     } catch (error) {
-      throw new Error(createErrorMessage(error), { cause: error });
+      throw toFormError(error);
     }
     notifyToast("Book added to the shelf.");
     setIsAddBookOpen(false);
@@ -55,7 +50,7 @@ export default function useAddBookModal(currentQuery: ShelfBooksQuery = {}, isAl
     try {
       result = await dispatch(placeBooksOnShelf({ shelfId, bookIds, query: currentQuery, isAllBooks })).unwrap();
     } catch (error) {
-      throw new Error(getUiErrorMessage(error), { cause: error });
+      throw toFormError(error);
     }
 
     if (result.failed > 0) {

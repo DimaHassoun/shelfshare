@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import styles from "./DiscoverPage.module.css";
 import UserLibCard from "../../components/UserLibCard/UserLibCard.tsx";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
@@ -13,13 +13,16 @@ import {
 import { ALL_BOOKS_SHELF_ID } from "../../constants/shelves.ts";
 import { genreOptions } from "../../types/genres.ts";
 import { parseBookListQuery } from "../../utils/bookListQuery.ts";
-import { buildCityOptions, findCityOption } from "../../utils/cityOptions.ts";
+import { buildCityOptions } from "../../utils/cityOptions.ts";
 import ShelfRow from "../../components/ShelfRow/ShelfRow.tsx";
 import useResponsiveShelfPages from "../../hooks/useResponsiveShelfPages.ts";
 import type { Shelf } from "../../types/shelf.ts";
 import type { UserIdBrand } from "../../types/brand.ts";
 import useCityFilter from "../../hooks/useCityFilter.ts";
 import useIsPhone, { MAX_PHONE_ROWS } from "../../hooks/useIsPhone.ts";
+import useDebouncedSearchParam from "../../hooks/useDebouncedSearchParam.ts";
+import { toSearchTerm } from "../../utils/searchTerm.ts";
+import Pager from "../../components/Pager/Pager.tsx";
 
 const USER_SORTS: { value: UserSortDto; label: string }[] = [
   { value: "USERNAME", label: "Username A-Z" },
@@ -92,55 +95,17 @@ export default function ComponentDiscover() {
     }, keepPage ? undefined : { replace: false });
   }
 
-  // Search text: debounced into the URL; the render-time sync keeps back/forward working.
-  const [searchText, setSearchText] = useState(q ?? "");
-  const [syncedQ, setSyncedQ] = useState(q);
-  if (q !== syncedQ) {
-    setSyncedQ(q);
-    if (q || searchText.trim().length >= 2) setSearchText(q ?? "");
-  }
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const text = searchText.trim();
-      const validQ = text.length >= 2 ? text.slice(0, 50) : undefined;
-      if ((validQ ?? "") === (q ?? "")) return;
-      setParams((current) => {
-        const next = new URLSearchParams(current);
-        next.delete("q");
-        if (validQ) next.set("q", validQ);
-        next.set("page", "0");
-        return next;
-      }, { replace: true });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [searchText, q, setParams]);
-
-  // City text: must resolve to a listed city before it becomes a filter.
-  const [cityText, setCityText] = useState("");
-  const [syncedCity, setSyncedCity] = useState("");
-  const cityKey = `${cityCode ?? ""}|${cityOptions.length}`;
-  if (cityKey !== syncedCity) {
-    setSyncedCity(cityKey);
-    if (cityCode === undefined) setCityText("");
-    else {
-      const option = cityOptions.find((o) => o.code === cityCode);
-      if (option) setCityText(option.label);
-    }
-  }
-  function onCityTextChange(text: string) {
-    setCityText(text);
-    if (!text.trim()) {
-      updateBookParams((next) => next.delete("city"));
-      return;
-    }
-    const match = findCityOption(cityOptions, text);
-    if (match && match.code !== cityCode) updateBookParams((next) => next.set("city", String(match.code)));
-  }
+  const [searchText, setSearchText] = useDebouncedSearchParam("q", "page");
+  const bookCity = useCityFilter(cityCode, cityOptions, (code) =>
+    updateBookParams((next) => {
+      if (code === undefined) next.delete("city");
+      else next.set("city", String(code));
+    }));
 
   const hasFilters = Boolean(q || status || genre || cityCode !== undefined);
   function clearFilters() {
     setSearchText("");
-    setCityText("");
+    bookCity.reset();
     updateBookParams((next) => {
       next.delete("q");
       next.delete("status");
@@ -158,8 +123,7 @@ export default function ComponentDiscover() {
   const userPage = Number.isFinite(parsedUserPage) ? Math.min(Math.max(0, parsedUserPage), MAX_USER_PAGE_INDEX) : 0;
   const rawUserCity = Number.parseInt(params.get("ucity") ?? "", 10);
   const userCityCode = Number.isInteger(rawUserCity) && rawUserCity > 0 ? rawUserCity : undefined;
-  const rawUserQ = params.get("uq")?.trim() ?? "";
-  const userQ = rawUserQ.length >= 2 ? rawUserQ.slice(0, 50) : undefined;
+  const userQ = toSearchTerm(params.get("uq"));
 
   useEffect(() => {
     const request = dispatch(loadDiscover({
@@ -183,28 +147,7 @@ export default function ComponentDiscover() {
   const userCity = useCityFilter(userCityCode, cityOptions, (code) =>
     updateUsers({ city: code ?? null, page: 0 }));
 
-  // Username search: debounced into the URL; the render-time sync keeps back/forward working.
-  const [userSearchText, setUserSearchText] = useState(userQ ?? "");
-  const [syncedUserQ, setSyncedUserQ] = useState(userQ);
-  if (userQ !== syncedUserQ) {
-    setSyncedUserQ(userQ);
-    if (userQ || userSearchText.trim().length >= 2) setUserSearchText(userQ ?? "");
-  }
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const text = userSearchText.trim();
-      const validQ = text.length >= 2 ? text.slice(0, 50) : undefined;
-      if ((validQ ?? "") === (userQ ?? "")) return;
-      setParams((current) => {
-        const next = new URLSearchParams(current);
-        next.delete("uq");
-        if (validQ) next.set("uq", validQ);
-        next.set("upage", "0");
-        return next;
-      }, { replace: true });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [userSearchText, userQ, setParams]);
+  const [userSearchText, setUserSearchText] = useDebouncedSearchParam("uq", "upage");
 
   const hasUserFilters = userCityCode !== undefined || userQ !== undefined;
   const userPages = Math.max(1, users.totalPages);
@@ -259,8 +202,8 @@ export default function ComponentDiscover() {
             <span>City</span>
             <input
               list="discover-city-options"
-              value={cityText}
-              onChange={(event) => onCityTextChange(event.target.value)}
+              value={bookCity.text}
+              onChange={(event) => bookCity.onTextChange(event.target.value)}
               placeholder="Any city"
               autoComplete="off"
             />
@@ -339,19 +282,8 @@ export default function ComponentDiscover() {
             <div className={styles.noResults}><p>{hasFilters ? "No books match these filters." : "No books have been shared yet."}</p></div>
           )}
         </div>
-        {bookPages > 1 && (
-          <nav className={styles.pager} aria-label="Books pages">
-            <button type="button" disabled={bookPage === 0} aria-label="Previous page"
-              onClick={() => updateBookParams((next) => next.set("page", String(bookPage - 1)), true)}>
-              <ArrowLeft size={16} />
-            </button>
-            <span>Page {bookPage + 1} of {bookPages}</span>
-            <button type="button" disabled={bookPage >= bookPages - 1} aria-label="Next page"
-              onClick={() => updateBookParams((next) => next.set("page", String(bookPage + 1)), true)}>
-              <ArrowRight size={16} />
-            </button>
-          </nav>
-        )}
+        <Pager className={styles.pager} label="Books pages" page={bookPage} totalPages={bookPages}
+          onPageChange={(page) => updateBookParams((next) => next.set("page", String(page)), true)} />
       </section>
 
       <section className={styles.libraryCardsSection}>
@@ -405,17 +337,8 @@ export default function ComponentDiscover() {
             </div>
           )}
         </div>
-        {userPages > 1 && (
-          <nav className={styles.pager} aria-label="Libraries pages">
-            <button type="button" onClick={() => updateUsers({ page: userPage - 1 })} disabled={userPage === 0} aria-label="Previous page">
-              <ArrowLeft size={16} />
-            </button>
-            <span>Page {userPage + 1} of {userPages}</span>
-            <button type="button" onClick={() => updateUsers({ page: userPage + 1 })} disabled={userPage >= userPages - 1} aria-label="Next page">
-              <ArrowRight size={16} />
-            </button>
-          </nav>
-        )}
+        <Pager className={styles.pager} label="Libraries pages" page={userPage} totalPages={userPages}
+          onPageChange={(page) => updateUsers({ page })} />
       </section>
     </div>
   );

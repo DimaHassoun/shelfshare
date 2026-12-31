@@ -1,7 +1,6 @@
 .dialog {
     padding: 26px;
     color: var(--color-text-strong);
-    font-family: var(--font-display);
 }
 
 .heading {
@@ -32,13 +31,13 @@
 
 .dialog h2 {
     margin-top: 20px;
-    font-size: 23px;
+    font-size: 1.4375rem;
 }
 
 .dialog p {
     margin-top: 9px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: 0.875rem;
     line-height: 1.55;
 }
 
@@ -46,7 +45,7 @@
     display: block;
     margin-top: 18px;
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
 }
 
@@ -61,7 +60,7 @@
     background: var(--color-surface);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 .input:focus {
@@ -71,7 +70,7 @@
 .dialog .error {
     margin-top: 8px;
     color: var(--color-danger-soft);
-    font-size: 11px;
+    font-size: 0.6875rem;
 }
 
 .actions {
@@ -86,7 +85,7 @@
     padding: 10px 14px;
     border-radius: var(--radius-control);
     font: inherit;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     cursor: pointer;
 }

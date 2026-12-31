@@ -20,8 +20,7 @@ import { focusAfterRemoval } from "../../utils/focusAfterRemoval.ts";
 import { formatDate } from "../../utils/formatDate.ts";
 //styles
 import styles from "./BookDetail.module.css";
-import { getFieldErrorMessages, getUiErrorMessage } from "../../api/http.ts";
-
+import { getUiErrorMessage, toFormError } from "../../api/http.ts";
 // Props type definition
 type Props = {
   shelfId: ShelfIdBrand;
@@ -85,9 +84,7 @@ export default function BookDetail({ shelfId, book, onClose }: Props) {
     try {
       await dispatch(updateBook({ bookId: book.id, book: bookToUpdate, shelfId })).unwrap();
     } catch (saveError) {
-      // The first field message if the server named a field, otherwise the generic message.
-      const message = Object.values(getFieldErrorMessages(saveError))[0] ?? getUiErrorMessage(saveError);
-      throw new Error(message, { cause: saveError });
+      throw toFormError(saveError);
     }
     notifyToast("Book changes saved.");
     setIsEditing(false);

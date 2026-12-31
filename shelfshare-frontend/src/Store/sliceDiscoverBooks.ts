@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { toUiError, type UiError } from "../api/http.ts";
+import { toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import { fetchDiscoverBooks, type DiscoverBooksQuery } from "../api/discoverApi.ts";
 import type { Book } from "../types/book.ts";
 import type { RootState } from "./store.ts";
@@ -16,7 +16,6 @@ type State = {
   error: UiError | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 const initialState: State = { status: "idle", requestId: null, items: [], total: 0, totalPages: 0, error: null };
 
 export const loadDiscoverBooks = createAsyncThunk<Page, DiscoverBooksQuery, { rejectValue: UiError }>(

@@ -20,7 +20,7 @@
 	padding: 8px 0;
 	background: transparent;
 	color: oklch(0.43 0.05 58);
-	font-size: 12px;
+	font-size: 0.75rem;
 	text-decoration: none;
 }
 
@@ -54,7 +54,7 @@
 	gap: 6px;
 	margin-top: 20px;
 	color: oklch(0.55 0.1 58);
-	font-size: 10px;
+	font-size: 0.625rem;
 	font-weight: 700;
 	letter-spacing: .16em;
 	text-transform: uppercase;
@@ -64,14 +64,14 @@
 .profileCard h1 {
 	margin-top: 7px;
 	font-family: var(--font-display);
-	font-size: 34px;
+	font-size: 2.125rem;
 }
 
 .handle {
 	display: block;
 	margin-top: 5px;
 	color: oklch(0.5 0.04 56);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 .profileCard>p:not(.eyebrow) {
@@ -95,7 +95,7 @@
 	border-radius: 6px;
 	background: oklch(0.995 0.008 80);
 	color: inherit;
-	font: 16px;
+	font: 1rem;
 	resize: vertical;
 }
 
@@ -133,13 +133,13 @@
 .privacyTitle h2 {
 	margin-top: 8px;
 	font-family: var(--font-display);
-	font-size: 27px;
+	font-size: 1.6875rem;
 }
 
 .privacyTitle>div>p:last-child {
 	margin-top: 8px;
 	color: oklch(0.48 0.04 56);
-	font-size: 13px;
+	font-size: 0.8125rem;
 }
 
 .privacyShield {
@@ -157,13 +157,13 @@
 }
 
 .privacyRow strong {
-	font-size: 13px;
+	font-size: 0.8125rem;
 }
 
 .privacyRow p {
 	margin-top: 5px;
 	color: oklch(0.5 0.034 62);
-	font-size: 12px;
+	font-size: 0.75rem;
 	line-height: 1.45;
 }
 
@@ -208,7 +208,7 @@
 	background: transparent;
 	color: oklch(0.4 0.055 58);
 	font: inherit;
-	font-size: 11px;
+	font-size: 0.6875rem;
 	font-weight: 700;
 	cursor: pointer;
 }
@@ -228,7 +228,7 @@
 	display: grid;
 	gap: 7px;
 	color: oklch(0.47 0.035 61);
-	font-size: 10px;
+	font-size: 0.625rem;
 	font-weight: 200;
 	text-transform: uppercase;
 }
@@ -243,7 +243,7 @@
 	background: oklch(0.995 0.008 80);
 	color: inherit;
 	font: inherit;
-	font-size: 12px;
+	font-size: 0.75rem;
 	text-transform: none;
 }
 
@@ -253,7 +253,7 @@
 	border-radius: 7px;
 	background: oklch(0.38 0.065 53);
 	color: oklch(0.982 0.012 82);
-	font-size: 12px;
+	font-size: 0.75rem;
 }
 
 @media (max-width: 750px) {

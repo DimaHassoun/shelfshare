@@ -10,7 +10,7 @@
     padding: 11px 16px;
     border-radius: var(--radius-control);
     box-shadow: 0 12px 30px var(--color-shadow);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     transform: translateX(-50%);
     animation: bannerIn 0.2s ease-out;

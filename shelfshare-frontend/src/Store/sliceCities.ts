@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { CityDto } from "../api/dto.ts";
-import { toUiError, type UiError } from "../api/http.ts";
+import { toUiError, SERVER_ERROR, type UiError } from "../api/http.ts";
 import { fetchCities } from "../api/cityApi.ts";
 import type { RootState } from "./store.ts";
 
@@ -10,7 +10,6 @@ type State = {
   error: UiError | null;
 };
 
-const SERVER_ERROR: UiError = { kind: "server", message: "Something went wrong on our side." };
 const initialState: State = { items: [], status: "idle", error: null };
 
 /** Reference data: loaded once; a failed load can be retried. */

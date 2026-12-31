@@ -2,7 +2,7 @@ import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react"
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, EllipsisVertical } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
-import { loadOwnShelves, selectOwnShelves, updateOwnShelf, deleteOwnShelf } from "../../Store/sliceOwnShelves.ts";
+import { loadOwnShelves, selectOwnShelves, deleteOwnShelf } from "../../Store/sliceOwnShelves.ts";
 import { getUiErrorMessage } from "../../api/http.ts";
 import AddOrEditShelf from "../AddOrEditShelf/AddOrEditShelf.tsx";
 import ConfirmationMessage from "../ConfirmationMessage/ConfirmationMessage.tsx";
@@ -12,6 +12,7 @@ import useClickOutside from "../../hooks/useClickOutside.ts";
 import styles from "./Sidebar.module.css";
 import type { ShelfSummary } from "../../types/shelfSummary.ts";
 import { focusAfterRemoval } from "../../utils/focusAfterRemoval.ts";
+import useRenameShelf from "../../hooks/useRenameShelf.ts";
 
 type Props = {
     onClick?: () => void;
@@ -26,6 +27,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
     const [editDelMenu, setEditDelMenu] = useState<{ shelf: ShelfSummary; x: number; y: number; trigger: HTMLElement } | null>(null);
     const [editingShelf, setEditingShelf] = useState<ShelfSummary | null>(null);
     const [shelfToDelete, setShelfToDelete] = useState<ShelfSummary | null>(null);
+    const renameShelf = useRenameShelf(() => setEditingShelf(null));
     const shelfMenuRef = useClickOutside<HTMLDivElement>(editDelMenu !== null, () => setEditDelMenu(null));
 
     // A refresh that failed after an earlier success keeps the old list on screen; say so.
@@ -78,18 +80,6 @@ export default function OwnShelvesNav({ onClick }: Props) {
             return;
         }
         setShelfToDelete(shelf);
-    }
-
-    /** Rejects with an Error whose message the form shows inline (for example a duplicate name). */
-    async function editShelf(name: string) {
-        if (!editingShelf) return;
-        try {
-            await dispatch(updateOwnShelf({ id: editingShelf.id, name })).unwrap();
-        } catch (saveError) {
-            throw new Error(getUiErrorMessage(saveError), { cause: saveError });
-        }
-        notifyToast("Shelf name updated successfully.");
-        setEditingShelf(null);
     }
 
     async function confirmDelete() {
@@ -205,7 +195,7 @@ export default function OwnShelvesNav({ onClick }: Props) {
                 >
                     <AddOrEditShelf
                         shelf={editingShelf}
-                        onSave={editShelf}
+                        onSave={(name) => renameShelf(editingShelf.id, name)}
                         onCancel={() => setEditingShelf(null)}
                     />
                 </Modal>

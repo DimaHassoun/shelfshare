@@ -12,6 +12,8 @@ import { toUiError, type UiError } from "../../api/http.ts";
 import type { PublicUserDto } from "../../api/dto.ts";
 import { useAppSelector } from "../../Store/hooks.ts";
 import { selectAuthUser } from "../../Store/sliceAuth.ts";
+import { formatCity, formatFullName } from "../../utils/profileText.ts";
+import useAnnounce from "../../hooks/useAnnounce.ts";
 
 type Loaded = { username: string; profile: PublicUserDto | null; error: UiError | null };
 
@@ -35,6 +37,7 @@ export default function OthersProfile() {
         return () => controller.abort();
     }, [username, isSelf]);
 
+    useAnnounce(!isSelf && loaded?.username !== username ? "Loading profile…" : "");
     if (isSelf) return <Navigate to="/settings/privacy" replace />;
 
     const current = loaded?.username === username ? loaded : null;
@@ -61,10 +64,8 @@ export default function OthersProfile() {
     }
 
     const profile = current.profile;
-    const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || profile.username;
-    const city = profile.cityNameEn
-        ? `${profile.cityNameEn}${profile.cityNameHe ? ` · ${profile.cityNameHe}` : ""}`
-        : undefined;
+    const fullName = formatFullName(profile);
+    const city = formatCity(profile);
     const streetLine = profile.street
         ? [profile.street, profile.houseNum].filter(Boolean).join(" ")
         : undefined;
@@ -120,7 +121,8 @@ export default function OthersProfile() {
                         valueLabel="Instagram (not verified)"
                         description={instagram ? "Visitors can message the user on Instagram." : "People can still contact the user about a book."}
                         action={instagram ? (
-                            <a href={toInstagramUrl(instagram)} target="_blank" rel="noopener noreferrer">Open</a>
+                            <a href={toInstagramUrl(instagram)} target="_blank" rel="noopener noreferrer"
+                                aria-label={`Open @${instagram} on Instagram`}>Open</a>
                         ) : undefined}
                         icon={<FaInstagram />}
                     />

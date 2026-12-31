@@ -3,13 +3,14 @@ import { Link } from "react-router-dom";
 import type { PublicUserDto } from "../../api/dto.ts";
 import styles from "./ComponentLibraryPage.module.css";
 import { DEFAULT_PROFILE_IMAGE } from "../../constants/images.ts";
+import { formatCity, formatFullName } from "../../utils/profileText.ts";
 
 type Props = {
   profile: PublicUserDto;
 };
 
 export default function VisitedLibraryHeader({ profile }: Props) {
-  const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || profile.username;
+  const fullName = formatFullName(profile);
 
   return (
     <section className={styles.otherLibraryHero}>
@@ -22,9 +23,7 @@ export default function VisitedLibraryHeader({ profile }: Props) {
           <div className={styles.otherLibraryMeta}>
             <span>
               <MapPin size={15} />{" "}
-              {profile.cityNameEn
-                ? `${profile.cityNameEn}${profile.cityNameHe ? ` · ${profile.cityNameHe}` : ""}`
-                : "Location kept private"}
+              {formatCity(profile) ?? "Location kept private"}
             </span>
           </div>
         </div>

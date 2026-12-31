@@ -2,6 +2,7 @@ import { BOOKS_PAGE_SIZE, MAX_BOOKS_OFFSET, type BookListQuery, type GenreDto } 
 import { toGenreDto } from "../api/mappers.ts";
 import { genreOptions } from "../types/genres.ts";
 import type { Book } from "../types/book.ts";
+import { toSearchTerm } from "./searchTerm.ts";
 
 /** Highest page index the server accepts for the fixed page size (page * size <= 10,000). */
 export const MAX_PAGE_INDEX = Math.floor(MAX_BOOKS_OFFSET / BOOKS_PAGE_SIZE);
@@ -37,8 +38,7 @@ export function parseBookListQuery(params: URLSearchParams): ParsedBookListQuery
     try { genre = toGenreDto(genreUi); } catch { genre = undefined; }
   }
 
-  const rawQ = params.get("q")?.trim() ?? "";
-  const q = rawQ.length >= 2 ? rawQ.slice(0, 50) : undefined;
+  const q = toSearchTerm(params.get("q"));
 
   return { page, size: BOOKS_PAGE_SIZE, sort, direction, status, genre, q, statusUi, genreUi };
 }

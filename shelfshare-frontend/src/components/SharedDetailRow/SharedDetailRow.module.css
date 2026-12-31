@@ -12,16 +12,16 @@
 .shared { background: oklch(0.9 0.04 80); }
 
 .content { flex: 1; min-width: 0; }
-.content strong { font-size: 12px; }
-.content p { margin-top: 3px; color: var(--color-text-muted); font-size: 11px; }
-.status { flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.content strong { font-size: 0.75rem; }
+.content p { margin-top: 3px; color: var(--color-text-muted); font-size: 0.6875rem; }
+.status { flex: 0 0 auto; font-size: 0.625rem; font-weight: 700; text-transform: uppercase; }
 
 .valueLabel {
 	display: grid;
 	gap: 7px;
 	margin-top: 10px;
 	color: var(--color-text-subtle);
-	font-size: 10px;
+	font-size: 0.625rem;
 	font-weight: 200;
 	text-transform: uppercase;
 }
@@ -38,7 +38,7 @@
 	background: var(--color-surface-bright);
 	color: inherit;
 	font: inherit;
-	font-size: 12px;
+	font-size: 0.75rem;
 	text-transform: none;
 }
 

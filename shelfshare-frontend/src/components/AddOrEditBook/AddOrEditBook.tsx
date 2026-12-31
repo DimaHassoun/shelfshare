@@ -14,6 +14,7 @@ import {
 import { loadOwnShelves, selectOwnShelves } from "../../Store/sliceOwnShelves.ts";
 import { fetchOwnerBooks } from "../../api/bookApi.ts";
 import { toUiError, type UiError } from "../../api/http.ts";
+import { toSearchTerm } from "../../utils/searchTerm.ts";
 //my component
 import BookForm from "./BookForm.tsx";
 import ExistingBookPicker from "./ExistingBookPicker.tsx";
@@ -106,7 +107,7 @@ export default function AddOrEditBook(props: Props) {
     if (view !== "existing") return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      const q = existingSearch.trim();
+      
       setPicker((current) => ({
         ...current,
         status: current.items.length ? "succeeded" : "loading",
@@ -117,7 +118,7 @@ export default function AddOrEditBook(props: Props) {
         size: 24,
         sort: "TITLE",
         direction: "ASC",
-        q: q.length >= 2 ? q.slice(0, 50) : undefined,
+        q: toSearchTerm(existingSearch),
       }, controller.signal)
         .then((page) => {
           setPicker({

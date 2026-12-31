@@ -34,5 +34,8 @@ export default function useCityFilter(
     if (match && match.code !== cityCode) onChange(match.code);
   }
 
-  return { text, onTextChange };
+  /** Drops half-typed text that never became a filter. */
+  const reset = () => setText("");
+
+  return { text, onTextChange, reset };
 }

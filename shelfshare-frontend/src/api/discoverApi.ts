@@ -3,6 +3,7 @@ import { toBook } from "./mappers.ts";
 import { DISCOVER_BOOKS_PAGE_SIZE } from "./dto.ts";
 import type { BookListQuery, BookResponseDto, PageDto, UserCardDto, UserSortDto } from "./dto.ts";
 import type { Book } from "../types/book.ts";
+import { toSearchTerm } from "../utils/searchTerm.ts";
 
 export type DiscoverQuery = { page: number; size: number; sort: UserSortDto; cityCode?: number; q?: string };
 
@@ -14,8 +15,8 @@ export function fetchDiscoverPage(query: DiscoverQuery, signal?: AbortSignal): P
     sort: query.sort,
   });
   if (query.cityCode !== undefined) params.set("cityCode", String(query.cityCode));
-  const q = query.q?.trim();
-  if (q && q.length >= 2) params.set("q", q.slice(0, 50));
+  const q = toSearchTerm(query.q);
+  if (q) params.set("q", q);
   return request<PageDto<UserCardDto>>(`/api/users?${params}`, { signal });
 }
 

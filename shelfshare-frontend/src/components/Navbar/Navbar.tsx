@@ -3,7 +3,7 @@
 import styles from './Navbar.module.css';
 //imports
 import { Link, NavLink } from 'react-router-dom';
-import { Compass, BookOpen, ChevronDown } from "lucide-react";
+import { Compass, BookOpen, ChevronDown, MapIcon } from "lucide-react";
 //redux store
 import { selectIsSidbarCollapsed, setSidebarCollapsed } from "../../Store/sliceSideBar.ts";
 import { useAppDispatch, useAppSelector } from "../../Store/hooks.ts";
@@ -49,6 +49,12 @@ export default function Navbar() {
           <NavLink to="/library" end className={({ isActive }) => `${styles.linkButton} ${isActive ? styles.active : ""}`}>
             <BookOpen size={17} aria-hidden="true" />
             <span>My library</span>
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/guide-page" end className={({ isActive }) => `${styles.linkButton} ${isActive ? styles.active : ""}`}>
+            <MapIcon size={17} aria-hidden="true" />
+            <span>Guide</span>
           </NavLink>
         </li>
       </ul>

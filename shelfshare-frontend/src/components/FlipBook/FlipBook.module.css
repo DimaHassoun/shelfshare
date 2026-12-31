@@ -1,0 +1,147 @@
+/* Uses the project's color tokens when present, with fallbacks elsewhere. */
+.root {
+  --paper: var(--color-surface-bright, #fffdf8);
+  --ink: var(--color-text-primary, #2a1d15);
+  --cover: var(--color-primary, #6b4128);
+  --accent: #2f5d4e;
+  container-type: inline-size;
+  width: min(930px, 100%);
+  margin: 0 auto;
+  color: var(--ink);
+  font-family: var(--font-display, "Playfair Display", Georgia, serif);
+}
+
+.book {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin: 12px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 10px var(--cover), 0 28px 50px 6px rgb(40 22 10 / .35);
+  perspective: 2400px;
+  font-size: clamp(0.5625rem, 1.6cqi, 1rem);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 3em 3em 3.5em;
+  background-color: var(--paper);
+}
+.left {
+  left: 0;
+  background-image: linear-gradient(270deg, rgb(70 40 20 / .2), transparent 9%);
+}
+.right {
+  left: 50%;
+  background-image: linear-gradient(90deg, rgb(70 40 20 / .2), transparent 9%);
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 3;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.leafForward { left: 50%; transform-origin: left center; }
+.leafBackward { left: 0; transform-origin: right center; }
+
+.face {
+  left: 0;
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back { transform: rotateY(180deg); }
+
+/* Fold highlight and shade on the moving page. */
+.crease {
+  position: absolute;
+  inset: 0;
+  opacity: var(--shade);
+  background: linear-gradient(90deg, rgb(40 20 10 / .25), rgb(255 255 255 / .5) 45%, transparent 70%, rgb(40 20 10 / .2));
+}
+/* Shadow thrown on the page underneath. */
+.cast {
+  position: absolute;
+  inset: 0;
+  opacity: var(--shade);
+  background: rgb(40 20 10 / .28);
+}
+
+.ear {
+  position: absolute;
+  bottom: 0;
+  z-index: 2;
+  width: 3em;
+  height: 3em;
+  border: 0;
+  padding: .3em .55em;
+  color: var(--ink);
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  transition: width .18s ease, height .18s ease;
+}
+.ear span { position: absolute; top: .1em; font-size: 1.3em; }
+.earRight {
+  right: 0;
+  background: linear-gradient(135deg, #eadbc4 0 46%, #fff8ea 49%, #bda587 51%, #d5c1a3);
+  box-shadow: -3px -3px 8px rgb(60 35 15 / .14);
+}
+.earRight span { left: .5em; }
+.earLeft {
+  left: 0;
+  background: linear-gradient(225deg, #eadbc4 0 46%, #fff8ea 49%, #bda587 51%, #d5c1a3);
+  box-shadow: 3px -3px 8px rgb(60 35 15 / .14);
+}
+.earLeft span { right: .5em; }
+.ear:hover, .ear:focus-visible { width: 4.6em; height: 4.6em; }
+
+.bounceEnd { animation: bounce-end .35s ease; }
+.bounceStart { animation: bounce-start .35s ease; }
+@keyframes bounce-end { 35% { transform: translateX(-12px); } 70% { transform: translateX(4px); } }
+@keyframes bounce-start { 35% { transform: translateX(12px); } 70% { transform: translateX(-4px); } }
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 30px;
+}
+.controls button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--cover);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.controls button[aria-disabled="true"] { opacity: .4; }
+.controls .dot { width: 14px; min-height: 14px; height: 14px; padding: 0; border-radius: 50%; }
+.controls .dot[aria-current="page"] { background: var(--cover); }
+.root button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.status { margin: 10px 0 0; text-align: center; font-size: 0.8125rem; font-style: italic; }
+
+@container (max-width: 560px) {
+  .book { aspect-ratio: 4 / 5; margin: 10px; }
+  .page { padding: 1.6em 1.2em 3em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ear { transition: none; }
+  .bounceEnd, .bounceStart { animation: none; }
+}
